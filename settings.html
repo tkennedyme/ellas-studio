@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Settings · Ella's Studio</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#191112">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ella's Studio">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: hushed and grown-up; the student portal of an old, well-endowed academy. Restraint over decoration.
+   IDEA: BRL's layout (sidebar, sheened banner with a metal edge, roomy grid) rebuilt in old stone and polished brass.
+   PICTURE: the banner: worn limestone in low light, a cast enamel crest, a brushed brass rule beneath.
+   COLOUR and TYPE: charcoal stone ground, parchment text, brass accent; house colours deep and muted, only on enamel badges. Cormorant Garamond headings, Inter small text, as in BRL.
+   LAYOUT: sidebar left; banner with one "continue" action; Writing now grid; Resting and Finished folded into quiet rows; stats a single line. */
+:root{color-scheme:dark;--bg:#191112;--side:#120b0c;--card:#241718;--line:#3b2727;--text:#f0e6d6;--muted:#b3a294;--plum:#4a2a63;--plum2:#7a5296;--wine:#5e1a1f;--wine2:#7d2a2e;
+ --brass:#b8975a;--brass2:#7d6438;--hi:#e6d3a3}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.55 "EB Garamond",Georgia,serif;overflow-x:clip}
+.app{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}
+h1,h2,.serif{font-family:"IM Fell English",Georgia,serif;font-weight:400}
+h3{font-family:"EB Garamond",Georgia,serif;font-weight:600}
+
+/* sidebar */
+aside{background:linear-gradient(180deg,rgba(26,15,16,.93),rgba(18,11,12,.95)),linear-gradient(rgba(100,22,30,.12),rgba(100,22,30,.12)),#120b0c url(stone.jpg) center/cover;border-right:1px solid #2e1d1d;padding:30px 22px}
+.brand{display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;padding:18px 0 30px;border-bottom:1px solid #2e1d1d}
+.brand svg,.brand img{width:96px;height:auto;flex:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.6))}
+.brand b{font:400 22px/1.1 "IM Fell English SC",serif;letter-spacing:.02em}
+/* week */
+.week{margin-top:64px}
+.goals{display:grid;grid-template-columns:repeat(2,minmax(0,280px));gap:56px;padding:4px 2px}
+.g h5{margin:0 0 10px;font:500 13px "EB Garamond",serif;color:var(--muted)}
+.pips{display:flex;gap:8px}
+.pip{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11px;color:#7d6c62}
+.pip i{width:14px;height:14px;border-radius:50%;border:1px solid #5a4632;display:block}
+.pip.on i{background:#b8975a;border-color:#c9a865}
+.pip.today i{border-color:var(--plum2)}
+.meter{height:4px;border-radius:2px;background:#33221f;overflow:hidden;max-width:220px;margin:6px 0 9px}
+.meter i{display:block;height:100%;background:#b8975a}
+.g p{margin:0;font-size:14px;color:#cdbfae}
+.g p span{color:var(--muted)}
+@media(max-width:700px){.goals{grid-template-columns:1fr;gap:28px}}
+nav{margin-top:36px}
+nav a{display:flex;align-items:center;min-height:46px;padding:0 14px;border-radius:8px;color:#d9d0c0;text-decoration:none;font-size:16px}
+nav a{gap:12px}nav a.on{background:#341719;color:var(--text);position:relative}
+nav a.on::before{content:"";position:absolute;left:-4px;top:50%;width:9px;height:9px;transform:translateY(-50%) rotate(45deg);background:linear-gradient(135deg,#f3dc9e,#b88c44 55%,#7a5520);box-shadow:0 0 0 1px #3a2610}
+.ico{width:19px;height:19px;flex:none;color:#c9a35a;opacity:.9}
+.btn .ico{color:#2a1a08;margin-right:9px;opacity:.85;width:20px;height:20px}.btn.ghost .ico{color:#f0d9a0}
+.lau .ico{width:24px;height:24px}.lw .ico{width:16px;height:16px;vertical-align:-3px;margin-right:6px}.lw{font-style:normal}
+.lab{margin:26px 14px 6px;font-size:13px;color:var(--brass);letter-spacing:.04em}
+.dot{width:10px;height:10px;border-radius:50%;margin-right:12px;flex:none;box-shadow:0 0 0 1.5px var(--m)}
+
+/* banner */
+.banner{position:relative;overflow:hidden;padding:44px 56px 46px;min-height:200px;background:#1a1715 url(shelf-flip.jpg) right 28%/cover}
+.banner .wall{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.banner .shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(rgba(100,22,30,.13),rgba(100,22,30,.13)),linear-gradient(90deg,rgba(14,7,8,.78),rgba(14,7,8,.45) 45%,rgba(14,7,8,.15) 75%,rgba(14,7,8,.3))}
+.banner .stone{position:absolute;inset:0;width:100%;height:100%;opacity:.55;mix-blend-mode:soft-light;pointer-events:none}
+.banner .blocks{position:absolute;inset:0;width:100%;height:100%;opacity:.22;pointer-events:none}
+.banner::after{content:"";position:absolute;left:0;right:0;bottom:0;height:10px;
+ background:linear-gradient(180deg,var(--wine2),var(--wine) 55%,transparent 55%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='60'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.09' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .3 0 0 0 0 .1 0 0 0 .8 -.38'/%3E%3C/filter%3E%3Crect width='120' height='60' filter='url(%23n)'/%3E%3C/svg%3E") 0 0/120px 60px,linear-gradient(90deg,#6a4a1e,#c9a35a 25%,#ecd398 45%,#b88c44 60%,#6a4a1e)}
+.banner .stud{position:absolute;left:50%;bottom:-3px;width:14px;height:14px;transform:translateX(-50%) rotate(45deg);z-index:2;background:linear-gradient(135deg,#f3dc9e,#b88c44 50%,#7a5520);box-shadow:0 0 0 1px #4a3214,0 2px 4px rgba(0,0,0,.6)}
+.bwrap{position:relative;display:flex;gap:40px;align-items:center}
+.greet{flex:1}
+.kick{font:400 15px "IM Fell English SC",serif;color:#b99ad0;letter-spacing:.05em}
+.banner h1{font-size:clamp(38px,4.6vw,54px);line-height:1.02;margin:8px 0 18px;text-wrap:balance}
+.cont{font-size:16px;color:#cfc6b6;max-width:52ch}
+.resume{display:flex;align-items:center;gap:32px;justify-content:space-between;padding:26px 30px;margin:0 0 56px;border:1px solid var(--line);border-radius:8px;background:linear-gradient(180deg,#221516,#1b1011)}
+.resume .btn{margin:0;flex:none}
+.resume b{font-weight:400;color:var(--text)}
+.rk{font:400 15px "IM Fell English SC",serif;color:var(--brass);margin-bottom:6px}
+@media(max-width:700px){.resume{flex-direction:column;align-items:flex-start}}
+.cont em{font:italic 400 18px/1.4 "EB Garamond",serif;color:var(--text);display:block;margin-top:8px}
+.cont em::first-letter{float:left;font:400 50px/.82 "IM Fell English",serif;font-style:normal;color:#d2ac62;margin:6px 8px 0 0;text-shadow:0 1px 0 #4a3214}
+.btn{position:relative;isolation:isolate;display:inline-flex;align-items:center;min-height:50px;padding:0 26px;cursor:pointer;font:500 18px "EB Garamond",serif;
+ color:#1b130a;border:0;background:none;text-shadow:0 1px 0 rgba(255,235,190,.3);margin-top:22px}
+.btn::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:7px;
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='40'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.5' numOctaves='2' seed='9'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .92 0 0 0 0 .7 0 0 0 1.2 -.6'/%3E%3C/filter%3E%3Crect width='80' height='40' filter='url(%23m)'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='60'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.09' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .3 0 0 0 0 .1 0 0 0 .8 -.38'/%3E%3C/filter%3E%3Crect width='120' height='60' filter='url(%23n)'/%3E%3C/svg%3E"),linear-gradient(170deg,#d6b46e,#b08840 42%,#8c6a30 68%,#bf9a52);background-size:80px 40px,120px 60px,auto;
+ box-shadow:inset 0 1px 0 rgba(255,240,200,.35),inset 0 -2px 4px rgba(40,25,10,.35),inset 0 0 0 1px rgba(60,40,15,.55),0 4px 12px rgba(0,0,0,.45)}
+.btn:active::before{filter:brightness(.92)}
+.btn.ghost{color:#f0d9a0;text-shadow:0 1px 0 rgba(0,0,0,.4)}
+.btn.ghost::before{background:linear-gradient(170deg,#8a3236,#6a1f24 45%,#4f1519 72%,#7a2a2e);
+ box-shadow:inset 0 1px 0 rgba(255,210,190,.2),inset 0 -2px 4px rgba(20,5,5,.4),inset 0 0 0 1px rgba(201,168,101,.45),0 4px 10px rgba(0,0,0,.4)}
+button:focus-visible,a:focus-visible,.pc:focus-visible{outline:2px solid var(--plum2);outline-offset:3px}
+.win{width:150px;height:auto;opacity:.92;flex:none;margin:-14px 110px -18px 0;filter:drop-shadow(0 8px 14px rgba(0,0,0,.55))}
+.banner .moon{position:absolute;right:0;top:0;bottom:0;width:46%;pointer-events:none;background:radial-gradient(ellipse 30% 80% at 86% 45%,rgba(255,210,150,.07),transparent 70%)}
+.quiet{position:relative;margin-top:26px;font-size:14px;color:var(--muted)}
+
+/* main */
+main{min-width:0}
+.body{padding:44px 56px 72px;max-width:1080px}
+.sec{display:flex;align-items:center;gap:18px;margin:0 0 22px}
+.sec h2{font-size:28px;margin:0;white-space:nowrap}
+.sec .rule{position:relative;flex:1;height:1px;background:linear-gradient(90deg,var(--plum2),var(--line) 60%)}
+.sec .rule::after{content:"";position:absolute;left:0;top:-4px;width:9px;height:9px;transform:rotate(45deg);background:linear-gradient(135deg,#f3dc9e,#b88c44 55%,#7a5520);box-shadow:0 0 0 1px #3a2610}
+.sec .btn{margin:0;min-height:46px;padding:0 20px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px}
+.pc{color:inherit;text-decoration:none;display:flex;position:relative;background:linear-gradient(180deg,color-mix(in srgb,var(--m) 40%,#191112),color-mix(in srgb,var(--m) 26%,#191112));border:1px solid color-mix(in srgb,var(--m) 55%,#191112);border-radius:6px;padding:20px 14px;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;cursor:pointer;aspect-ratio:1/1;box-shadow:0 10px 24px rgba(0,0,0,.35)}
+.pc::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(255,240,210,.08),transparent 70%)}
+.pc svg{width:48px;height:56px;filter:drop-shadow(0 6px 8px rgba(0,0,0,.6))}
+.emb{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-size:30px;line-height:1;flex:none;
+ background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--m) 55%,#140c0c),color-mix(in srgb,var(--m) 25%,#0e0909));
+ box-shadow:inset 0 3px 10px rgba(0,0,0,.45);filter:saturate(.85)}
+.emb.sm{width:38px;height:38px;font-size:18px;box-shadow:inset 0 2px 5px rgba(0,0,0,.45)}
+.emos{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:0 0 14px;max-height:260px;overflow-y:auto;padding:2px 6px 2px 2px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.eg{grid-column:1/-1;font:400 14px "IM Fell English SC",serif;color:var(--brass);margin:10px 0 0}
+.emoIn{grid-column:1/-1;font:17px "EB Garamond",serif;padding:12px;border:1px solid var(--line);border-radius:8px;background:#140c0d;color:var(--text);margin-bottom:8px}
+.emos button{height:50px;border-radius:8px;border:1px solid var(--line);background:#140c0d;font-size:24px;cursor:pointer}
+.emos button[aria-pressed=true]{border-color:var(--brass);box-shadow:inset 0 0 0 1px var(--brass)}
+.pc h3{font-size:21px;line-height:1.12;margin:14px 0 6px;text-wrap:balance;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;min-height:3.36em}
+.pc .meta{font-size:15px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.pc .foot{margin-top:auto;padding-top:14px;border-top:1px solid var(--line);width:100%;font-size:15px;color:#d9d0c0}
+.new{border-style:dashed;border-color:#4a4236;background:transparent;box-shadow:none;justify-content:center;color:var(--brass)}
+.new::before{display:none}
+.new .plus{font:500 54px/1 "EB Garamond",serif}
+.fold{margin-top:64px;border-top:1px solid var(--line)}
+details{border-bottom:1px solid var(--line)}
+summary{list-style:none;display:flex;align-items:center;gap:14px;min-height:64px;cursor:pointer}
+summary::-webkit-details-marker{display:none}
+summary .s{font:400 23px "IM Fell English",serif}
+summary .c{margin-left:auto;font-size:14px;color:var(--muted)}
+summary .chev{width:12px;height:12px;border-right:2px solid var(--brass);border-bottom:2px solid var(--brass);transform:rotate(-45deg);transition:transform .2s}
+details[open] .chev{transform:rotate(45deg)}
+.rows{padding:0 0 18px}
+.r{display:flex;align-items:center;gap:16px;min-height:58px;padding:6px 4px;border-top:1px solid #2e1f1f}
+.r svg{width:26px;height:31px;flex:none}
+.r b{font:600 20px "EB Garamond",serif}
+.r span{margin-left:auto;font-size:14px;color:var(--muted);white-space:nowrap}
+.note{margin-top:30px;font-size:13px;color:#857469}
+
+dialog{border:1px solid var(--line);padding:0;border-radius:10px;background:#211516;color:var(--text);width:min(500px,92vw);box-shadow:0 30px 80px rgba(0,0,0,.7)}
+dialog::backdrop{background:rgba(0,0,0,.65)}
+.dlg{padding:28px}.dlg h2{font-size:30px;margin:0 0 16px}
+.dlg input{width:100%;font:17px "EB Garamond",serif;padding:14px;border:1px solid var(--line);border-radius:8px;background:#140c0d;color:var(--text)}
+.types{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+.chip{min-height:70px;border-radius:8px;border:1px solid var(--line);background:#140c0d;color:var(--text);font:600 21px "EB Garamond",serif;cursor:pointer}
+.chip small{display:block;font:400 13px "EB Garamond",serif;color:var(--muted)}
+.chip[aria-pressed=true]{border-color:var(--brass);box-shadow:inset 0 0 0 1px var(--brass)}
+.cols{display:flex;gap:10px;margin-bottom:20px}
+.cols button{flex:1;height:56px;border-radius:8px;border:1px solid var(--line);background:#140c0d;cursor:pointer;display:grid;place-items:center}
+.cols button svg{width:28px;height:33px}
+.cols button[aria-pressed=true]{border-color:var(--brass);box-shadow:inset 0 0 0 1px var(--brass)}
+.acts{display:flex;gap:12px;justify-content:flex-end}.acts .btn{margin:0}
+
+nav a,.pc,.r,summary{transition:box-shadow .2s,background-color .2s,transform .2s}
+nav a:active,.r:active,summary:active{background-color:rgba(122,82,150,.16);box-shadow:0 0 14px rgba(150,100,190,.28)}
+.pc:active{box-shadow:0 0 0 1px rgba(170,120,210,.55),0 0 22px rgba(150,100,190,.4),0 10px 24px rgba(0,0,0,.35)}
+@media(hover:hover){nav a:hover,.r:hover,summary:hover{background-color:rgba(122,82,150,.16);box-shadow:0 0 14px rgba(150,100,190,.28)}
+ .pc:hover{transform:translateY(-2px);box-shadow:0 0 0 1px rgba(170,120,210,.55),0 0 22px rgba(150,100,190,.4),0 10px 24px rgba(0,0,0,.35)}}
+/* portrait iPad: sidebar becomes a top bar */
+@media(max-width:900px){.app{grid-template-columns:1fr}
+ aside{display:flex;align-items:center;gap:24px;padding:14px 32px;border-right:0;border-bottom:1px solid #2e1d1d;position:sticky;top:0;z-index:5}
+ .brand{flex-direction:row;padding:0;border:0;gap:12px;text-align:left}.brand svg,.brand img{width:46px}.brand b{font-size:20px}
+ nav{margin:0 0 0 auto;display:flex;gap:4px;align-items:center}nav .lab{display:none}nav a{min-height:44px;padding:0 12px}
+ nav a.on::before{left:50%;top:auto;bottom:-4px;transform:translateX(-50%) rotate(45deg)} nav .ico{display:none}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}.pc{aspect-ratio:auto;min-height:220px}
+ .banner,.body{padding-inline:32px}.win{width:120px;margin-right:90px}}
+@media(max-width:600px){aside{flex-wrap:wrap;padding:12px 16px}nav{margin:0;width:100%;overflow-x:auto}.banner,.body{padding-inline:16px}.bwrap{flex-direction:column-reverse;align-items:flex-start;gap:16px}.win{display:none}.grid{gap:14px}.pc{padding:14px 10px}.pc h3{font-size:20px}}
+@media(prefers-reduced-motion:reduce){summary .chev,nav a,.pc,.r,summary{transition:none}.pc:hover{transform:none}}
+
+.nbhead{padding:40px 56px 0;display:flex;align-items:flex-end;gap:20px;flex-wrap:wrap}
+.nbhead h1{font-size:44px;margin:2px 0 0;line-height:1.05}
+.nbhead .acts2{margin-left:auto;display:flex;gap:12px}
+.nbhead .btn{margin:0;min-height:46px;padding:0 20px}
+.btn.quiet{color:var(--text)}
+.btn.quiet::before{background:rgba(36,23,24,.9);border:1px solid #4a3232;box-shadow:none}
+.filters{display:flex;align-items:center;gap:8px;padding:22px 56px 0;flex-wrap:wrap}
+.filters .lbl{font:13px "IM Fell English SC",serif;letter-spacing:.12em;color:var(--brass);margin-right:6px}
+.chip{min-height:0;height:34px;border:1px solid #3e2a2a;background:transparent;color:#d9ccb8;border-radius:999px;padding:5px 14px;font:15.5px "EB Garamond",serif;cursor:pointer;display:inline-flex;gap:7px;align-items:center;transition:box-shadow .2s,background .2s}
+.chip:hover{box-shadow:0 0 14px rgba(150,100,190,.28);background:rgba(122,82,150,.12)}
+.chip.on{background:#3a1d20;border-color:#7a3a3c;color:#f5e6cf}
+.chip .dot{width:9px;height:9px;border-radius:50%}
+.sepv{width:1px;height:22px;background:#3a2828;margin:0 8px}
+.nb{display:grid;grid-template-columns:330px minmax(0,1fr);gap:28px;padding:22px 56px 64px;align-items:start}
+.list{display:flex;flex-direction:column;gap:10px;max-height:calc(100vh - 210px);overflow-y:auto;padding:4px 6px 4px 2px;position:sticky;top:20px}
+.nc{flex:none;background:#211516;border:1px solid #352425;border-radius:9px;padding:13px 15px 12px;cursor:pointer;text-align:left;color:inherit;font:inherit;transition:box-shadow .2s,background .2s;position:relative}
+.nc:hover{box-shadow:0 0 14px rgba(150,100,190,.28);background:#261819}
+.nc.on{background:#2e1a1c;border-color:#6a3437}
+.nc.on::before{content:"";position:absolute;left:-5px;top:20px;width:8px;height:8px;transform:rotate(45deg);background:linear-gradient(135deg,#f1dc9e,#a07c3e)}
+.nc h3{font:19px/1.25 "IM Fell English",serif;margin:0 0 3px;font-weight:400}
+.nc p{margin:0;color:var(--muted);font-size:15px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.nc .meta{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13.5px;color:#9a8a7c}
+.tagp{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:1px 9px 1px 4px;font-size:13.5px;color:#e8dcc8}
+.tagp .e{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:11px}
+.tagp.free{padding-left:9px;border:1px dashed #5a4040;color:#c9b8a4}
+.tagp.jr{padding-left:9px;background:#2a2433;color:#d5c6e3}
+.nc .meta .when{margin-left:auto}
+.jc h3{font-size:20px}.jt{font:italic 15px 'EB Garamond',serif;color:#d5c6e3;margin:-1px 0 3px}
+.monthlbl{font:13px "IM Fell English SC",serif;letter-spacing:.12em;color:#8f7d6c;margin:10px 4px 0}
+.ed{background:#1e1314;border:1px solid #352425;border-radius:12px;overflow:hidden;box-shadow:0 16px 40px rgba(0,0,0,.35)}
+.edbar{display:flex;align-items:center;gap:6px;padding:10px 14px;border-bottom:1px solid #2e1f1f;flex-wrap:wrap}
+.tb{min-width:36px;height:36px;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:0 9px;color:#d9ccb8;background:none;border:0;cursor:pointer;font:16px "EB Garamond",serif;transition:background .15s,box-shadow .15s}
+.tb:hover{background:#2a1b1c;box-shadow:0 0 14px rgba(122,82,150,.3)}
+.tb.on{background:#3a2023;color:#e6c98c}
+.tb svg{width:18px;height:18px}
+.fmt{display:flex;gap:2px;padding-right:8px;margin-right:4px;border-right:1px solid #33221f}
+.fmt .tb{font:600 17px "Literata",serif;width:36px;padding:0}
+.fmt .i{font-style:italic;font-weight:400}.fmt .u{text-decoration:underline;font-weight:400}
+.belongs{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--muted)}
+.belongs select{background:#160e0f;color:var(--text);border:1px solid #4a3232;border-radius:7px;padding:5px 8px;font:15.5px "EB Garamond",serif}
+.mkproj{margin-left:auto}
+.mkproj .btn{min-height:38px;padding:0 16px;font-size:16px;margin:0}
+.paper{background:#f4ecdc;color:#2a211c;padding:54px 72px 70px;min-height:62vh;background-image:radial-gradient(ellipse at 50% 40%,transparent 60%,rgba(120,90,50,.08))}
+body.night .paper{background:#221819;color:#e9dfcf;background-image:none}
+.ntitle{font:30px/1.2 "IM Fell English",serif;outline:none;margin:0 0 4px;color:inherit}
+.ntitle:empty::before{content:attr(data-ph);opacity:.4}
+.nsub{font:14px "IM Fell English SC",serif;letter-spacing:.14em;color:#8a7a68;margin-bottom:26px;display:flex;gap:10px;align-items:center}
+.nsub::after{content:"";flex:1;height:1px;background:#d9ccb4}
+body.night .nsub::after{background:#3d2b2b}
+#ned{outline:none;font:18px/1.875 "Literata",Georgia,serif;caret-color:#7d2a2e;min-height:40vh}
+#ned p{margin:0;text-indent:.5in}
+#ned p.list{text-indent:0;padding-left:1.4em;position:relative}#ned p.list::before{content:"✦";position:absolute;left:0;color:#a8864e;font-size:.7em;top:.35em}
+#ned:empty::before{content:attr(data-ph);color:#8a7a68;opacity:.7;font-style:italic}
+.edfoot{display:flex;justify-content:space-between;align-items:center;padding:10px 18px;font-size:14px;color:var(--muted);border-top:1px solid #2e1f1f}
+.toast{position:fixed;left:50%;bottom:34px;transform:translateX(-50%) translateY(20px);background:#2a1b1c;border:1px solid #4a3030;padding:10px 18px;border-radius:999px;font-size:15.5px;opacity:0;transition:.25s;z-index:20;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.back{display:none}
+.fltxt{color:var(--muted);font-size:16px;margin-right:8px}.fltxt b{color:var(--text);font-weight:500}
+.nlempty{color:var(--muted);padding:14px 6px;font-size:16px}
+.ed.none .paper,.ed.none .edbar,.ed.none .edfoot{visibility:hidden}
+.ed.none{background:transparent;border-style:dashed;box-shadow:none}
+.toast.act{pointer-events:auto;display:flex;gap:14px;align-items:center}.toast button{background:none;border:0;color:#e6c98c;font:inherit;cursor:pointer}
+.acts2{flex-wrap:wrap}
+
+@media(max-width:900px){
+ .nbhead,.filters{padding-inline:32px}.nb{padding:20px 32px 56px;grid-template-columns:1fr}
+ .list{position:static;max-height:none}
+ .nb.open .list{display:none}.nb:not(.open) .ed{display:none}
+ .back{display:inline-flex}
+ .paper{padding:40px 44px 56px}
+}
+@media(max-width:600px){.nbhead,.filters{padding-inline:16px}.nb{padding:16px 16px 48px}.paper{padding:28px 20px 44px}.nbhead h1{font-size:36px}.mkproj{margin-left:0}}
+
+.set{padding:40px 56px 72px;max-width:760px}
+.set h1{font-size:44px;margin:2px 0 26px;line-height:1.05}
+.card{background:#211516;border:1px solid #352425;border-radius:12px;padding:24px 26px;margin-bottom:22px}
+.card h2{font-size:24px;margin:0 0 4px}.card p.h{color:var(--muted);margin:0 0 18px;font-size:16px}
+.fld{display:flex;flex-direction:column;gap:6px;margin-bottom:16px}.fld label{font:14px "IM Fell English SC",serif;letter-spacing:.1em;color:var(--brass)}
+.fld input,.fld select{background:#140c0d;border:1px solid #3b2727;border-radius:8px;padding:11px 12px;color:var(--text);font:17px "EB Garamond",serif;min-height:46px}
+.row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.steps{display:flex;gap:6px;flex-wrap:wrap}.steps button{width:46px;height:46px;border-radius:8px;border:1px solid #3b2727;background:#140c0d;color:var(--text);font:18px "EB Garamond",serif;cursor:pointer}
+.steps button.on{background:#5e1a1f;border-color:#8a3a3c}
+.okmsg{color:#cdb98e;margin-left:14px;font-size:16px}
+.small{font-size:15px;color:var(--muted);line-height:1.5}
+@media(max-width:900px){.set{padding:28px 32px 56px}}@media(max-width:600px){.set{padding:20px 16px 48px}.row{grid-template-columns:1fr 1fr}}
+body{padding-top:env(safe-area-inset-top)}
+.btn.quiet{color:var(--text)}.btn.quiet::before{background:rgba(36,23,24,.9);border:1px solid #4a3232;box-shadow:none}
+#drv .row2{display:flex;align-items:center;gap:14px;flex-wrap:wrap}#drv .st{color:#cdb98e}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+ <div class="brand"><img src="crest.png" alt="Ella's Studio crest" class="crestimg"><b>Ella's Studio</b></div>
+ <nav>
+  <a href="index.html"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V10l8-6 8 6v11h-5v-6h-6v6z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>Home</a>
+  <a href="notebook.html"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l1.6 8.4L22 12l-8.4 1.6L12 22l-1.6-8.4L2 12l8.4-1.6z" fill="currentColor"/><path d="M12 7l.8 4.2L17 12l-4.2.8L12 17l-.8-4.2L7 12l4.2-.8z" fill="#1a1112" opacity=".35"/></svg>Notebook</a>
+  <a href="journal.html"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h11a2 2 0 012 2v16H8a2 2 0 01-2-2z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 17.5A2 2 0 018 16h11" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 7h6M10 10h4" stroke="currentColor" stroke-width="1.3"/></svg>Journal</a>
+  <div class="lab" style="margin-top:30px">&nbsp;</div>
+  <a href="settings.html" class="on"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Settings</a>
+ </nav>
+</aside>
+<main><div class="set">
+ <div class="kick">Your studio, your way</div><h1>Settings</h1>
+ <section class="card"><h2>About you</h2><p class="h">Used for your greeting, and to remember how old you were when you began and finished each piece.</p>
+  <div class="fld"><label for="nm">Name</label><input id="nm" autocomplete="off"></div>
+  <div class="row"><div class="fld"><label for="bm">Birthday month</label><select id="bm"></select></div><div class="fld"><label for="bd">Day</label><select id="bd"><option value="">–</option></select></div><div class="fld"><label for="by">Year</label><input id="by" inputmode="numeric" maxlength="4"></div></div>
+  <p class="small" id="ageTxt"></p>
+ </section>
+ <section class="card"><h2>Weekly goals</h2><p class="h">Set your own. They show quietly at the bottom of the homepage.</p>
+  <div class="fld"><label>Days of writing each week</label><div class="steps" id="gd"></div></div>
+  <div class="fld"><label for="gw">Words each week</label><select id="gw"></select></div>
+ </section>
+ <section class="card"><h2>Backup</h2><p class="h">Your writing is saved on this iPad, and works without the internet. Back it up to Google Drive so it’s safe if anything happens to the iPad.</p>
+  <div id="drv"></div>
+  <hr style="border:0;border-top:1px solid #352425;margin:20px 0">
+  <div class="fld"><label>Backup file</label><p class="small" style="margin:0 0 10px">Save everything as one file, or bring one back (for example from the old version of the studio, or from Google Drive).</p>
+  <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn quiet" id="dl">Save a backup file</button><input type="file" id="rf" accept=".json,application/json" hidden><button class="btn quiet" id="rs">Bring in a backup file</button></div><p class="small" id="rsMsg"></p></div>
+ </section>
+ <section class="card"><h2>On the Home Screen</h2><p class="h">In Safari, tap the Share button, then “Add to Home Screen”. The studio then opens like an app, works offline, and keeps your writing safe from Safari’s clean-ups.</p></section>
+ <div><button class="btn ghost" id="save">Save settings</button><span class="okmsg" id="ok"></span></div>
+ <p class="small" style="margin-top:28px" id="syncTxt"></p>
+</div></main>
+</div>
+<script src="config.js" charset="utf-8"></script>
+<script src="studio.js" charset="utf-8"></script>
+<script src="drive.js" charset="utf-8"></script>
+<script>
+{
+const $=id=>document.getElementById(id);let gd=4;
+const months=[...Array(12)].map((_,i)=>new Date(2000,i,1).toLocaleDateString(undefined,{month:'long'}));
+$('bm').innerHTML=months.map((m,i)=>`<option value="${i+1}">${m}</option>`).join('');
+$('bd').innerHTML+= [...Array(31)].map((_,i)=>`<option value="${i+1}">${i+1}</option>`).join('');
+$('gw').innerHTML=[500,1000,1500,2000,2500,3000,4000,5000,6000,8000,10000].map(n=>`<option value="${n}">${n.toLocaleString()} words</option>`).join('');
+const steps=()=>{$('gd').innerHTML=[1,2,3,4,5,6,7].map(n=>`<button type="button" class="${n===gd?'on':''}" data-n="${n}">${n}</button>`).join('')};
+$('gd').onclick=e=>{const b=e.target.closest('button');if(b){gd=+b.dataset.n;steps()}};
+function fill(){const s=ES.settings;$('nm').value=s.name||'';const [y,m,d]=(s.birth||'').split('-');$('by').value=y||'';$('bm').value=String(+m||11);$('bd').value=d?String(+d):'';gd=s.goalDays||4;steps();$('gw').value=String(s.goalWords||4000);age()}
+function age(){const b=`${$('by').value}-${$('bm').value}${$('bd').value?'-'+$('bd').value:''}`;const a=/^\d{4}$/.test($('by').value)?ES.ageAt(null,{birth:b}):null;$('ageTxt').textContent=a!=null?('That makes you '+a+' today.'):''}
+['by','bm','bd'].forEach(id=>$(id).addEventListener('input',age));
+$('save').onclick=async()=>{const y=$('by').value.trim();const birth=/^\d{4}$/.test(y)?`${y}-${String($('bm').value).padStart(2,'0')}${$('bd').value?'-'+String($('bd').value).padStart(2,'0'):''}`:ES.settings.birth;
+ await ES.saveSettings({name:$('nm').value.trim()||'Ella',birth,goalDays:gd,goalWords:+$('gw').value});$('ok').textContent=ES.online?'Saved.':'Saved on this device.';setTimeout(()=>$('ok').textContent='',2500)};
+
+/* backup */
+function drv(){const el=$('drv');const D=ES.drive;if(!D||!D.configured()){el.innerHTML='<p class="small">Google Drive backup will appear here once it’s set up.</p>';return}const st=D.status();
+ if(!st.on){el.innerHTML='<div class="row2"><button class="btn ghost" id="dc">Connect Google Drive</button><span class="small">Sign in once. Backups go to an “Ella’s Studio” folder.</span></div>';$('dc').onclick=async()=>{$('dc').textContent='Connecting…';try{await D.connect()}catch(e){alertMsg(e.message)}drv()};return}
+ el.innerHTML=`<div class="row2"><span class="st">${st.last?'Last backed up '+ES.esc(ES.when(st.last).toLowerCase())+' at '+new Date(st.last).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}):'Connected. No backup yet.'}</span><button class="btn quiet" id="bn">Back up now</button><button class="btn quiet" id="dx">Disconnect</button></div>${st.err?'<p class="small" style="color:#e8a39a">Last try: '+ES.esc(st.err)+'</p>':''}`;
+ $('bn').onclick=async()=>{$('bn').textContent='Backing up…';try{await D.renew();await D.backup(true)}catch(e){alertMsg(e.message)}drv()};
+ $('dx').onclick=()=>{D.disconnect();drv()}}
+function alertMsg(t){$('rsMsg').textContent=t}
+$('dl').onclick=async()=>{const blob=new Blob([JSON.stringify(ES.dumpAll())],{type:'application/json'});try{await ES.download('Ella’s Studio backup '+ES.today()+'.json',blob)}catch(e){alertMsg(e.message)}};
+$('rs').onclick=()=>$('rf').click();
+$('rf').onchange=async()=>{const f=$('rf').files[0];if(!f)return;try{const n=await ES.restoreAll(f);alertMsg('Brought in '+n+' items. Newer work already on this iPad was kept.');fill()}catch(e){alertMsg(e.message)}$('rf').value=''};
+if(ES.drive)ES.drive.onstatus=drv;ES.ready.then(drv);
+fill();ES.ready.then(on=>{fill();$('syncTxt').textContent=''});
+}
+</script>
+<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
+</body>
+</html>

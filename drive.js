@@ -1,0 +1,57 @@
+/* Google Drive backup for Ella's Studio.
+   Sign in once (Settings). While the app is open and Google's one-hour pass is valid, every change is
+   backed up a minute or so later; when the pass has run out, the next tap on the crest or "Back up now" renews it.
+   Only files this app creates are visible to it (drive.file scope). */
+(function(){
+const D=window.ES.drive={};
+const CLIENT_ID=(window.ES_CONFIG&&ES_CONFIG.googleClientId)||'';
+const SCOPE='https://www.googleapis.com/auth/drive.file';
+const P=ES.prefs;let token=null,exp=0,tc=null,busy=false,timer=null;
+try{const t=JSON.parse(sessionStorage.getItem('es2:drivetok')||'null');if(t&&t.exp>Date.now()){token=t.token;exp=t.exp}}catch(e){}
+const keepTok=()=>{try{sessionStorage.setItem('es2:drivetok',JSON.stringify(token?{token,exp}:null))}catch(e){}};
+D.configured=()=>!!CLIENT_ID;
+D.connected=()=>!!P.get('drive:on');
+D.status=()=>({on:D.connected(),last:P.get('drive:last'),err:P.get('drive:err'),valid:token&&Date.now()<exp-60000});
+function loadGIS(){return new Promise((res,rej)=>{if(window.google&&google.accounts&&google.accounts.oauth2)return res();const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=()=>res();s.onerror=()=>rej(new Error('Couldn’t reach Google. Are you online?'));document.head.appendChild(s)})}
+function ask(prompt){return new Promise(async(res,rej)=>{try{await loadGIS()}catch(e){return rej(e)}
+ tc=google.accounts.oauth2.initTokenClient({client_id:CLIENT_ID,scope:SCOPE,callback:r=>{if(r.error)return rej(new Error(r.error_description||r.error));token=r.access_token;exp=Date.now()+(r.expires_in||3600)*1000;keepTok();P.set('drive:on',true);P.set('drive:err',null);res()},error_callback:e=>rej(new Error(e&&e.type==='popup_closed'?'Sign-in was closed.':'Google sign-in didn’t finish.'))});
+ tc.requestAccessToken({prompt})})}
+/* must be called from a tap */
+D.connect=async()=>{if(!CLIENT_ID)throw new Error('Google Drive isn’t set up yet.');await ask('consent');await D.backup(true)};
+D.disconnect=()=>{try{token&&google.accounts.oauth2.revoke(token)}catch(e){}token=null;exp=0;keepTok();['drive:on','drive:folder','drive:files','drive:last','drive:err'].forEach(k=>P.set(k,null));D.onstatus&&D.onstatus()};
+D.renew=async()=>{if(!D.connected()||!CLIENT_ID)return false;if(token&&Date.now()<exp-60000)return true;await ask('');return true};
+async function api(path,opt={},retry=true){const r=await fetch(path.startsWith('http')?path:'https://www.googleapis.com'+path,{...opt,headers:{Authorization:'Bearer '+token,...(opt.headers||{})}});
+ if(r.status===401){token=null;exp=0;keepTok();throw new Error('expired')}if(!r.ok){const t=await r.text();throw new Error('Drive said '+r.status+': '+t.slice(0,140))}return r.status===204?null:r.json()}
+async function folder(){let id=P.get('drive:folder');if(id){try{const f=await api('/drive/v3/files/'+id+'?fields=id,trashed');if(f&&!f.trashed)return id}catch(e){if(e.message==='expired')throw e}}
+ const f=await api('/drive/v3/files?fields=id',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'Ella’s Studio',mimeType:'application/vnd.google-apps.folder'})});P.set('drive:folder',f.id);P.set('drive:files',{});return f.id}
+async function upload(key,name,blob,parent){const files=P.get('drive:files')||{};const id=files[key];const b='es'+Math.random().toString(36).slice(2);
+ const meta=id?{name}:{name,parents:[parent]};const body=new Blob([`--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n`,JSON.stringify(meta),`\r\n--${b}\r\nContent-Type: ${blob.type||'application/octet-stream'}\r\n\r\n`,blob,`\r\n--${b}--`]);
+ const url='https://www.googleapis.com/upload/drive/v3/files'+(id?'/'+id:'')+'?uploadType=multipart&fields=id';
+ try{const f=await api(url,{method:id?'PATCH':'POST',headers:{'Content-Type':'multipart/related; boundary='+b},body});files[key]=f.id;P.set('drive:files',files)}
+ catch(e){if(id&&/ 404/.test(e.message)){delete files[key];P.set('drive:files',files);return upload(key,name,blob,parent)}throw e}}
+const safe=t=>(t||'Untitled').replace(/[\\/:*?"<>|]+/g,'').trim().slice(0,90)||'Untitled';
+function notesDoc(kind){const N=ES.cached('notes').filter(n=>n.kind===kind);
+ if(kind==='journal'){N.sort((a,b)=>(a.date||'').localeCompare(b.date||''));return N.map(n=>({title:new Date(n.date+'T12:00:00').toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'})+(n.title?' · '+n.title:''),html:n.html||''}))}
+ const P2={};ES.cached('projects').forEach(p=>P2[p.id]=p);N.sort((a,b)=>(a.created||'').localeCompare(b.created||''));return N.map(n=>({title:(n.title||'Untitled')+(n.tag&&P2[n.tag]?' (for '+P2[n.tag].title+')':''),html:n.html||''}))}
+/* full=true backs up every project, not only changed ones */
+D.backup=async(full)=>{if(busy||!D.connected()||!token||Date.now()>exp-60000)return false;busy=true;D.onstatus&&D.onstatus('busy');
+ try{const dir=await folder();const dirty=ES.dirty();const done=[];
+  const projects=ES.cached('projects');const chapters=ES.cached('chapters');
+  for(const p of projects){const k='p:'+p.id;if(!full&&!dirty[k])continue;const C=(p.chapters||[]).map(c=>{const r=chapters.find(x=>x.id===p.id+'_'+c.id);return {title:c.title,html:r?r.html:''}});
+   await upload('p:'+p.id,safe(p.title)+'.docx',ES.exportDocx(p.title,C,{noNumbers:p.kind==='short'&&C.length===1}),dir);done.push(k)}
+  for(const k of ['notebook','journal']){if(!full&&!dirty[k])continue;const items=notesDoc(k==='journal'?'journal':'idea');await upload(k,(k==='journal'?'Journal':'Notebook')+'.docx',ES.exportDocx(k==='journal'?'Journal':'Notebook',items,{noNumbers:true}),dir);done.push(k)}
+  await upload('all','Ella’s Studio backup.json',new Blob([JSON.stringify(ES.dumpAll())],{type:'application/json'}),dir);
+  ES.clearDirty([...done,'any']);P.set('drive:last',new Date().toISOString());P.set('drive:err',null);return true}
+ catch(e){if(e.message!=='expired')P.set('drive:err',e.message);return false}
+ finally{busy=false;D.onstatus&&D.onstatus()}};
+/* back up a little while after each change, when online and the pass is valid */
+D.soon=()=>{clearTimeout(timer);timer=setTimeout(()=>{if(navigator.onLine!==false)D.backup()},45000)};
+ES.onchange=()=>{if(D.connected())D.soon()};
+window.addEventListener('online',()=>{if(D.connected()&&ES.dirty().any)D.backup()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&D.connected()&&ES.dirty().any)D.backup()});
+/* a tap that renews the pass when it has run out and there is something to back up */
+D.tapBackup=async()=>{if(!D.connected()||!ES.dirty().any)return;try{await D.renew();await D.backup()}catch(e){}};
+
+/* catch up shortly after any page opens */
+ES.ready.then(()=>{if(D.connected()&&ES.dirty().any)setTimeout(()=>D.backup(),4000)});
+})();
