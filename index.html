@@ -197,13 +197,13 @@ nav a:active,.r:active,summary:active{background-color:rgba(122,82,150,.16);box-
 @keyframes spPush{to{transform:scale(1.35);filter:blur(2px)}}
 @media(prefers-reduced-motion:reduce){#splash img,#splash h1{animation:none;opacity:1}#splash .rule{animation:none;width:220px}#splash.go,#splash.go .sw{animation:spOut .4s linear forwards}}
 body{padding-top:env(safe-area-inset-top)}
-.resume[hidden]{display:none!important}
+.resume[hidden],#splash[hidden]{display:none!important}
 </style>
 </head>
 <body>
 <div id="splash" hidden aria-hidden="true"><div class="sw"><img src="crest.png" alt=""><h1>Ella’s Studio</h1><div class="rule"></div></div></div>
 <script>(function(){var k='es1:splashShown',seen=null;try{seen=sessionStorage.getItem(k)}catch(e){}
-if(seen)return;var el=document.getElementById('splash');el.hidden=false;try{sessionStorage.setItem(k,'1')}catch(e){}
+var el=document.getElementById('splash');if(seen){el.remove();return}el.hidden=false;try{sessionStorage.setItem(k,'1')}catch(e){}
 var done=false,rm=matchMedia('(prefers-reduced-motion: reduce)').matches;function go(){if(done)return;done=true;el.classList.add('go');setTimeout(function(){el.remove()},950)}
 el.addEventListener('click',go);document.addEventListener('keydown',go,{once:true});setTimeout(go,rm?1600:3000)})();</script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
