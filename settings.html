@@ -309,9 +309,9 @@ $('save').onclick=async()=>{const y=$('by').value.trim();const birth=/^\d{4}$/.t
 
 /* backup */
 function drv(){const el=$('drv');const D=ES.drive;if(!D||!D.configured()){el.innerHTML='<p class="small">Google Drive backup will appear here once it’s set up.</p>';return}const st=D.status();
- if(!st.on){el.innerHTML='<div class="row2"><button class="btn ghost" id="dc">Connect Google Drive</button><span class="small">Sign in once. Backups go to an “Ella’s Studio” folder.</span></div>';$('dc').onclick=async()=>{$('dc').textContent='Connecting…';try{await D.connect()}catch(e){alertMsg(e.message)}drv()};return}
- el.innerHTML=`<div class="row2"><span class="st">${st.last?'Last backed up '+ES.esc(ES.when(st.last).toLowerCase())+' at '+new Date(st.last).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}):'Connected. No backup yet.'}</span><button class="btn quiet" id="bn">Back up now</button><button class="btn quiet" id="dx">Disconnect</button></div>${st.err?'<p class="small" style="color:#e8a39a">Last try: '+ES.esc(st.err)+'</p>':''}`;
- $('bn').onclick=async()=>{$('bn').textContent='Backing up…';try{await D.renew();await D.backup(true)}catch(e){alertMsg(e.message)}drv()};
+ if(!st.on){el.innerHTML='<div class="row2"><button class="btn ghost" id="dc">Connect Google Drive</button><span class="small">Sign in once. Backups go to an “Ella’s Studio” folder, and every device signed in to the same account stays in step.</span></div>';$('dc').onclick=async()=>{$('dc').textContent='Connecting…';try{await D.connect()}catch(e){alertMsg(e.message)}drv()};return}
+ el.innerHTML=`<div class="row2"><span class="st">${st.last?'Last synced '+ES.esc(ES.when(st.last).toLowerCase())+' at '+new Date(st.last).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}):'Connected. No backup yet.'}</span><button class="btn quiet" id="bn">Sync now</button><button class="btn quiet" id="dx">Disconnect</button></div>${st.err?'<p class="small" style="color:#e8a39a">Last try: '+ES.esc(st.err)+'</p>':''}`;
+ $('bn').onclick=async()=>{$('bn').textContent='Syncing…';try{await D.renew();await D.backup(true,true)}catch(e){alertMsg(e.message)}drv()};
  $('dx').onclick=()=>{D.disconnect();drv()}}
 function alertMsg(t){$('rsMsg').textContent=t}
 $('dl').onclick=async()=>{const blob=new Blob([JSON.stringify(ES.dumpAll())],{type:'application/json'});try{await ES.download('Ella’s Studio backup '+ES.today()+'.json',blob)}catch(e){alertMsg(e.message)}};

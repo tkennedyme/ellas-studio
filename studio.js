@@ -45,8 +45,10 @@ ES.cached=c=>ES.loaded?rows(c):[];
 ES.list=async c=>{await ES.ready;return rows(c)};
 ES.where=async(c,f,v)=>{await ES.ready;return rows(c).filter(x=>x[f]===v)};
 ES.get=async(c,i)=>{await ES.ready;const v=(MEM[c]||{})[i];return v?{id:i,...v}:null};
-ES.put=async(c,i,data)=>{await ES.ready;const body=JSON.parse(JSON.stringify(data));delete body.id;(MEM[c]=MEM[c]||{})[i]=body;ES.markDirty(c,i,body);return persist(c,i,body)};
-ES.del=async(c,i)=>{await ES.ready;if(MEM[c])delete MEM[c][i];ES.markDirty(c,i,null);return persist(c,i,undefined)};
+/* every local change is stamped (_t) so devices can tell which copy is newer when they sync through Drive */
+ES.put=async(c,i,data)=>{await ES.ready;const body=JSON.parse(JSON.stringify(data));delete body.id;body._t=new Date().toISOString();(MEM[c]=MEM[c]||{})[i]=body;ES.markDirty(c,i,body);return persist(c,i,body)};
+/* a deletion leaves a small marker in 'gone' so other devices delete it too instead of bringing it back */
+ES.del=async(c,i)=>{await ES.ready;if(MEM[c])delete MEM[c][i];ES.markDirty(c,i,null);const at=new Date().toISOString();(MEM.gone=MEM.gone||{})[c+'/'+i]={at};persist('gone',c+'/'+i,{at});return persist(c,i,undefined)};
 ES.saveSettings=s=>{ES.settings={...ES.settings,...s};return ES.put('settings','main',ES.settings)};
 ES.logWords=async n=>{if(!(n>0))return;const s=(await ES.get('stats','days'))||{};const d=s.d||{};const t=ES.today();d[t]=(d[t]||0)+n;return ES.put('stats','days',{d})};
 ES.prefs={get:k=>lget('pref:'+k),set:(k,v)=>lset('pref:'+k,v)};
@@ -58,6 +60,17 @@ ES.dumpAll=()=>({app:'ellas-studio',version:1,exported:new Date().toISOString(),
 ES.restoreAll=async(file,{replace=false}={})=>{const j=JSON.parse(typeof file==='string'?file:await file.text());if(!j||j.app!=='ellas-studio'||!j.data)throw new Error('That isn’t an Ella’s Studio backup file.');let n=0;
  for(const [c,docs] of Object.entries(j.data)){if(c==='settings')continue;for(const [i,v] of Object.entries(docs||{})){const cur=(MEM[c]||{})[i];if(!replace&&cur&&cur.updated&&v.updated&&cur.updated>v.updated)continue;await ES.put(c,i,v);n++}}
  if(j.data.settings&&j.data.settings.main){const {drive,driveFiles,driveFolder,...rest}=j.data.settings.main;await ES.saveSettings(rest)}return n};
+/* sync: fold another device's backup into this one. Newest copy of each item wins; deletions travel too.
+   Returns how many items changed here. */
+const stamp=v=>(v&&(v._t||v.updated||v.created))||'';
+ES.mergeRemote=async j=>{if(!j||j.app!=='ellas-studio'||!j.data)return 0;const R=j.data;let n=0;const quiet=(c,i,v)=>{(MEM[c]=MEM[c]||{})[i]=v;n++;return persist(c,i,v)};
+ const gone={...(MEM.gone||{})};for(const [k,v] of Object.entries(R.gone||{})){if(!gone[k]||gone[k].at<v.at){gone[k]=v;await quiet('gone',k,v);n--}}
+ for(const [c,docs] of Object.entries(R)){if(c==='gone'||c==='stats'||c==='settings')continue;
+  for(const [i,v] of Object.entries(docs||{})){const g=gone[c+'/'+i];if(g&&g.at>=stamp(v))continue;const cur=(MEM[c]||{})[i];if(cur&&stamp(cur)>=stamp(v))continue;await quiet(c,i,v)}}
+ for(const [k,g] of Object.entries(gone)){const [c,...r]=k.split('/');const i=r.join('/');const cur=(MEM[c]||{})[i];if(c!=='gone'&&cur&&stamp(cur)<=g.at){delete MEM[c][i];await persist(c,i,undefined);n++}}
+ const rs=R.stats&&R.stats.days&&R.stats.days.d;if(rs){const cur=((MEM.stats||{}).days||{d:{}});const d={...(cur.d||{})};let ch=false;for(const [k,v] of Object.entries(rs))if(!(d[k]>=v)){d[k]=v;ch=true}if(ch)await quiet('stats','days',{...cur,d})}
+ const rm=R.settings&&R.settings.main;const lm=(MEM.settings||{}).main;if(rm&&stamp(rm)>stamp(lm)){await quiet('settings','main',rm);ES.settings={...ES.settings,...rm}}
+ return n};
 
 /* ---------- zip (read + write) ---------- */
 async function inflate(u8){const ds=new DecompressionStream('deflate-raw');const s=new Blob([u8]).stream().pipeThrough(ds);return new Uint8Array(await new Response(s).arrayBuffer())}

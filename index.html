@@ -381,10 +381,13 @@ function week(S){const d=(S&&S.d)||{};const now=new Date();const dow=(now.getDay
 hello();
 function bk(){const el=document.getElementById('sync');const D=ES.drive;if(!D||!D.configured()){el.textContent='';return}const st=D.status();el.innerHTML='';
  if(!st.on){el.innerHTML='Your writing is saved on this iPad. <a href="settings.html" style="color:#d8b878">Turn on Google Drive backup</a>';return}
- const d=ES.dirty().any;el.append(st.last?('Backed up to Google Drive '+ES.when(st.last).toLowerCase()+(ES.when(st.last)==='Today'?' at '+new Date(st.last).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}):'')+'. '):'Not backed up yet. ');
- if(d&&!st.valid){const b=document.createElement('button');b.textContent='Back up now';b.style.cssText='background:none;border:0;padding:0;color:#d8b878;font:inherit;cursor:pointer;text-decoration:underline';b.onclick=async()=>{b.textContent='Backing up…';await D.tapBackup();bk()};el.append(b)}
- else if(d)el.append('New writing will be backed up shortly.')}
-if(ES.drive)ES.drive.onstatus=()=>bk();
+ const when=t=>ES.when(t).toLowerCase()+(ES.when(t)==='Today'?' at '+new Date(t).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}):'');
+ el.append(st.last?('Synced with Google Drive '+when(st.last)+'. '):'Not synced yet. ');
+ if(!st.valid){const b=document.createElement('button');b.textContent='Sync now';b.style.cssText='background:none;border:0;padding:0;color:#d8b878;font:inherit;cursor:pointer;text-decoration:underline';b.onclick=async()=>{b.textContent='Syncing…';await D.tapSync();bk()};el.append(b)}
+ else if(ES.dirty().any)el.append('New writing will be backed up shortly.')}
+if(ES.drive){ES.drive.onstatus=()=>bk();ES.drive.syncOnOpen=true}
+/* when another device's changes arrive, redraw the shelves */
+ES.onsynced=async()=>{hello();draw(await ES.list('projects'));week(await ES.get('stats','days'))};
 ES.ready.then(async on=>{hello();draw(await ES.list('projects'));week(await ES.get('stats','days'));
  bk()});
 const dlg=document.getElementById('dlg'),nm=document.getElementById('nm'),cols=document.getElementById('cols');let type='Story',house='crimson';

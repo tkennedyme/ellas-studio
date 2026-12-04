@@ -133,7 +133,7 @@ body.pm #pages{display:flex}body.pm .page{display:none}
 .sheet{width:min(760px,100%);aspect-ratio:8.5/11;min-height:0;overflow:hidden;flex:none;background:var(--page);color:var(--ink);border-radius:2px;padding:76px 88px 0;display:flex;flex-direction:column;box-shadow:0 14px 34px rgba(0,0,0,.5),0 0 0 1px rgba(0,0,0,.3);transition:background .3s,color .3s;background-image:radial-gradient(ellipse at 50% 40%,transparent 60%,rgba(120,90,50,.08))}
 body.night .sheet{background-image:none;box-shadow:0 14px 34px rgba(0,0,0,.5),0 0 0 1px #3a2828}
 .sb{flex:1;min-height:0;overflow:hidden;outline:none;font:19px/1.875 'Literata',Georgia,serif;caret-color:var(--wine2)}
-.sb p{margin:0;text-indent:.5in}.sb p.brk{text-indent:0;text-align:center;color:var(--pmuted);letter-spacing:.6em;margin:1.2em 0}
+.sb p{margin:0;text-indent:.5in}.sb p.cont{text-indent:0}.sb p.brk{text-indent:0;text-align:center;color:var(--pmuted);letter-spacing:.6em;margin:1.2em 0}
 .sb .chap{margin-top:2.4em!important;padding-top:0!important;border-top:0!important}
 .folio{height:76px;display:flex;align-items:center;justify-content:center;font:14px 'IM Fell English SC',serif;letter-spacing:.15em;color:var(--pmuted);flex:none}
 .folio span{display:inline-flex;gap:10px;align-items:center}.folio span::before,.folio span::after{content:'';width:18px;height:1px;background:currentColor;opacity:.6}
@@ -279,7 +279,8 @@ tname.addEventListener('blur',()=>{const t=tname.textContent.trim();if(!P)return
 const total=()=>chaps().reduce((a,c)=>a+c.nodes.reduce((b,n)=>b+ES.words(n.textContent),0),0);
 let lastWords=0,saveT=null,saving=Promise.resolve();
 function saved(){if(!loaded)return;const s=document.getElementById('saved');s.textContent='Saving…';clearTimeout(saveT);saveT=setTimeout(()=>{saving=saving.then(saveNow).catch(()=>{})},1200)}
-function chapterData(){return chaps().map(c=>({id:c.h.dataset.cid,title:c.h.querySelector('.name').textContent.trim(),html:ES.clean(c.nodes.map(n=>n.outerHTML).join('')),words:c.nodes.reduce((b,n)=>b+ES.words(n.textContent),0)}))}
+function joinedHTML(nodes){const d=document.createElement('div');nodes.forEach(n=>d.appendChild(n.cloneNode(true)));joinConts([...d.children]);return d.innerHTML}
+function chapterData(){return chaps().map(c=>({id:c.h.dataset.cid,title:c.h.querySelector('.name').textContent.trim(),html:ES.clean(joinedHTML(c.nodes)),words:c.nodes.reduce((b,n)=>b+ES.words(n.textContent),0)}))}
 function lastLine(){const p=curPara()||chaps().at(-1)?.nodes.filter(n=>n.textContent.trim()).at(-1);const t=(p&&p.textContent||'').trim();const m=t.match(/[^.!?]*[.!?][”"’]?\s*$/);return (m&&m[0].trim().length>12?m[0]:t).trim().slice(-220)}
 function caretCh(){const p=curPara();if(!p)return P.lastCh||0;let i=-1;for(const n of allNodes()){if(n.classList.contains('chap'))i++;if(n===p)break}return Math.max(0,i)}
 async function saveNow(){if(!P)return;const now=new Date().toISOString(),day=ES.today();const C=chapterData();const ids=new Set(C.map(c=>c.id));
@@ -395,12 +396,35 @@ scroll.addEventListener('focusout',e=>{if(e.target.classList?.contains('name'))r
 /* page view: deal paragraphs onto letter-size sheets; chapters start a new sheet */
 let pm=false,pmOn=false;const pages=document.getElementById('pages');
 function newSheet(){const sh=document.createElement('div');sh.className='sheet';sh.innerHTML=`<div class="sb" contenteditable="true" spellcheck="true"></div><div class="folio"><span>${pages.children.length+1}</span></div>`;pages.appendChild(sh);return sh.querySelector('.sb')}
+/* a paragraph that runs past the bottom of a sheet is split at the last word that fits; the rest
+   continues at the top of the next sheet (marked .cont, no indent) and is joined back up when leaving page view or saving */
+function over(sb){return sb.scrollHeight>sb.clientHeight+2}
+function splitAt(p,sb){if(p.tagName!=='P'||p.classList.contains('brk'))return null;const lim=sb.getBoundingClientRect().top+sb.clientHeight;
+ const tw=document.createTreeWalker(p,NodeFilter.SHOW_TEXT);const pts=[];let t;while(t=tw.nextNode()){const v=t.nodeValue;for(let i=0;i<v.length;i++)if(/\s/.test(v[i]))pts.push([t,i])}
+ if(!pts.length)return null;const fits=([n,i])=>{const r=document.createRange();r.setStart(n,i);r.setEnd(n,Math.min(i+1,n.nodeValue.length));const b=r.getClientRects();const q=b[b.length-1];return q?q.bottom<=lim+1:false};
+ let lo=0,hi=pts.length-1,best=-1;while(lo<=hi){const m=(lo+hi)>>1;if(fits(pts[m])){best=m;lo=m+1}else hi=m-1}
+ if(best<0)return null;const [n,i]=pts[best];const r=document.createRange();r.setStart(n,i+1);r.setEndAfter(p.lastChild);const frag=r.extractContents();
+ const np=document.createElement('p');np.className='cont';np.appendChild(frag);if(!np.textContent.trim())return null;np._head=p._head||p;return np}
 function pag(){const nodes=[...doc.children];pages.innerHTML='';document.body.classList.add('pm');pm=true;let sb=newSheet();
- for(const n of nodes){if(n.classList.contains('chap')&&sb.children.length)sb=newSheet();sb.appendChild(n);
-  if(sb.scrollHeight>sb.clientHeight+2&&sb.children.length>1){sb=newSheet();sb.appendChild(n)}}}
-function unpag(){const nodes=[...document.querySelectorAll('#pages .sb > *')];nodes.forEach(n=>doc.appendChild(n));pages.innerHTML='';document.body.classList.remove('pm');pm=false}
+ for(const n0 of nodes){let n=n0;if(n.classList.contains('chap')&&sb.children.length)sb=newSheet();sb.appendChild(n);
+  let guard=0;while(over(sb)&&guard++<400){const rest=splitAt(n,sb);
+   if(rest&&n.textContent.trim()){sb=newSheet();sb.appendChild(rest);n=rest;continue}
+   if(sb.children.length>1){sb=newSheet();sb.appendChild(n);continue}break}}}
+function joinConts(list){list.forEach(n=>{if(n.classList&&n.classList.contains('cont')){const h=n.previousElementSibling;if(h&&h.tagName==='P'){while(n.firstChild)h.appendChild(n.firstChild)}n.remove()}})}
+function unpag(){const nodes=[...document.querySelectorAll('#pages .sb > *')];nodes.forEach(n=>doc.appendChild(n));joinConts([...doc.children]);pages.innerHTML='';document.body.classList.remove('pm');pm=false}
+/* where the caret is, as (paragraph, character count), so it survives a re-flow */
+function caretMark(){const s=getSelection();if(!s.rangeCount)return null;const p=curPara();if(!p)return null;const head=p._head||p;
+ let off=0;const parts=[head,...[...document.querySelectorAll('#pages .sb > p.cont')].filter(c=>c._head===head)];
+ for(const part of parts){if(part===p){const r=document.createRange();r.selectNodeContents(part);r.setEnd(s.anchorNode,s.anchorOffset);off+=r.toString().length;return {head,off}}off+=part.textContent.length}
+ return {head,off}}
+function caretBack(m){if(!m||!m.head.isConnected)return;const parts=[m.head,...[...document.querySelectorAll('#pages .sb > p.cont')].filter(c=>c._head===m.head)];let left=m.off;
+ for(const part of parts){const tw=document.createTreeWalker(part,NodeFilter.SHOW_TEXT);let t;while(t=tw.nextNode()){if(left<=t.nodeValue.length){const r=document.createRange();r.setStart(t,left);r.collapse(true);const s=getSelection();s.removeAllRanges();s.addRange(r);return}left-=t.nodeValue.length}}
+ placeCaret(parts.at(-1),true)}
 function flat(fn){unpag();fn();pag();render()}
-let reflowT;scroll.addEventListener('input',()=>{if(!pm)return;clearTimeout(reflowT);reflowT=setTimeout(()=>{const s=getSelection();const keep=s.rangeCount?curPara():null;flat(()=>{});if(keep)placeCaret(keep,true)},1500)});
+function reflow(){if(!pm)return;const m=caretMark();const y=scroll.scrollTop;flat(()=>{});scroll.scrollTop=y;caretBack(m)}
+let reflowT;scroll.addEventListener('input',()=>{if(!pm)return;clearTimeout(reflowT);reflowT=setTimeout(reflow,1200)});
+let rszT;addEventListener('resize',()=>{if(!pm)return;clearTimeout(rszT);rszT=setTimeout(reflow,300)});
+document.fonts&&document.fonts.ready.then(()=>{if(pm)reflow()});
 document.getElementById('pageBtn').onclick=e=>{const p=curPara();pmOn=!pmOn;pmOn?pag():unpag();e.currentTarget.classList.toggle('on',pmOn);render();if(p)setTimeout(()=>{p.scrollIntoView({block:'center'});placeCaret(p,true)},30)};
 /* banner: collapses on scroll, emblem picker */
 const pb=document.getElementById('pb');
@@ -436,7 +460,7 @@ document.getElementById('fullNb').onclick=e=>{e.preventDefault();ES.prefs.set('n
 const menuAct=(id,fn)=>document.getElementById(id).onclick=e=>{document.getElementById('menu').classList.remove('open');fn(e)};
 menuAct('mExport',async()=>{if(saveT){clearTimeout(saveT);await saveNow()}const C=chapterData();const blob=ES.exportDocx(P.title,C,{noNumbers:P.kind==='short'&&C.length===1});
  try{await ES.download(P.title.replace(/[\\/:*?"<>|]+/g,'')+'.docx',blob);toast('Saved a Word copy.',false)}catch(err){toast(err&&err.message?err.message:'The download was cancelled.',false)}});
-menuAct('mRestore',async()=>{const C=chaps();let n=0;const before=C.map(c=>c.nodes.map(x=>x.outerHTML).join(''));
+menuAct('mRestore',async()=>{const C=chaps();let n=0;const before=C.map(c=>joinedHTML(c.nodes));
  C.forEach(c=>{const r=savedCh[c.h.dataset.cid];if(r&&r.prev!=null&&r.prevDay&&r.prevDay!==ES.today()){c.nodes.forEach(x=>x.remove());const t=document.createElement('div');t.innerHTML=r.prev||'<p><br></p>';c.h.after(...t.children);n++}});
  if(!n){toast('There’s no earlier version yet. One is kept each day you write.',false);return}
  undo=()=>{chaps().forEach((c,i)=>{c.nodes.forEach(x=>x.remove());const t=document.createElement('div');t.innerHTML=before[i]||'<p><br></p>';c.h.after(...t.children)});render();saved()};
