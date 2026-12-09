@@ -49,6 +49,8 @@ ES.get=async(c,i)=>{await ES.ready;const v=(MEM[c]||{})[i];return v?{id:i,...v}:
 ES.put=async(c,i,data)=>{await ES.ready;const body=JSON.parse(JSON.stringify(data));delete body.id;body._t=new Date().toISOString();(MEM[c]=MEM[c]||{})[i]=body;ES.markDirty(c,i,body);return persist(c,i,body)};
 /* a deletion leaves a small marker in 'gone' so other devices delete it too instead of bringing it back */
 ES.del=async(c,i)=>{await ES.ready;if(MEM[c])delete MEM[c][i];ES.markDirty(c,i,null);const at=new Date().toISOString();(MEM.gone=MEM.gone||{})[c+'/'+i]={at};persist('gone',c+'/'+i,{at});return persist(c,i,undefined)};
+/* kept on this device only: not backed up or synced (used for earlier versions of chapters) */
+ES.putLocal=async(c,i,data)=>{await ES.ready;(MEM[c]=MEM[c]||{})[i]=data;return persist(c,i,data)};
 ES.saveSettings=s=>{ES.settings={...ES.settings,...s};return ES.put('settings','main',ES.settings)};
 ES.logWords=async n=>{if(!(n>0))return;const s=(await ES.get('stats','days'))||{};const d=s.d||{};const t=ES.today();d[t]=(d[t]||0)+n;return ES.put('stats','days',{d})};
 ES.prefs={get:k=>lget('pref:'+k),set:(k,v)=>lset('pref:'+k,v)};
@@ -56,7 +58,7 @@ ES.prefs={get:k=>lget('pref:'+k),set:(k,v)=>lset('pref:'+k,v)};
 ES.markDirty=(c,i,body)=>{if(c==='settings'&&i==='main'&&body&&body._driveOnly)return;const d=lget('dirty')||{};if(c==='projects')d['p:'+i]=1;else if(c==='chapters'){const pid=(body&&body.pid)||i.split('_')[0];d['p:'+pid]=1}else if(c==='notes'){d[(body&&body.kind)==='journal'?'journal':'notebook']=1;if(!body){d.journal=1;d.notebook=1}}d.any=1;lset('dirty',d);ES.onchange&&ES.onchange()};
 ES.dirty=()=>lget('dirty')||{};ES.clearDirty=keys=>{const d=lget('dirty')||{};(keys||Object.keys(d)).forEach(k=>delete d[k]);lset('dirty',d)};
 /* whole-studio backup file (also used to carry work over from the Claude version) */
-ES.dumpAll=()=>({app:'ellas-studio',version:1,exported:new Date().toISOString(),data:JSON.parse(JSON.stringify(MEM))});
+ES.dumpAll=()=>{const data=JSON.parse(JSON.stringify(MEM));delete data.history;return {app:'ellas-studio',version:1,exported:new Date().toISOString(),data}};
 ES.restoreAll=async(file,{replace=false}={})=>{const j=JSON.parse(typeof file==='string'?file:await file.text());if(!j||j.app!=='ellas-studio'||!j.data)throw new Error('That isn’t an Ella’s Studio backup file.');let n=0;
  for(const [c,docs] of Object.entries(j.data)){if(c==='settings')continue;for(const [i,v] of Object.entries(docs||{})){const cur=(MEM[c]||{})[i];if(!replace&&cur&&cur.updated&&v.updated&&cur.updated>v.updated)continue;await ES.put(c,i,v);n++}}
  if(j.data.settings&&j.data.settings.main){const {drive,driveFiles,driveFolder,...rest}=j.data.settings.main;await ES.saveSettings(rest)}return n};
@@ -65,7 +67,7 @@ ES.restoreAll=async(file,{replace=false}={})=>{const j=JSON.parse(typeof file===
 const stamp=v=>(v&&(v._t||v.updated||v.created))||'';
 ES.mergeRemote=async j=>{if(!j||j.app!=='ellas-studio'||!j.data)return 0;const R=j.data;let n=0;const quiet=(c,i,v)=>{(MEM[c]=MEM[c]||{})[i]=v;n++;return persist(c,i,v)};
  const gone={...(MEM.gone||{})};for(const [k,v] of Object.entries(R.gone||{})){if(!gone[k]||gone[k].at<v.at){gone[k]=v;await quiet('gone',k,v);n--}}
- for(const [c,docs] of Object.entries(R)){if(c==='gone'||c==='stats'||c==='settings')continue;
+ for(const [c,docs] of Object.entries(R)){if(c==='gone'||c==='stats'||c==='settings'||c==='history')continue;
   for(const [i,v] of Object.entries(docs||{})){const g=gone[c+'/'+i];if(g&&g.at>=stamp(v))continue;const cur=(MEM[c]||{})[i];if(cur&&stamp(cur)>=stamp(v))continue;await quiet(c,i,v)}}
  for(const [k,g] of Object.entries(gone)){const [c,...r]=k.split('/');const i=r.join('/');const cur=(MEM[c]||{})[i];if(c!=='gone'&&cur&&stamp(cur)<=g.at){delete MEM[c][i];await persist(c,i,undefined);n++}}
  const rs=R.stats&&R.stats.days&&R.stats.days.d;if(rs){const cur=((MEM.stats||{}).days||{d:{}});const d={...(cur.d||{})};let ch=false;for(const [k,v] of Object.entries(rs))if(!(d[k]>=v)){d[k]=v;ch=true}if(ch)await quiet('stats','days',{...cur,d})}

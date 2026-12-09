@@ -164,6 +164,18 @@ body.short .chap .num{display:none}
 .nadd:hover{color:var(--text);border-color:#6a4848}
 .full{display:block;text-align:center;font-size:14px;color:var(--brass);padding:0 0 16px;text-decoration:none}
 
+.ur .tb svg{width:19px;height:19px}.ur .tb:disabled{opacity:.3;pointer-events:none}
+.vers{position:fixed;inset:0;background:rgba(10,5,6,.6);display:none;align-items:center;justify-content:center;z-index:20}
+.vers.open{display:flex}
+.vers .vbox{background:#221617;border:1px solid #3b2727;border-radius:12px;width:min(520px,92vw);max-height:80vh;display:flex;flex-direction:column;box-shadow:0 20px 50px rgba(0,0,0,.6)}
+.vers h2{font:400 24px 'IM Fell English',serif;margin:0;padding:18px 20px 4px;color:#efe2c8}
+.vers .vsub{padding:0 20px 12px;color:var(--muted);font-size:15px;margin:0}
+.vers ul{list-style:none;margin:0;padding:0 10px 10px;overflow:auto}
+.vers li{display:flex;align-items:center;gap:12px;padding:10px;border-radius:8px}
+.vers li:hover{background:#2f1e1f}
+.vers .vw{flex:1}.vers .vw b{font-weight:500;display:block}.vers .vw span{color:var(--muted);font-size:14px}
+.vers li button{border:1px solid #6a4848;border-radius:999px;padding:6px 14px;color:#efe2c8}
+.vers .vclose{align-self:flex-end;margin:0 16px 14px;color:var(--muted)}
 /* menu */
 .menu{position:absolute;top:52px;right:18px;background:#221617;border:1px solid #3b2727;border-radius:10px;padding:6px;box-shadow:0 14px 30px rgba(0,0,0,.5);display:none;z-index:7;min-width:220px}
 .menu.open{display:block}
@@ -209,6 +221,10 @@ body{padding-top:env(safe-area-inset-top)}
    <div class="ttl"><div class="tname" id="tname" contenteditable="true" spellcheck="false" title="Tap to rename"></div><small id="tsub"></small></div>
    <div class="picker" id="picker"><div class="pk-h">Choose an emblem</div><div class="pk-g" id="pkg"></div><input id="pkIn" class="pk-in" maxlength="4" placeholder="Or type any emoji"><div class="pk-h">House colour</div><div class="pk-c" id="pkc"></div></div>
    <span class="saved" id="saved">Saved</span>
+   <div class="fmt ur">
+    <button class="tb" id="undoTb" title="Undo (⌘Z)" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7L4 12l5 5"/><path d="M4 12h10a6 6 0 010 12h-2" transform="translate(0 -6)"/></svg></button>
+    <button class="tb" id="redoTb" title="Redo (⇧⌘Z)" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 7l5 5-5 5"/><path d="M20 12H10a6 6 0 000 12h2" transform="translate(0 -6)"/></svg></button>
+   </div>
    <div class="fmt">
     <button class="tb b" data-cmd="bold" title="Bold (⌘B)">B</button>
     <button class="tb i" data-cmd="italic" title="Italic (⌘I)">I</button>
@@ -221,6 +237,7 @@ body{padding-top:env(safe-area-inset-top)}
   </div>
   <div class="menu" id="menu">
    <button id="mExport">Export as Word <small>.docx</small></button>
+   <button id="mVersions">Earlier versions… <small>⟲</small></button>
    <button id="mRestore">Go back to yesterday’s version</button>
    <hr>
    <button id="mStatus">Rest this project for now</button>
@@ -228,6 +245,7 @@ body{padding-top:env(safe-area-inset-top)}
    <hr>
    <button id="mDelete" class="danger">Delete this project…</button>
   </div>
+<div class="vers" id="vers"><div class="vbox"><h2>Earlier versions</h2><p class="vsub">Saved on this iPad every few minutes, and just before any big piece is removed. Bringing one back can be undone.</p><ul id="vlist"></ul><button class="vclose" id="vclose">Close</button></div></div>
   <div class="scroll" id="scroll"><div id="pages"></div><div class="page"><div id="doc" contenteditable="true" spellcheck="true"></div></div></div>
   <div class="wc" id="wc" title="Tap to hide"><span id="wcn"></span></div>
   <div class="newch"><div class="btns">
@@ -261,7 +279,7 @@ async function load(){
  const rows=await ES.where('chapters','pid',PID);const byId={};rows.forEach(r=>{byId[r.id.slice(PID.length+1)]=r;savedCh[r.id.slice(PID.length+1)]=r});
  doc.innerHTML=(P.chapters||[{id:ES.id(),title:''}]).map(c=>chapHTML(c.title,c.id)+((byId[c.id]&&byId[c.id].html)||'<p><br></p>')).join('');
  doc.querySelectorAll('p.brk').forEach(b=>b.contentEditable=false);
- P.opened=new Date().toISOString();saveProject();applyView();showMeta();render();loaded=true;lastWords=total();restoreCaret();loadNotes();
+ P.opened=new Date().toISOString();saveProject();applyView();showMeta();render();loaded=true;lastWords=total();U=[strip(chapterData())];urBtns();keepVersion(U[0],false);restoreCaret();loadNotes();
  document.title=P.title+' · Ella’s Studio';
 }
 function missing(){doc.innerHTML='<p style="text-indent:0;text-align:center;padding:60px 0">This project couldn’t be found. <a href="index.html">Back to the hall</a></p>';doc.contentEditable=false}
@@ -283,7 +301,7 @@ function joinedHTML(nodes){const d=document.createElement('div');nodes.forEach(n
 function chapterData(){return chaps().map(c=>({id:c.h.dataset.cid,title:c.h.querySelector('.name').textContent.trim(),html:ES.clean(joinedHTML(c.nodes)),words:c.nodes.reduce((b,n)=>b+ES.words(n.textContent),0)}))}
 function lastLine(){const p=curPara()||chaps().at(-1)?.nodes.filter(n=>n.textContent.trim()).at(-1);const t=(p&&p.textContent||'').trim();const m=t.match(/[^.!?]*[.!?][”"’]?\s*$/);return (m&&m[0].trim().length>12?m[0]:t).trim().slice(-220)}
 function caretCh(){const p=curPara();if(!p)return P.lastCh||0;let i=-1;for(const n of allNodes()){if(n.classList.contains('chap'))i++;if(n===p)break}return Math.max(0,i)}
-async function saveNow(){if(!P)return;const now=new Date().toISOString(),day=ES.today();const C=chapterData();const ids=new Set(C.map(c=>c.id));
+async function saveNow(){if(!P)return;const now=new Date().toISOString(),day=ES.today();const C=chapterData();const ids=new Set(C.map(c=>c.id));track(C);
  for(const c of C){const old=savedCh[c.id];if(old&&old.html===c.html)continue;const rec={pid:PID,html:c.html,words:c.words,updated:now,day};
   if(old&&old.day&&old.day!==day){rec.prev=old.html;rec.prevDay=old.day}else if(old&&old.prev){rec.prev=old.prev;rec.prevDay=old.prevDay}
   savedCh[c.id]=rec;await ES.put('chapters',PID+'_'+c.id,rec)}
@@ -457,9 +475,36 @@ document.getElementById('ncSave').onclick=async()=>{const t=document.getElementB
 document.getElementById('fullNb').onclick=e=>{e.preventDefault();ES.prefs.set('nbFilter',PID);location.href='notebook.html'};
 
 /* ---------- the ⋯ menu ---------- */
+/* ---------- undo / redo, and earlier versions ----------
+   Each pause in writing (when it saves) is one undo step. Versions are kept on this device:
+   one every 10 minutes, and one just before any big piece of writing disappears. */
+let U=[],Rd=[],undoing=false;const strip=C=>C.map(({id,title,html})=>({id,title,html}));
+const wordsOf=st=>st.reduce((a,c)=>a+ES.words(ES.textOf(c.html||'')),0);
+function urBtns(){document.getElementById('undoTb').disabled=U.length<2;document.getElementById('redoTb').disabled=!Rd.length}
+function track(C){const st=strip(C);const last=U.at(-1);if(last&&JSON.stringify(last)===JSON.stringify(st)){urBtns();return}
+ if(!last){U=[st];keepVersion(st,false);urBtns();return}
+ const drop=wordsOf(last)-wordsOf(st);
+ if(drop>=60&&!undoing){keepVersion(last,true);undo=()=>doUndo();toast(drop.toLocaleString()+' words removed.',true)}
+ U.push(st);if(U.length>80)U.shift();if(!undoing)Rd=[];urBtns();keepVersion(st,false)}
+function versions(){return ((ES.cached('history').find(h=>h.id===PID))||{}).list||[]}
+function keepVersion(st,force){const L=versions().slice();const last=L.at(-1);const now=Date.now();
+ if(!force&&last&&now-new Date(last.at).getTime()<10*60000)return;if(last&&JSON.stringify(last.ch)===JSON.stringify(st))return;
+ L.push({at:new Date().toISOString(),words:wordsOf(st),ch:st});while(L.length>40)L.shift();ES.putLocal('history',PID,{list:L})}
+function applyState(st){if(pm)unpag();doc.innerHTML=st.map(c=>chapHTML(c.title,c.id)+(c.html||'<p><br></p>')).join('');doc.querySelectorAll('p.brk').forEach(b=>b.contentEditable=false);if(pmOn)pag();render()}
+async function flush(){if(saveT){clearTimeout(saveT);saveT=null}await saveNow()}
+async function doUndo(){await flush();if(U.length<2)return;undoing=true;Rd.push(U.pop());applyState(U.at(-1));await saveNow();undoing=false;urBtns();toast('Undone.')}
+async function doRedo(){await flush();if(!Rd.length)return;undoing=true;const st=Rd.pop();U.push(st);applyState(st);await saveNow();undoing=false;urBtns()}
+document.getElementById('undoTb').onclick=doUndo;document.getElementById('redoTb').onclick=doRedo;
+document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'&&!e.target.closest?.('input,textarea')){e.preventDefault();e.shiftKey?doRedo():doUndo()}});
+function drawVersions(){const L=versions().slice().reverse();const ul=document.getElementById('vlist');
+ ul.innerHTML=L.length?L.map((v,i)=>`<li><div class="vw"><b>${ES.esc(ES.when(v.at))} at ${new Date(v.at).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}</b><span>${v.words.toLocaleString()} words</span></div><button data-i="${L.length-1-i}">Bring back</button></li>`).join(''):'<li>No earlier versions yet. They start saving as she writes.</li>';
+ ul.querySelectorAll('button').forEach(b=>b.onclick=async()=>{const v=versions()[+b.dataset.i];if(!v)return;await flush();keepVersion(U.at(-1),true);applyState(v.ch);await saveNow();document.getElementById('vers').classList.remove('open');toast('Earlier version brought back.',true);undo=()=>doUndo()})}
+document.getElementById('vclose').onclick=()=>document.getElementById('vers').classList.remove('open');
+document.getElementById('vers').onclick=e=>{if(e.target.id==='vers')e.currentTarget.classList.remove('open')};
 const menuAct=(id,fn)=>document.getElementById(id).onclick=e=>{document.getElementById('menu').classList.remove('open');fn(e)};
 menuAct('mExport',async()=>{if(saveT){clearTimeout(saveT);await saveNow()}const C=chapterData();const blob=ES.exportDocx(P.title,C,{noNumbers:P.kind==='short'&&C.length===1});
  try{await ES.download(P.title.replace(/[\\/:*?"<>|]+/g,'')+'.docx',blob);toast('Saved a Word copy.',false)}catch(err){toast(err&&err.message?err.message:'The download was cancelled.',false)}});
+menuAct('mVersions',async()=>{await flush();drawVersions();document.getElementById('vers').classList.add('open')});
 menuAct('mRestore',async()=>{const C=chaps();let n=0;const before=C.map(c=>joinedHTML(c.nodes));
  C.forEach(c=>{const r=savedCh[c.h.dataset.cid];if(r&&r.prev!=null&&r.prevDay&&r.prevDay!==ES.today()){c.nodes.forEach(x=>x.remove());const t=document.createElement('div');t.innerHTML=r.prev||'<p><br></p>';c.h.after(...t.children);n++}});
  if(!n){toast('There’s no earlier version yet. One is kept each day you write.',false);return}
