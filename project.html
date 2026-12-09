@@ -279,7 +279,7 @@ async function load(){
  const rows=await ES.where('chapters','pid',PID);const byId={};rows.forEach(r=>{byId[r.id.slice(PID.length+1)]=r;savedCh[r.id.slice(PID.length+1)]=r});
  doc.innerHTML=(P.chapters||[{id:ES.id(),title:''}]).map(c=>chapHTML(c.title,c.id)+((byId[c.id]&&byId[c.id].html)||'<p><br></p>')).join('');
  doc.querySelectorAll('p.brk').forEach(b=>b.contentEditable=false);
- P.opened=new Date().toISOString();saveProject();applyView();showMeta();render();loaded=true;lastWords=total();U=[strip(chapterData())];urBtns();keepVersion(U[0],false);restoreCaret();loadNotes();
+ P.opened=new Date().toISOString();saveProject();applyView();showMeta();render();loaded=true;lastWords=total();{const cur=strip(chapterData());const old=versions().slice(-15).map(v=>v.ch).filter(st=>JSON.stringify(st)!==JSON.stringify(cur));U=[...old,cur];urBtns();keepVersion(cur,false)}restoreCaret();loadNotes();
  document.title=P.title+' · Ella’s Studio';
 }
 function missing(){doc.innerHTML='<p style="text-indent:0;text-align:center;padding:60px 0">This project couldn’t be found. <a href="index.html">Back to the hall</a></p>';doc.contentEditable=false}
