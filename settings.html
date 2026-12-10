@@ -251,6 +251,8 @@ body.night .nsub::after{background:hsl(calc(var(--hw) + 4.0) calc(17.3% * var(--
 .steps button.on{background:hsl(var(--hw) calc(56.7% * var(--sw)) 23.5%);border-color:hsl(calc(var(--hw) + 2.5) calc(40.8% * var(--sw)) 38.4%)}
 .okmsg{color:hsl(calc(var(--hg) + 2.0) calc(38.7% * var(--sg)) 68.0%);margin-left:14px;font-size:16px}
 .small{font-size:15px;color:var(--muted);line-height:1.5}
+#shl{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}#shl div{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border:1px solid var(--line);border-radius:8px}#shl button{color:var(--muted)}
+#shIn{background:hsl(calc(var(--hw) + -3.5) calc(25.0% * var(--sw)) 6.3%);border:1px solid hsl(calc(var(--hw) + 4.0) calc(20.4% * var(--sw)) 19.2%);border-radius:8px;padding:11px 12px;color:var(--text);font:17px 'EB Garamond',serif;min-height:46px}
 .swr{display:flex;flex-wrap:wrap;gap:10px;margin:2px 0 6px}
 .swr button{width:40px;height:40px;border-radius:50%;border:2px solid transparent;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),0 2px 6px rgba(0,0,0,.4);cursor:pointer;padding:0}
 .swr button.on{border-color:var(--hi);transform:scale(1.08)}
@@ -303,6 +305,11 @@ body{padding-top:env(safe-area-inset-top)}
  <section class="card"><h2>Writing goals</h2><p class="h">Switch on the ones you want. They show on the homepage, save as you go, and you can change them any time.</p>
   <div id="goals"></div>
  </section>
+ <section class="card"><h2>Sharing</h2><p class="h">When you tap Share on a project, your newest version goes to a Google Doc, and the people below get the link. Google emails them the first time. After that it’s the same link, always up to date.</p>
+  <div id="shl"></div>
+  <div class="row2" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><input id="shIn" type="email" placeholder="Their email address" autocomplete="off" style="flex:1;min-width:220px"><button class="btn quiet" id="shAdd">Add</button></div>
+  <p class="small" id="shMsg"></p>
+ </section>
  <section class="card"><h2>Backup</h2><p class="h">Your writing is saved on this iPad, and works without the internet. Back it up to Google Drive so it’s safe if anything happens to the iPad.</p>
   <div id="drv"></div>
   <hr style="border:0;border-top:1px solid hsl(var(--hw) calc(19.1% * var(--sw)) 17.5%);margin:20px 0">
@@ -351,7 +358,13 @@ function goalsDraw(){$('goals').innerHTML=GOALS.map(([k,t,sub,c,fmt])=>{const g=
  $('goals').querySelectorAll('select[data-k]').forEach(sel=>{const k=sel.dataset.k;if(![...sel.options].some(o=>+o.value===G[k].n))sel.insertAdjacentHTML('afterbegin',`<option value="${G[k].n}">${(GOALS.find(x=>x[0]===k)[4])(G[k].n)}</option>`);sel.value=String(G[k].n)})}
 $('goals').addEventListener('click',e=>{const b=e.target.closest('.steps button');if(b){G[b.parentNode.dataset.k].n=+b.dataset.n;goalsDraw();saveGoals()}});
 $('goals').addEventListener('change',e=>{const t=e.target;if(t.dataset.on){G[t.dataset.on].on=t.checked;t.closest('.goal').classList.toggle('off',!t.checked)}else if(t.dataset.k){G[t.dataset.k].n=+t.value}else if(t.dataset.pid){const p=PR.find(x=>x.id===t.dataset.pid);if(p){p[t.dataset.f]=t.dataset.f==='target'?(Math.max(0,Math.round(+t.value))||null):(t.value||null);p._ch=true}}saveGoals()});
-async function fill(){const s=ES.settings;$('nm').value=s.name||'';const [y,m,d]=(s.birth||'').split('-');$('by').value=y||'';$('bm').value=String(+m||11);$('bd').value=d?String(+d):'';
+/* ---------- sharing ---------- */
+function shDraw(){const L=ES.settings.shareWith||[];$('shl').innerHTML=L.map((e,i)=>`<div><span>${ES.esc(e)}</span><button type="button" data-i="${i}">Remove</button></div>`).join('')}
+$('shl').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const L=(ES.settings.shareWith||[]).slice();L.splice(+b.dataset.i,1);await ES.saveSettings({shareWith:L});shDraw();$('shMsg').textContent='Removed. They keep access to anything already shared until you change it in Google Drive.'};
+$('shAdd').onclick=async()=>{const v=$('shIn').value.trim().toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){$('shMsg').textContent='That doesn’t look like an email address.';return}
+ const L=(ES.settings.shareWith||[]).slice();if(!L.includes(v))L.push(v);await ES.saveSettings({shareWith:L});$('shIn').value='';$('shMsg').textContent='Added. They’ll get the link the next time you share.';shDraw()};
+$('shIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('shAdd').click()}});
+async function fill(){shDraw();const s=ES.settings;$('nm').value=s.name||'';const [y,m,d]=(s.birth||'').split('-');$('by').value=y||'';$('bm').value=String(+m||11);$('bd').value=d?String(+d):'';
  TH=ES.themeOf();thDraw();G=ES.goals();PR=(await ES.list('projects')).filter(p=>p.status!=='finished').sort((a,b)=>(b.opened||b.updated||'').localeCompare(a.opened||a.updated||''));goalsDraw();age()}
 function age(){const b=`${$('by').value}-${$('bm').value}${$('bd').value?'-'+$('bd').value:''}`;const a=/^\d{4}$/.test($('by').value)?ES.ageAt(null,{birth:b}):null;$('ageTxt').textContent=a!=null?('That makes you '+a+' today.'):''}
 ['by','bm','bd'].forEach(id=>$(id).addEventListener('input',age));

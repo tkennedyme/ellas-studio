@@ -63,6 +63,21 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&D.connecte
 /* a tap that renews the pass when it has run out and there is something to back up */
 D.tapBackup=async()=>{if(!D.connected()||!ES.dirty().any)return;try{await D.renew();await D.backup()}catch(e){}};
 
+/* share a piece with family: keeps one Google Doc per project (same link every time), refreshed with the newest
+   version, and shared with the people listed in Settings. Google emails them the first time. Must start from a tap. */
+D.share=async(pid,title,blob,people,note)=>{if(!CLIENT_ID)throw new Error('Google Drive isn’t set up yet.');
+ if(!D.connected()){await ask('consent')}else await D.renew();
+ const dir=await folder();const files=P.get('drive:files')||{};const key='share:'+pid;let id=files[key];
+ const name=safe(title);const b='es'+Math.random().toString(36).slice(2);
+ const mk=meta=>new Blob([`--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n`,JSON.stringify(meta),`\r\n--${b}\r\nContent-Type: ${blob.type}\r\n\r\n`,blob,`\r\n--${b}--`]);
+ const H={'Content-Type':'multipart/related; boundary='+b};let f=null;
+ if(id){try{f=await api('https://www.googleapis.com/upload/drive/v3/files/'+id+'?uploadType=multipart&fields=id,webViewLink',{method:'PATCH',headers:H,body:mk({name})})}catch(e){if(e.message==='expired')throw e;if(!/ 404/.test(e.message))throw e;f=null}}
+ if(!f){f=await api('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,webViewLink',{method:'POST',headers:H,body:mk({name,parents:[dir],mimeType:'application/vnd.google-apps.document'})});files[key]=f.id;P.set('drive:files',files)}
+ id=f.id;const have=new Set(((await api('/drive/v3/files/'+id+'/permissions?fields=permissions(emailAddress,type)')).permissions||[]).map(p=>(p.emailAddress||'').toLowerCase()));
+ const added=[];for(const em of people||[]){const e=em.trim().toLowerCase();if(!e||have.has(e))continue;
+  await api('/drive/v3/files/'+id+'/permissions?sendNotificationEmail=true'+(note?'&emailMessage='+encodeURIComponent(note):''),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'user',role:'reader',emailAddress:e})});added.push(e)}
+ const sh=P.get('drive:shared')||{};sh[pid]=new Date().toISOString();P.set('drive:shared',sh);
+ return {link:f.webViewLink||('https://docs.google.com/document/d/'+id+'/edit'),added}};
 /* sync = pull other devices' changes, then back up this one's */
 D.sync=()=>D.backup(false,true);
 D.tapSync=async()=>{if(!D.connected())return;try{await D.renew();await D.sync()}catch(e){P.set('drive:err',e.message);D.onstatus&&D.onstatus()}};

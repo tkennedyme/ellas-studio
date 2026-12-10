@@ -177,6 +177,8 @@ body.short .chap .num{display:none}
 .vers li:hover{background:hsl(var(--hw) calc(22.1% * var(--sw)) 15.1%)}
 .vers .vw{flex:1}.vers .vw b{font-weight:500;display:block}.vers .vw span{color:var(--muted);font-size:14px}
 .vers li button{border:1px solid hsl(calc(var(--hw) + 4.0) calc(19.1% * var(--sw)) 34.9%);border-radius:999px;padding:6px 14px;color:#efe2c8}
+.vers .lnk{display:block;margin:0 20px 14px;padding:10px 12px;border-radius:8px;background:#0f0a0b;color:var(--brass);font-size:14px;word-break:break-all;text-decoration:none}
+#shA button,#shA a{border:1px solid #6a4848;border-radius:999px;padding:8px 16px;color:#efe2c8;text-decoration:none;font-size:15px}
 .vers .vclose{align-self:flex-end;margin:0 16px 14px;color:var(--muted)}
 /* menu */
 .menu{position:absolute;top:52px;right:18px;background:hsl(calc(var(--hw) + -1.0) calc(21.4% * var(--sw)) 11.0%);border:1px solid hsl(calc(var(--hw) + 4.0) calc(20.4% * var(--sw)) 19.2%);border-radius:10px;padding:6px;box-shadow:0 14px 30px rgba(0,0,0,.5);display:none;z-index:7;min-width:220px}
@@ -234,10 +236,12 @@ body{padding-top:env(safe-area-inset-top)}
    </div>
    <button class="tb" id="pageBtn" title="Page view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="4" y="2.5" width="11" height="14" rx="1"/><rect x="9" y="7.5" width="11" height="14" rx="1" fill="#120b0c"/></svg></button>
    <button class="tb" id="nightBtn" title="Day / night page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"/></svg></button>
+   <button class="tb" id="shareTb" title="Share with family"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7.5 7.5L12 3l4.5 4.5"/><path d="M5 11v8a2 2 0 002 2h10a2 2 0 002-2v-8"/></svg></button>
    <button class="tb" id="notesBtn" title="Notes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 3l1.8 6.2L20 12l-6.2 1.8L12 20l-1.8-6.2L4 12l6.2-2.8z"/></svg>Notes</button>
    <button class="tb" id="moreBtn" title="More"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button>
   </div>
   <div class="menu" id="menu">
+   <button id="mShare">Share with family <small>Google Doc</small></button>
    <button id="mExport">Export as Word <small>.docx</small></button>
    <button id="mVersions">Earlier versions… <small>⟲</small></button>
    <button id="mRestore">Go back to yesterday’s version</button>
@@ -247,6 +251,7 @@ body{padding-top:env(safe-area-inset-top)}
    <hr>
    <button id="mDelete" class="danger">Delete this project…</button>
   </div>
+<div class="vers" id="shr"><div class="vbox"><h2 id="shH">Share with family</h2><p class="vsub" id="shT"></p><div id="shA" style="display:flex;gap:10px;flex-wrap:wrap;padding:0 20px 16px"></div><button class="vclose" id="shX">Close</button></div></div>
 <div class="vers" id="vers"><div class="vbox"><h2>Earlier versions</h2><p class="vsub">Saved on this iPad every few minutes, and just before any big piece is removed. Bringing one back can be undone.</p><ul id="vlist"></ul><button class="vclose" id="vclose">Close</button></div></div>
   <div class="scroll" id="scroll"><div id="pages"></div><div class="page"><div id="doc" contenteditable="true" spellcheck="true"></div></div></div>
   <div class="wc" id="wc" title="Tap to hide"><span id="wcn"></span></div>
@@ -506,7 +511,23 @@ document.getElementById('vers').onclick=e=>{if(e.target.id==='vers')e.currentTar
 /* time spent writing: each minute with typing in it counts */
 let lastType=0;scroll.addEventListener('input',()=>{lastType=Date.now()});
 setInterval(()=>{if(!document.hidden&&Date.now()-lastType<60000)ES.logMinutes(1)},60000);
+/* ---------- share with family: refresh a Google Doc of this piece and send the link ---------- */
+const shr=document.getElementById('shr');document.getElementById('shX').onclick=()=>shr.classList.remove('open');shr.onclick=e=>{if(e.target===shr)shr.classList.remove('open')};
+async function shareNow(){const D=ES.drive;const T=document.getElementById('shT'),A=document.getElementById('shA'),Hh=document.getElementById('shH');A.innerHTML='';shr.querySelector('.lnk')?.remove();shr.classList.add('open');
+ if(!D||!D.configured()){Hh.textContent='Share with family';T.textContent='Sharing needs Google Drive, which isn’t set up on this copy yet.';return}
+ Hh.textContent='Sharing…';T.textContent='Saving the newest version to your Google Drive.';
+ try{await flush();const C=chapterData();const blob=ES.exportDocx(P.title,C,{noNumbers:P.kind==='short'&&C.length===1});const people=ES.settings.shareWith||[];const nm=ES.settings.name||'';
+  const r=await D.share(PID,P.title,blob,people,(nm?nm+' shared':'Shared')+' “'+P.title+'” from the studio.');
+  Hh.textContent='Shared';const n=people.length;
+  T.textContent=n?(r.added.length?'Google has emailed the link to '+r.added.join(', ')+'. ':'')+'It’s the same link every time, so '+(n===1?'they':'everyone')+' will always see your newest version.':'Your newest version is in Google Drive. To have Google send it to your family automatically, add their email addresses in Settings. You can also send the link yourself.';
+  const L=document.createElement('a');L.className='lnk';L.href=r.link;L.target='_blank';L.rel='noopener';L.textContent=r.link;A.before(L);
+  const cp=document.createElement('button');cp.textContent='Copy link';cp.onclick=async()=>{try{await navigator.clipboard.writeText(r.link);cp.textContent='Copied'}catch(e){cp.textContent='Couldn’t copy'}};A.append(cp);
+  if(navigator.share){const sb=document.createElement('button');sb.textContent='Send in a message';sb.onclick=()=>navigator.share({title:P.title,text:'The newest pages of “'+P.title+'”',url:r.link}).catch(()=>{});A.append(sb)}
+  const op=document.createElement('a');op.textContent='Open it';op.href=r.link;op.target='_blank';op.rel='noopener';A.append(op)}
+ catch(e){Hh.textContent='Couldn’t share just now';T.textContent=(e&&e.message)||'Something went wrong. Try again in a moment.'}}
+document.getElementById('shareTb').onclick=shareNow;
 const menuAct=(id,fn)=>document.getElementById(id).onclick=e=>{document.getElementById('menu').classList.remove('open');fn(e)};
+menuAct('mShare',shareNow);
 menuAct('mExport',async()=>{if(saveT){clearTimeout(saveT);await saveNow()}const C=chapterData();const blob=ES.exportDocx(P.title,C,{noNumbers:P.kind==='short'&&C.length===1});
  try{await ES.download(P.title.replace(/[\\/:*?"<>|]+/g,'')+'.docx',blob);toast('Saved a Word copy.',false)}catch(err){toast(err&&err.message?err.message:'The download was cancelled.',false)}});
 menuAct('mVersions',async()=>{await flush();drawVersions();document.getElementById('vers').classList.add('open')});
