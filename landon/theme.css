@@ -1,0 +1,4 @@
+/* House colours. Every warm colour in the studio is drawn from two hues:
+   --hw (her house colour) and --hg (the metal), with --sw/--sg scaling how strong they are.
+   Her choice is set on the page itself (see the small script in each page's head). */
+:root{--hw:220;--sw:1.1;--hg:26;--sg:0.85}

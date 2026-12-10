@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Settings · Landon's Studio</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="theme.css">
+<script>try{var t=JSON.parse(localStorage.getItem('ls2:pref:theme')||'null');if(t&&typeof t==='object')for(var k in t)if(/^[hs][wg]$/.test(k))document.documentElement.style.setProperty('--'+k,+t[k])}catch(e){}</script>
+<meta name="theme-color" content="#0f131e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Landon's Studio">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: hushed and grown-up; the student portal of an old, well-endowed academy. Restraint over decoration.
+   IDEA: BRL's layout (sidebar, sheened banner with a metal edge, roomy grid) rebuilt in old stone and polished brass.
+   PICTURE: the banner: worn limestone in low light, a cast enamel crest, a brushed brass rule beneath.
+   COLOUR and TYPE: charcoal stone ground, parchment text, brass accent; house colours deep and muted, only on enamel badges. Cormorant Garamond headings, Inter small text, as in BRL.
+   LAYOUT: sidebar left; banner with one "continue" action; Writing now grid; Resting and Finished folded into quiet rows; stats a single line. */
+:root{color-scheme:dark;--bg:hsl(calc(var(--hw) + -3.5) calc(19.0% * var(--sw)) 8.2%);--side:hsl(calc(var(--hw) + -4.6) calc(24.1% * var(--sw)) 5.7%);--card:hsl(calc(var(--hw) + -0.6) calc(22.0% * var(--sw)) 11.6%);--line:hsl(calc(var(--hw) + 4.0) calc(20.4% * var(--sw)) 19.2%);--text:#f0e6d6;--muted:hsl(calc(var(--hg) + -11.9) calc(16.9% * var(--sg)) 64.1%);--plum:#4a2a63;--plum2:#7a5296;--wine:hsl(var(--hw) calc(56.7% * var(--sw)) 23.5%);--wine2:hsl(calc(var(--hw) + 1.1) calc(49.7% * var(--sw)) 32.7%);
+ --brass:hsl(var(--hg) calc(39.8% * var(--sg)) 53.7%);--brass2:hsl(calc(var(--hg) + -0.7) calc(38.1% * var(--sg)) 35.5%);--hi:hsl(calc(var(--hg) + 4.0) calc(57.3% * var(--sg)) 77.1%)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.55 "EB Garamond",Georgia,serif;overflow-x:clip}
+.app{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}
+h1,h2,.serif{font-family:"IM Fell English",Georgia,serif;font-weight:400}
+h3{font-family:"EB Garamond",Georgia,serif;font-weight:600}
+
+/* sidebar */
+aside{background:linear-gradient(180deg,hsl(calc(var(--hw) + -1.5) calc(26.8% * var(--sw)) 8.0% / .93),hsl(calc(var(--hw) + -4.6) calc(24.1% * var(--sw)) 5.7% / .95)),linear-gradient(hsl(calc(var(--hw) + -2.2) calc(63.9% * var(--sw)) 23.9% / .12),hsl(calc(var(--hw) + -2.2) calc(63.9% * var(--sw)) 23.9% / .12)),hsl(calc(var(--hw) + -4.6) calc(24.1% * var(--sw)) 5.7%) url(stone.jpg) center/cover;border-right:1px solid hsl(calc(var(--hw) + 4.0) calc(22.7% * var(--sw)) 14.7%);padding:30px 22px}
+.brand{display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;padding:18px 0 30px;border-bottom:1px solid hsl(calc(var(--hw) + 4.0) calc(22.7% * var(--sw)) 14.7%)}
+.brand svg,.brand img{width:96px;height:auto;flex:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.6))}
+.brand b{font:400 22px/1.1 "IM Fell English SC",serif;letter-spacing:.02em}
+/* week */
+.week{margin-top:64px}
+.goals{display:grid;grid-template-columns:repeat(2,minmax(0,280px));gap:56px;padding:4px 2px}
+.g h5{margin:0 0 10px;font:500 13px "EB Garamond",serif;color:var(--muted)}
+.pips{display:flex;gap:8px}
+.pip{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11px;color:hsl(calc(var(--hg) + -16.8) calc(12.1% * var(--sg)) 43.7%)}
+.pip i{width:14px;height:14px;border-radius:50%;border:1px solid hsl(calc(var(--hg) + -9.0) calc(28.6% * var(--sg)) 27.5%);display:block}
+.pip.on i{background:hsl(var(--hg) calc(39.8% * var(--sg)) 53.7%);border-color:hsl(calc(var(--hg) + 1.2) calc(48.1% * var(--sg)) 59.2%)}
+.pip.today i{border-color:var(--plum2)}
+.meter{height:4px;border-radius:2px;background:hsl(calc(var(--hw) + 13.0) calc(24.4% * var(--sw)) 16.1%);overflow:hidden;max-width:220px;margin:6px 0 9px}
+.meter i{display:block;height:100%;background:hsl(var(--hg) calc(39.8% * var(--sg)) 53.7%)}
+.g p{margin:0;font-size:14px;color:hsl(calc(var(--hg) + -6.1) calc(23.7% * var(--sg)) 74.3%)}
+.g p span{color:var(--muted)}
+@media(max-width:700px){.goals{grid-template-columns:1fr;gap:28px}}
+nav{margin-top:36px}
+nav a{display:flex;align-items:center;min-height:46px;padding:0 14px;border-radius:8px;color:#d9d0c0;text-decoration:none;font-size:16px}
+nav a{gap:12px}nav a.on{background:hsl(var(--hw) calc(38.7% * var(--sw)) 14.7%);color:var(--text);position:relative}
+nav a.on::before{content:"";position:absolute;left:-4px;top:50%;width:9px;height:9px;transform:translateY(-50%) rotate(45deg);background:linear-gradient(135deg,hsl(calc(var(--hg) + 4.8) calc(78.0% * var(--sg)) 78.6%),hsl(calc(var(--hg) + -1.8) calc(46.0% * var(--sg)) 49.4%) 55%,hsl(calc(var(--hg) + -3.7) calc(58.4% * var(--sg)) 30.2%));box-shadow:0 0 0 1px hsl(calc(var(--hg) + -7.6) calc(56.8% * var(--sg)) 14.5%)}
+.ico{width:19px;height:19px;flex:none;color:hsl(var(--hg) calc(50.7% * var(--sg)) 57.1%);opacity:.9}
+.btn .ico{color:hsl(calc(var(--hg) + -7.2) calc(68.0% * var(--sg)) 9.8%);margin-right:9px;opacity:.85;width:20px;height:20px}.btn.ghost .ico{color:hsl(calc(var(--hg) + 3.8) calc(72.7% * var(--sg)) 78.4%)}
+.lau .ico{width:24px;height:24px}.lw .ico{width:16px;height:16px;vertical-align:-3px;margin-right:6px}.lw{font-style:normal}
+.lab{margin:26px 14px 6px;font-size:13px;color:var(--brass);letter-spacing:.04em}
+.dot{width:10px;height:10px;border-radius:50%;margin-right:12px;flex:none;box-shadow:0 0 0 1.5px var(--m)}
+
+/* banner */
+.banner{position:relative;overflow:hidden;padding:44px 56px 46px;min-height:200px;background:hsl(calc(var(--hg) + -15.0) calc(10.6% * var(--sg)) 9.2%) url(shelf-flip.jpg) right 28%/cover}
+.banner .wall{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.banner .shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(hsl(calc(var(--hw) + -2.2) calc(63.9% * var(--sw)) 23.9% / .13),hsl(calc(var(--hw) + -2.2) calc(63.9% * var(--sw)) 23.9% / .13)),linear-gradient(90deg,hsl(calc(var(--hw) + -4.6) calc(33.3% * var(--sw)) 4.1% / .78),hsl(calc(var(--hw) + -4.6) calc(33.3% * var(--sw)) 4.1% / .45) 45%,hsl(calc(var(--hw) + -4.6) calc(33.3% * var(--sw)) 4.1% / .15) 75%,hsl(calc(var(--hw) + -4.6) calc(33.3% * var(--sw)) 4.1% / .3))}
+.banner .stone{position:absolute;inset:0;width:100%;height:100%;opacity:.55;mix-blend-mode:soft-light;pointer-events:none}
+.banner .blocks{position:absolute;inset:0;width:100%;height:100%;opacity:.22;pointer-events:none}
+.banner::after{content:"";position:absolute;left:0;right:0;bottom:0;height:10px;
+ background:linear-gradient(180deg,var(--wine2),var(--wine) 55%,transparent 55%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='60'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.09' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .3 0 0 0 0 .1 0 0 0 .8 -.38'/%3E%3C/filter%3E%3Crect width='120' height='60' filter='url(%23n)'/%3E%3C/svg%3E") 0 0/120px 60px,linear-gradient(90deg,hsl(calc(var(--hg) + -4.3) calc(55.9% * var(--sg)) 26.7%),hsl(var(--hg) calc(50.7% * var(--sg)) 57.1%) 25%,hsl(calc(var(--hg) + 3.1) calc(68.9% * var(--sg)) 76.1%) 45%,hsl(calc(var(--hg) + -1.8) calc(46.0% * var(--sg)) 49.4%) 60%,hsl(calc(var(--hg) + -4.3) calc(55.9% * var(--sg)) 26.7%))}
+.banner .stud{position:absolute;left:50%;bottom:-3px;width:14px;height:14px;transform:translateX(-50%) rotate(45deg);z-index:2;background:linear-gradient(135deg,hsl(calc(var(--hg) + 4.8) calc(78.0% * var(--sg)) 78.6%),hsl(calc(var(--hg) + -1.8) calc(46.0% * var(--sg)) 49.4%) 50%,hsl(calc(var(--hg) + -3.7) calc(58.4% * var(--sg)) 30.2%));box-shadow:0 0 0 1px hsl(calc(var(--hg) + -5.7) calc(57.4% * var(--sg)) 18.4%),0 2px 4px rgba(0,0,0,.6)}
+.bwrap{position:relative;display:flex;gap:40px;align-items:center}
+.greet{flex:1}
+.kick{font:400 15px "IM Fell English SC",serif;color:#b99ad0;letter-spacing:.05em}
+.banner h1{font-size:clamp(38px,4.6vw,54px);line-height:1.02;margin:8px 0 18px;text-wrap:balance}
+.cont{font-size:16px;color:hsl(calc(var(--hg) + -0.6) calc(20.7% * var(--sg)) 76.3%);max-width:52ch}
+.resume{display:flex;align-items:center;gap:32px;justify-content:space-between;padding:26px 30px;margin:0 0 56px;border:1px solid var(--line);border-radius:8px;background:linear-gradient(180deg,hsl(calc(var(--hw) + -0.6) calc(23.6% * var(--sw)) 10.8%),hsl(calc(var(--hw) + -1.5) calc(25.6% * var(--sw)) 8.4%))}
+.resume .btn{margin:0;flex:none}
+.resume b{font-weight:400;color:var(--text)}
+.rk{font:400 15px "IM Fell English SC",serif;color:var(--brass);margin-bottom:6px}
+@media(max-width:700px){.resume{flex-direction:column;align-items:flex-start}}
+.cont em{font:italic 400 18px/1.4 "EB Garamond",serif;color:var(--text);display:block;margin-top:8px}
+.cont em::first-letter{float:left;font:400 50px/.82 "IM Fell English",serif;font-style:normal;color:hsl(calc(var(--hg) + 0.6) calc(55.4% * var(--sg)) 60.4%);margin:6px 8px 0 0;text-shadow:0 1px 0 hsl(calc(var(--hg) + -5.7) calc(57.4% * var(--sg)) 18.4%)}
+.btn{position:relative;isolation:isolate;display:inline-flex;align-items:center;min-height:50px;padding:0 26px;cursor:pointer;font:500 18px "EB Garamond",serif;
+ color:hsl(calc(var(--hg) + -7.2) calc(45.9% * var(--sg)) 7.3%);border:0;background:none;text-shadow:0 1px 0 rgba(255,235,190,.3);margin-top:22px}
+.btn::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:7px;
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='40'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.5' numOctaves='2' seed='9'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .92 0 0 0 0 .7 0 0 0 1.2 -.6'/%3E%3C/filter%3E%3Crect width='80' height='40' filter='url(%23m)'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='60'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.09' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .3 0 0 0 0 .1 0 0 0 .8 -.38'/%3E%3C/filter%3E%3Crect width='120' height='60' filter='url(%23n)'/%3E%3C/svg%3E"),linear-gradient(170deg,hsl(calc(var(--hg) + 1.4) calc(55.9% * var(--sg)) 63.5%),hsl(var(--hg) calc(46.7% * var(--sg)) 47.1%) 42%,hsl(calc(var(--hg) + -1.2) calc(48.9% * var(--sg)) 36.9%) 68%,hsl(calc(var(--hg) + 0.6) calc(46.0% * var(--sg)) 53.5%));background-size:80px 40px,120px 60px,auto;
+ box-shadow:inset 0 1px 0 rgba(255,240,200,.35),inset 0 -2px 4px hsl(calc(var(--hg) + -9.0) calc(60.0% * var(--sg)) 9.8% / .35),inset 0 0 0 1px hsl(calc(var(--hg) + -5.7) calc(60.0% * var(--sg)) 14.7% / .55),0 4px 12px rgba(0,0,0,.45)}
+.btn:active::before{filter:brightness(.92)}
+.btn.ghost{color:hsl(calc(var(--hg) + 3.8) calc(72.7% * var(--sg)) 78.4%);text-shadow:0 1px 0 rgba(0,0,0,.4)}
+.btn.ghost::before{background:linear-gradient(170deg,hsl(calc(var(--hw) + 1.3) calc(46.8% * var(--sw)) 36.9%),hsl(var(--hw) calc(54.7% * var(--sw)) 26.9%) 45%,hsl(var(--hw) calc(58.0% * var(--sw)) 19.6%) 72%,hsl(calc(var(--hw) + 1.0) calc(48.8% * var(--sw)) 32.2%));
+ box-shadow:inset 0 1px 0 hsl(calc(var(--hw) + 22.5) calc(100.0% * var(--sw)) 87.3% / .2),inset 0 -2px 4px hsl(calc(var(--hw) + 4.0) calc(60.0% * var(--sw)) 4.9% / .4),inset 0 0 0 1px hsl(calc(var(--hg) + 1.2) calc(48.1% * var(--sg)) 59.2% / .45),0 4px 10px rgba(0,0,0,.4)}
+button:focus-visible,a:focus-visible,.pc:focus-visible{outline:2px solid var(--plum2);outline-offset:3px}
+.win{width:150px;height:auto;opacity:.92;flex:none;margin:-14px 110px -18px 0;filter:drop-shadow(0 8px 14px rgba(0,0,0,.55))}
+.banner .moon{position:absolute;right:0;top:0;bottom:0;width:46%;pointer-events:none;background:radial-gradient(ellipse 30% 80% at 86% 45%,hsl(calc(var(--hg) + -4.7) calc(100.0% * var(--sg)) 79.4% / .07),transparent 70%)}
+.quiet{position:relative;margin-top:26px;font-size:14px;color:var(--muted)}
+
+/* main */
+main{min-width:0}
+.body{padding:44px 56px 72px;max-width:1080px}
+.sec{display:flex;align-items:center;gap:18px;margin:0 0 22px}
+.sec h2{font-size:28px;margin:0;white-space:nowrap}
+.sec .rule{position:relative;flex:1;height:1px;background:linear-gradient(90deg,var(--plum2),var(--line) 60%)}
+.sec .rule::after{content:"";position:absolute;left:0;top:-4px;width:9px;height:9px;transform:rotate(45deg);background:linear-gradient(135deg,hsl(calc(var(--hg) + 4.8) calc(78.0% * var(--sg)) 78.6%),hsl(calc(var(--hg) + -1.8) calc(46.0% * var(--sg)) 49.4%) 55%,hsl(calc(var(--hg) + -3.7) calc(58.4% * var(--sg)) 30.2%));box-shadow:0 0 0 1px hsl(calc(var(--hg) + -7.6) calc(56.8% * var(--sg)) 14.5%)}
+.sec .btn{margin:0;min-height:46px;padding:0 20px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px}
+.pc{color:inherit;text-decoration:none;display:flex;position:relative;background:linear-gradient(180deg,color-mix(in srgb,var(--m) 40%,hsl(calc(var(--hw) + -3.5) calc(19.0% * var(--sw)) 8.2%)),color-mix(in srgb,var(--m) 26%,hsl(calc(var(--hw) + -3.5) calc(19.0% * var(--sw)) 8.2%)));border:1px solid color-mix(in srgb,var(--m) 55%,hsl(calc(var(--hw) + -3.5) calc(19.0% * var(--sw)) 8.2%));border-radius:6px;padding:20px 14px;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;cursor:pointer;aspect-ratio:1/1;box-shadow:0 10px 24px rgba(0,0,0,.35)}
+.pc::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(255,240,210,.08),transparent 70%)}
+.pc svg{width:48px;height:56px;filter:drop-shadow(0 6px 8px rgba(0,0,0,.6))}
+.emb{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-size:30px;line-height:1;flex:none;
+ background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--m) 55%,hsl(calc(var(--hw) + 4.0) calc(25.0% * var(--sw)) 6.3%)),color-mix(in srgb,var(--m) 25%,hsl(calc(var(--hw) + 4.0) calc(21.7% * var(--sw)) 4.5%)));
+ box-shadow:inset 0 3px 10px rgba(0,0,0,.45);filter:saturate(.85)}
+.emb.sm{width:38px;height:38px;font-size:18px;box-shadow:inset 0 2px 5px rgba(0,0,0,.45)}
+.emos{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:0 0 14px;max-height:260px;overflow-y:auto;padding:2px 6px 2px 2px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.eg{grid-column:1/-1;font:400 14px "IM Fell English SC",serif;color:var(--brass);margin:10px 0 0}
+.emoIn{grid-column:1/-1;font:17px "EB Garamond",serif;padding:12px;border:1px solid var(--line);border-radius:8px;background:hsl(calc(var(--hw) + -3.5) calc(25.0% * var(--sw)) 6.3%);color:var(--text);margin-bottom:8px}
+.emos button{height:50px;border-radius:8px;border:1px solid var(--line);background:hsl(calc(var(--hw) + -3.5) calc(25.0% * var(--sw)) 6.3%);font-size:24px;cursor:pointer}
+.emos button[aria-pressed=true]{border-color:var(--brass);box-shadow:inset 0 0 0 1px var(--brass)}
+.pc h3{font-size:21px;line-height:1.12;margin:14px 0 6px;text-wrap:balance;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;min-height:3.36em}
+.pc .meta{font-size:15px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.pc .foot{margin-top:auto;padding-top:14px;border-top:1px solid var(--line);width:100%;font-size:15px;color:#d9d0c0}
+.new{border-style:dashed;border-color:hsl(calc(var(--hg) + -3.0) calc(15.6% * var(--sg)) 25.1%);background:transparent;box-shadow:none;justify-content:center;color:var(--brass)}
+.new::before{display:none}
+.new .plus{font:500 54px/1 "EB Garamond",serif}
+.fold{margin-top:64px;border-top:1px solid var(--line)}
+details{border-bottom:1px solid var(--line)}
+summary{list-style:none;display:flex;align-items:center;gap:14px;min-height:64px;cursor:pointer}
+summary::-webkit-details-marker{display:none}
+summary .s{font:400 23px "IM Fell English",serif}
+summary .c{margin-left:auto;font-size:14px;color:var(--muted)}
+summary .chev{width:12px;height:12px;border-right:2px solid var(--brass);border-bottom:2px solid var(--brass);transform:rotate(-45deg);transition:transform .2s}
+details[open] .chev{transform:rotate(45deg)}
+.rows{padding:0 0 18px}
+.r{display:flex;align-items:center;gap:16px;min-height:58px;padding:6px 4px;border-top:1px solid hsl(calc(var(--hw) + 4.0) calc(19.5% * var(--sw)) 15.1%)}
+.r svg{width:26px;height:31px;flex:none}
+.r b{font:600 20px "EB Garamond",serif}
+.r span{margin-left:auto;font-size:14px;color:var(--muted);white-space:nowrap}
+.note{margin-top:30px;font-size:13px;color:hsl(calc(var(--hg) + -15.4) calc(11.8% * var(--sg)) 46.7%)}
+
+dialog{border:1px solid var(--line);padding:0;border-radius:10px;background:hsl(calc(var(--hw) + -1.0) calc(22.2% * var(--sw)) 10.6%);color:var(--text);width:min(500px,92vw);box-shadow:0 30px 80px rgba(0,0,0,.7)}
+dialog::backdrop{background:rgba(0,0,0,.65)}
+.dlg{padding:28px}.dlg h2{font-size:30px;margin:0 0 16px}
+.dlg input{width:100%;font:17px "EB Garamond",serif;padding:14px;border:1px solid var(--line);border-radius:8px;background:hsl(calc(var(--hw) + -3.5) calc(25.0% * var(--sw)) 6.3%);color:var(--text)}
+.types{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+.chip{min-height:70px;border-radius:8px;border:1px solid var(--line);background:hsl(calc(var(--hw) + -3.5) calc(25.0% * var(--sw)) 6.3%);color:var(--text);font:600 21px "EB Garamond",serif;cursor:pointer}
+.chip small{display:block;font:400 13px "EB Garamond",serif;color:var(--muted)}
+.chip[aria-pressed=true]{border-color:var(--brass);box-shadow:inset 0 0 0 1px var(--brass)}
+.cols{display:flex;gap:10px;margin-bottom:20px}
+.cols button{flex:1;height:56px;border-radius:8px;border:1px solid var(--line);background:hsl(calc(var(--hw) + -3.5) calc(25.0% * var(--sw)) 6.3%);cursor:pointer;display:grid;place-items:center}
+.cols button svg{width:28px;height:33px}
+.cols button[aria-pressed=true]{border-color:var(--brass);box-shadow:inset 0 0 0 1px var(--brass)}
+.acts{display:flex;gap:12px;justify-content:flex-end}.acts .btn{margin:0}
+
+nav a,.pc,.r,summary{transition:box-shadow .2s,background-color .2s,transform .2s}
+nav a:active,.r:active,summary:active{background-color:rgba(122,82,150,.16);box-shadow:0 0 14px rgba(150,100,190,.28)}
+.pc:active{box-shadow:0 0 0 1px rgba(170,120,210,.55),0 0 22px rgba(150,100,190,.4),0 10px 24px rgba(0,0,0,.35)}
+@media(hover:hover){nav a:hover,.r:hover,summary:hover{background-color:rgba(122,82,150,.16);box-shadow:0 0 14px rgba(150,100,190,.28)}
+ .pc:hover{transform:translateY(-2px);box-shadow:0 0 0 1px rgba(170,120,210,.55),0 0 22px rgba(150,100,190,.4),0 10px 24px rgba(0,0,0,.35)}}
+/* portrait iPad: sidebar becomes a top bar */
+@media(max-width:900px){.app{grid-template-columns:1fr}
+ aside{display:flex;align-items:center;gap:24px;padding:14px 32px;border-right:0;border-bottom:1px solid hsl(calc(var(--hw) + 4.0) calc(22.7% * var(--sw)) 14.7%);position:sticky;top:0;z-index:5}
+ .brand{flex-direction:row;padding:0;border:0;gap:12px;text-align:left}.brand svg,.brand img{width:46px}.brand b{font-size:20px}
+ nav{margin:0 0 0 auto;display:flex;gap:4px;align-items:center}nav .lab{display:none}nav a{min-height:44px;padding:0 12px}
+ nav a.on::before{left:50%;top:auto;bottom:-4px;transform:translateX(-50%) rotate(45deg)} nav .ico{display:none}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}.pc{aspect-ratio:auto;min-height:220px}
+ .banner,.body{padding-inline:32px}.win{width:120px;margin-right:90px}}
+@media(max-width:600px){aside{flex-wrap:wrap;padding:12px 16px}nav{margin:0;width:100%;overflow-x:auto}.banner,.body{padding-inline:16px}.bwrap{flex-direction:column-reverse;align-items:flex-start;gap:16px}.win{display:none}.grid{gap:14px}.pc{padding:14px 10px}.pc h3{font-size:20px}}
+@media(prefers-reduced-motion:reduce){summary .chev,nav a,.pc,.r,summary{transition:none}.pc:hover{transform:none}}
+
+.nbhead{padding:40px 56px 0;display:flex;align-items:flex-end;gap:20px;flex-wrap:wrap}
+.nbhead h1{font-size:44px;margin:2px 0 0;line-height:1.05}
+.nbhead .acts2{margin-left:auto;display:flex;gap:12px}
+.nbhead .btn{margin:0;min-height:46px;padding:0 20px}
+.btn.quiet{color:var(--text)}
+.btn.quiet::before{background:hsl(calc(var(--hw) + -0.6) calc(22.0% * var(--sw)) 11.6% / .9);border:1px solid hsl(calc(var(--hw) + 4.0) calc(19.4% * var(--sw)) 24.3%);box-shadow:none}
+.filters{display:flex;align-items:center;gap:8px;padding:22px 56px 0;flex-wrap:wrap}
+.filters .lbl{font:13px "IM Fell English SC",serif;letter-spacing:.12em;color:var(--brass);margin-right:6px}
+.chip{min-height:0;height:34px;border:1px solid hsl(calc(var(--hw) + 4.0) calc(19.2% * var(--sw)) 20.4%);background:transparent;color:hsl(calc(var(--hg) + -2.6) calc(30.3% * var(--sg)) 78.6%);border-radius:999px;padding:5px 14px;font:15.5px "EB Garamond",serif;cursor:pointer;display:inline-flex;gap:7px;align-items:center;transition:box-shadow .2s,background .2s}
+.chip:hover{box-shadow:0 0 14px rgba(150,100,190,.28);background:rgba(122,82,150,.12)}
+.chip.on{background:hsl(calc(var(--hw) + -2.2) calc(33.3% * var(--sw)) 17.1%);border-color:hsl(calc(var(--hw) + 2.1) calc(35.6% * var(--sw)) 35.3%);color:#f5e6cf}
+.chip .dot{width:9px;height:9px;border-radius:50%}
+.sepv{width:1px;height:22px;background:hsl(calc(var(--hw) + 4.0) calc(18.4% * var(--sw)) 19.2%);margin:0 8px}
+.nb{display:grid;grid-template-columns:330px minmax(0,1fr);gap:28px;padding:22px 56px 64px;align-items:start}
+.list{display:flex;flex-direction:column;gap:10px;max-height:calc(100vh - 210px);overflow-y:auto;padding:4px 6px 4px 2px;position:sticky;top:20px}
+.nc{flex:none;background:hsl(calc(var(--hw) + -1.0) calc(22.2% * var(--sw)) 10.6%);border:1px solid hsl(var(--hw) calc(19.1% * var(--sw)) 17.5%);border-radius:9px;padding:13px 15px 12px;cursor:pointer;text-align:left;color:inherit;font:inherit;transition:box-shadow .2s,background .2s;position:relative}
+.nc:hover{box-shadow:0 0 14px rgba(150,100,190,.28);background:hsl(var(--hw) calc(22.6% * var(--sw)) 12.2%)}
+.nc.on{background:hsl(calc(var(--hw) + -2.0) calc(27.8% * var(--sw)) 14.1%);border-color:hsl(calc(var(--hw) + 0.7) calc(34.2% * var(--sw)) 31.0%)}
+.nc.on::before{content:"";position:absolute;left:-5px;top:20px;width:8px;height:8px;transform:rotate(45deg);background:linear-gradient(135deg,hsl(calc(var(--hg) + 5.8) calc(74.8% * var(--sg)) 78.2%),hsl(calc(var(--hg) + -1.0) calc(44.1% * var(--sg)) 43.5%))}
+.nc h3{font:19px/1.25 "IM Fell English",serif;margin:0 0 3px;font-weight:400}
+.nc p{margin:0;color:var(--muted);font-size:15px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.nc .meta{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13.5px;color:hsl(calc(var(--hg) + -11.0) calc(12.9% * var(--sg)) 54.5%)}
+.tagp{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:1px 9px 1px 4px;font-size:13.5px;color:#e8dcc8}
+.tagp .e{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:11px}
+.tagp.free{padding-left:9px;border:1px dashed hsl(calc(var(--hw) + 4.0) calc(16.9% * var(--sw)) 30.2%);color:hsl(calc(var(--hg) + -6.6) calc(25.5% * var(--sg)) 71.6%)}
+.tagp.jr{padding-left:9px;background:#2a2433;color:#d5c6e3}
+.nc .meta .when{margin-left:auto}
+.jc h3{font-size:20px}.jt{font:italic 15px 'EB Garamond',serif;color:#d5c6e3;margin:-1px 0 3px}
+.monthlbl{font:13px "IM Fell English SC",serif;letter-spacing:.12em;color:hsl(calc(var(--hg) + -9.9) calc(13.9% * var(--sg)) 49.2%);margin:10px 4px 0}
+.ed{background:hsl(calc(var(--hw) + -1.5) calc(22.4% * var(--sw)) 9.6%);border:1px solid hsl(var(--hw) calc(19.1% * var(--sw)) 17.5%);border-radius:12px;overflow:hidden;box-shadow:0 16px 40px rgba(0,0,0,.35)}
+.edbar{display:flex;align-items:center;gap:6px;padding:10px 14px;border-bottom:1px solid hsl(calc(var(--hw) + 4.0) calc(19.5% * var(--sw)) 15.1%);flex-wrap:wrap}
+.tb{min-width:36px;height:36px;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:0 9px;color:hsl(calc(var(--hg) + -2.6) calc(30.3% * var(--sg)) 78.6%);background:none;border:0;cursor:pointer;font:16px "EB Garamond",serif;transition:background .15s,box-shadow .15s}
+.tb:hover{background:hsl(var(--hw) calc(21.7% * var(--sw)) 13.5%);box-shadow:0 0 14px rgba(122,82,150,.3)}
+.tb.on{background:hsl(calc(var(--hw) + -2.9) calc(28.9% * var(--sw)) 17.6%);color:hsl(calc(var(--hg) + 1.7) calc(64.3% * var(--sg)) 72.5%)}
+.tb svg{width:18px;height:18px}
+.fmt{display:flex;gap:2px;padding-right:8px;margin-right:4px;border-right:1px solid hsl(calc(var(--hw) + 13.0) calc(24.4% * var(--sw)) 16.1%)}
+.fmt .tb{font:600 17px "Literata",serif;width:36px;padding:0}
+.fmt .i{font-style:italic;font-weight:400}.fmt .u{text-decoration:underline;font-weight:400}
+.belongs{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--muted)}
+.belongs select{background:hsl(calc(var(--hw) + -3.5) calc(22.2% * var(--sw)) 7.1%);color:var(--text);border:1px solid hsl(calc(var(--hw) + 4.0) calc(19.4% * var(--sw)) 24.3%);border-radius:7px;padding:5px 8px;font:15.5px "EB Garamond",serif}
+.mkproj{margin-left:auto}
+.mkproj .btn{min-height:38px;padding:0 16px;font-size:16px;margin:0}
+.paper{background:#f4ecdc;color:hsl(calc(var(--hw) + 25.4) calc(20.0% * var(--sw)) 13.7%);padding:54px 72px 70px;min-height:62vh;background-image:radial-gradient(ellipse at 50% 40%,transparent 60%,hsl(calc(var(--hg) + -4.7) calc(41.2% * var(--sg)) 33.3% / .08))}
+body.night .paper{background:hsl(calc(var(--hw) + -2.0) calc(17.2% * var(--sw)) 11.4%);color:#e9dfcf;background-image:none}
+.ntitle{font:30px/1.2 "IM Fell English",serif;outline:none;margin:0 0 4px;color:inherit}
+.ntitle:empty::before{content:attr(data-ph);opacity:.4}
+.nsub{font:14px "IM Fell English SC",serif;letter-spacing:.14em;color:hsl(calc(var(--hg) + -7.2) calc(14.0% * var(--sg)) 47.5%);margin-bottom:26px;display:flex;gap:10px;align-items:center}
+.nsub::after{content:"";flex:1;height:1px;background:hsl(var(--hg) calc(32.7% * var(--sg)) 77.8%)}
+body.night .nsub::after{background:hsl(calc(var(--hw) + 4.0) calc(17.3% * var(--sw)) 20.4%)}
+#ned{outline:none;font:18px/1.875 "Literata",Georgia,serif;caret-color:hsl(calc(var(--hw) + 1.1) calc(49.7% * var(--sw)) 32.7%);min-height:40vh}
+#ned p{margin:0;text-indent:.5in}
+#ned p.list{text-indent:0;padding-left:1.4em;position:relative}#ned p.list::before{content:"✦";position:absolute;left:0;color:hsl(calc(var(--hg) + -1.7) calc(36.6% * var(--sg)) 48.2%);font-size:.7em;top:.35em}
+#ned:empty::before{content:attr(data-ph);color:hsl(calc(var(--hg) + -7.2) calc(14.0% * var(--sg)) 47.5%);opacity:.7;font-style:italic}
+.edfoot{display:flex;justify-content:space-between;align-items:center;padding:10px 18px;font-size:14px;color:var(--muted);border-top:1px solid hsl(calc(var(--hw) + 4.0) calc(19.5% * var(--sw)) 15.1%)}
+.toast{position:fixed;left:50%;bottom:34px;transform:translateX(-50%) translateY(20px);background:hsl(var(--hw) calc(21.7% * var(--sw)) 13.5%);border:1px solid hsl(calc(var(--hw) + 4.0) calc(21.3% * var(--sw)) 23.9%);padding:10px 18px;border-radius:999px;font-size:15.5px;opacity:0;transition:.25s;z-index:20;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.back{display:none}
+.fltxt{color:var(--muted);font-size:16px;margin-right:8px}.fltxt b{color:var(--text);font-weight:500}
+.nlempty{color:var(--muted);padding:14px 6px;font-size:16px}
+.ed.none .paper,.ed.none .edbar,.ed.none .edfoot{visibility:hidden}
+.ed.none{background:transparent;border-style:dashed;box-shadow:none}
+.toast.act{pointer-events:auto;display:flex;gap:14px;align-items:center}.toast button{background:none;border:0;color:hsl(calc(var(--hg) + 1.7) calc(64.3% * var(--sg)) 72.5%);font:inherit;cursor:pointer}
+.acts2{flex-wrap:wrap}
+
+@media(max-width:900px){
+ .nbhead,.filters{padding-inline:32px}.nb{padding:20px 32px 56px;grid-template-columns:1fr}
+ .list{position:static;max-height:none}
+ .nb.open .list{display:none}.nb:not(.open) .ed{display:none}
+ .back{display:inline-flex}
+ .paper{padding:40px 44px 56px}
+}
+@media(max-width:600px){.nbhead,.filters{padding-inline:16px}.nb{padding:16px 16px 48px}.paper{padding:28px 20px 44px}.nbhead h1{font-size:36px}.mkproj{margin-left:0}}
+
+.set{padding:40px 56px 72px;max-width:760px}
+.set h1{font-size:44px;margin:2px 0 26px;line-height:1.05}
+.card{background:hsl(calc(var(--hw) + -1.0) calc(22.2% * var(--sw)) 10.6%);border:1px solid hsl(var(--hw) calc(19.1% * var(--sw)) 17.5%);border-radius:12px;padding:24px 26px;margin-bottom:22px}
+.card h2{font-size:24px;margin:0}section.card h2{margin:0 0 4px}
+details.card{padding:0}details.card>summary{list-style:none;display:flex;align-items:baseline;gap:14px;padding:20px 26px;cursor:pointer}
+details.card>summary::-webkit-details-marker{display:none}
+details.card .sumh{color:var(--muted);font-size:15px;flex:1}
+details.card .chv{width:9px;height:9px;border-right:1.5px solid var(--brass);border-bottom:1.5px solid var(--brass);transform:rotate(45deg);transition:transform .2s;align-self:center}
+details.card[open] .chv{transform:rotate(-135deg)}
+details.card>:not(summary){margin-left:26px;margin-right:26px}details.card>:last-child{margin-bottom:24px}
+details.card[open]>summary{padding-bottom:10px}
+details.card>p.h{margin:0 26px 18px}.card p.h{color:var(--muted);margin:0 0 18px;font-size:16px}
+.fld{display:flex;flex-direction:column;gap:6px;margin-bottom:16px}.fld label{font:14px "IM Fell English SC",serif;letter-spacing:.1em;color:var(--brass)}
+.fld input,.fld select{background:hsl(calc(var(--hw) + -3.5) calc(25.0% * var(--sw)) 6.3%);border:1px solid hsl(calc(var(--hw) + 4.0) calc(20.4% * var(--sw)) 19.2%);border-radius:8px;padding:11px 12px;color:var(--text);font:17px "EB Garamond",serif;min-height:46px}
+.row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.steps{display:flex;gap:6px;flex-wrap:wrap}.steps button{width:46px;height:46px;border-radius:8px;border:1px solid hsl(calc(var(--hw) + 4.0) calc(20.4% * var(--sw)) 19.2%);background:hsl(calc(var(--hw) + -3.5) calc(25.0% * var(--sw)) 6.3%);color:var(--text);font:18px "EB Garamond",serif;cursor:pointer}
+.steps button.on{background:hsl(var(--hw) calc(56.7% * var(--sw)) 23.5%);border-color:hsl(calc(var(--hw) + 2.5) calc(40.8% * var(--sw)) 38.4%)}
+.okmsg{color:hsl(calc(var(--hg) + 2.0) calc(38.7% * var(--sg)) 68.0%);margin-left:14px;font-size:16px}
+.small{font-size:15px;color:var(--muted);line-height:1.5}
+#shl{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}#shl div{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border:1px solid var(--line);border-radius:8px}#shl button{color:var(--muted)}
+#shIn{background:hsl(calc(var(--hw) + -3.5) calc(25.0% * var(--sw)) 6.3%);border:1px solid hsl(calc(var(--hw) + 4.0) calc(20.4% * var(--sw)) 19.2%);border-radius:8px;padding:11px 12px;color:var(--text);font:17px 'EB Garamond',serif;min-height:46px}
+.swr{display:flex;flex-wrap:wrap;gap:10px;margin:2px 0 6px}
+.swr button{width:40px;height:40px;border-radius:50%;border:2px solid transparent;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),0 2px 6px rgba(0,0,0,.4);cursor:pointer;padding:0}
+.swr button.on{border-color:var(--hi);transform:scale(1.08)}
+.swr.metal button{background-image:linear-gradient(135deg,rgba(255,255,255,.45),rgba(255,255,255,0) 45%,rgba(0,0,0,.25))}
+.thn{font:italic 17px "EB Garamond",serif;color:var(--hi);margin:6px 0 0}
+.goal{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:start;padding:14px 0;border-top:1px solid hsl(var(--hw) calc(19.1% * var(--sw)) 17.5%)}
+.goal:first-of-type{border-top:0}
+.goal .gt{font-size:18px}.goal .gs{grid-column:2;color:var(--muted);font-size:15px}
+.goal .gc{grid-column:2;margin-top:8px}.goal.off .gc{display:none}
+.goal .fld{margin:0}
+.tog{position:relative;width:44px;height:26px;margin-top:2px}.tog input{opacity:0;position:absolute;inset:0;margin:0;cursor:pointer;z-index:1}
+.tog i{position:absolute;inset:0;border-radius:13px;background:hsl(calc(var(--hw) + 4.0) calc(20.4% * var(--sw)) 19.2%);transition:.2s}
+.tog i::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#d9d0c0;transition:.2s}
+.tog input:checked+i{background:hsl(var(--hg) calc(39.8% * var(--sg)) 45%)}.tog input:checked+i::after{transform:translateX(18px)}
+.ptg{display:grid;grid-template-columns:1fr 130px 160px;gap:8px 10px;align-items:center}
+.ptg .pn{font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ptg input{background:hsl(calc(var(--hw) + -3.5) calc(25.0% * var(--sw)) 6.3%);border:1px solid hsl(calc(var(--hw) + 4.0) calc(20.4% * var(--sw)) 19.2%);border-radius:8px;padding:8px 10px;color:var(--text);font:16px "EB Garamond",serif;min-height:40px;width:100%;color-scheme:dark}
+.ptg .ph{font:13px "IM Fell English SC",serif;letter-spacing:.1em;color:var(--brass)}
+@media(max-width:600px){.ptg{grid-template-columns:1fr 1fr}.ptg .pn{grid-column:1/-1}}
+@media(max-width:900px){.set{padding:28px 32px 56px}}@media(max-width:600px){.set{padding:20px 16px 48px}.row{grid-template-columns:1fr 1fr}}
+body{padding-top:env(safe-area-inset-top)}
+.btn.quiet{color:var(--text)}.btn.quiet::before{background:hsl(calc(var(--hw) + -0.6) calc(22.0% * var(--sw)) 11.6% / .9);border:1px solid hsl(calc(var(--hw) + 4.0) calc(19.4% * var(--sw)) 24.3%);box-shadow:none}
+#drv .row2{display:flex;align-items:center;gap:14px;flex-wrap:wrap}#drv .st{color:hsl(calc(var(--hg) + 2.0) calc(38.7% * var(--sg)) 68.0%)}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+ <div class="brand"><img src="crest.png" alt="Landon's Studio crest" class="crestimg"><b>Landon's Studio</b></div>
+ <nav>
+  <a href="index.html"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V10l8-6 8 6v11h-5v-6h-6v6z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>Home</a>
+  <a href="notebook.html"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l1.6 8.4L22 12l-8.4 1.6L12 22l-1.6-8.4L2 12l8.4-1.6z" fill="currentColor"/><path d="M12 7l.8 4.2L17 12l-4.2.8L12 17l-.8-4.2L7 12l4.2-.8z" fill="#1a1112" opacity=".35"/></svg>Notebook</a>
+  <a href="journal.html"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h11a2 2 0 012 2v16H8a2 2 0 01-2-2z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 17.5A2 2 0 018 16h11" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 7h6M10 10h4" stroke="currentColor" stroke-width="1.3"/></svg>Journal</a>
+  <div class="lab" style="margin-top:30px">&nbsp;</div>
+  <a href="settings.html" class="on"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Settings</a>
+ </nav>
+</aside>
+<main><div class="set">
+ <div class="kick">Your studio, your way</div><h1>Settings</h1>
+ <details class="card"><summary><h2>About you</h2><span class="sumh">Your name and birthday</span><i class="chv"></i></summary><p class="h">Used for your greeting, and to remember how old you were when you began and finished each piece.</p>
+  <div class="fld"><label for="nm">Name</label><input id="nm" autocomplete="off"></div>
+  <div class="row"><div class="fld"><label for="bm">Birthday month</label><select id="bm"></select></div><div class="fld"><label for="bd">Day</label><select id="bd"><option value="">–</option></select></div><div class="fld"><label for="by">Year</label><input id="by" inputmode="numeric" maxlength="4"></div></div>
+  <p class="small" id="ageTxt"></p>
+   <div><button class="btn ghost" id="save">Save</button><span class="okmsg" id="ok"></span></div>
+ </details>
+ <details class="card"><summary><h2>Sharing</h2><span class="sumh">Who gets your shared work</span><i class="chv"></i></summary><p class="h">When you tap Share on a project, your newest version goes to a Google Doc, and the people below get the link. Google emails them the first time. After that it’s the same link, always up to date.</p>
+  <div id="shl"></div>
+  <div class="row2" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><input id="shIn" type="email" placeholder="Their email address" autocomplete="off" style="flex:1;min-width:220px"><button class="btn quiet" id="shAdd">Add</button></div>
+  <p class="small" id="shMsg"></p>
+ </details>
+ <details class="card"><summary><h2>Writing goals</h2><span class="sumh">Targets on your homepage</span><i class="chv"></i></summary><p class="h">Switch on the ones you want. They show on the homepage, save as you go, and you can change them any time.</p>
+  <div id="goals"></div>
+ </details>
+ <details class="card"><summary><h2>House colours</h2><span class="sumh">Your studio’s colours</span><i class="chv"></i></summary><p class="h">Choose your house colour and its metal. The whole studio changes to match, on every device.</p>
+  <div class="fld"><label>House colour</label><div class="swr" id="hs"></div></div>
+  <div class="fld"><label>Metal</label><div class="swr metal" id="ms"></div></div>
+  <p class="thn" id="thn"></p>
+ </details>
+ <section class="card"><h2>Backup</h2><p class="h">Your writing is saved on this iPad, and works without the internet. Back it up to Google Drive so it’s safe if anything happens to the iPad.</p>
+  <div id="drv"></div>
+  <hr style="border:0;border-top:1px solid hsl(var(--hw) calc(19.1% * var(--sw)) 17.5%);margin:20px 0">
+  <div class="fld"><label>Backup file</label><p class="small" style="margin:0 0 10px">Save everything as one file, or bring one back (for example from the old version of the studio, or from Google Drive).</p>
+  <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn quiet" id="dl">Save a backup file</button><input type="file" id="rf" accept=".json,application/json" hidden><button class="btn quiet" id="rs">Bring in a backup file</button></div><p class="small" id="rsMsg"></p></div>
+ </section>
+ <details class="card"><summary><h2>On the Home Screen</h2><span class="sumh">Opening the studio like an app</span><i class="chv"></i></summary><p class="h">In Safari, tap the Share button, then “Add to Home Screen”. The studio then opens like an app, works offline, and keeps your writing safe from Safari’s clean-ups.</p></details>
+ <p class="small" style="margin-top:28px" id="syncTxt"></p>
+</div></main>
+</div>
+<script src="config.js" charset="utf-8"></script>
+<script src="studio.js" charset="utf-8"></script>
+<script src="drive.js" charset="utf-8"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const months=[...Array(12)].map((_,i)=>new Date(2000,i,1).toLocaleDateString(undefined,{month:'long'}));
+$('bm').innerHTML=months.map((m,i)=>`<option value="${i+1}">${m}</option>`).join('');
+$('bd').innerHTML+= [...Array(31)].map((_,i)=>`<option value="${i+1}">${i+1}</option>`).join('');
+/* ---------- house colours ---------- */
+let TH=null;
+function thDraw(){const t=TH;$('hs').innerHTML=ES.HOUSES.map(([n,h,sw],i)=>`<button type="button" title="${n}" data-i="${i}" class="${t.hw===h&&t.sw===sw?'on':''}" style="background:hsl(${h} ${Math.min(100,50*sw)}% 33%)"></button>`).join('');
+ $('ms').innerHTML=ES.METALS.map(([n,h,sg],i)=>`<button type="button" title="${n}" data-i="${i}" class="${t.hg===h&&t.sg===sg?'on':''}" style="background-color:hsl(${h} ${Math.min(100,40*sg)}% 54%)"></button>`).join('');
+ const hn=(ES.HOUSES.find(([n,h,sw])=>t.hw===h&&t.sw===sw)||['Your own'])[0],mn=(ES.METALS.find(([n,h,sg])=>t.hg===h&&t.sg===sg)||['metal'])[0];$('thn').textContent=hn+' and '+mn.toLowerCase()}
+$('hs').onclick=e=>{const b=e.target.closest('button');if(!b)return;const [,h,sw]=ES.HOUSES[+b.dataset.i];TH={...TH,hw:h,sw};ES.applyTheme(TH);ES.saveSettings({theme:TH});thDraw()};
+$('ms').onclick=e=>{const b=e.target.closest('button');if(!b)return;const [,h,sg]=ES.METALS[+b.dataset.i];TH={...TH,hg:h,sg};ES.applyTheme(TH);ES.saveSettings({theme:TH});thDraw()};
+/* ---------- writing goals ---------- */
+const opt=(list,fmt)=>list.map(n=>`<option value="${n}">${fmt(n)}</option>`).join('');
+const W=n=>n.toLocaleString()+' words',HM=n=>n<60?n+' minutes':(n%60?Math.floor(n/60)+' h '+(n%60)+' min':(n/60)+(n===60?' hour':' hours'));
+const GOALS=[
+ ['days','Writing days each week','How many days you want to write, out of seven.','steps'],
+ ['week','Words each week','A word target for Monday to Sunday.',[500,1000,1500,2000,2500,3000,4000,5000,6000,8000,10000,15000],W],
+ ['day','Words each day','A small target for every day you sit down to write.',[100,200,250,300,400,500,750,1000,1500,2000,3000],W],
+ ['minutes','Time writing each week','Counted while you’re typing in a project.',[30,60,90,120,180,240,300,420,600],HM],
+ ['month','Words each month','A bigger target for the whole month.',[2000,5000,8000,10000,15000,20000,25000,30000,40000,50000],W],
+ ['streak','Writing streak','Count the days in a row you write, and your best run.'],
+ ['projects','Project targets','Give a project a word count to reach, and a date if you like.','projects']];
+let G=null,PR=[];
+let gT;const saveGoals=()=>{clearTimeout(gT);gT=setTimeout(async()=>{await ES.saveSettings({goals:JSON.parse(JSON.stringify(G)),goalDays:G.days.n,goalWords:G.week.n});for(const p of PR)if(p._ch){const {id,_ch,...body}=p;p._ch=false;await ES.put('projects',id,body)}$('gok')&&($('gok').textContent='Saved.')},400)};
+function goalsDraw(){$('goals').innerHTML=GOALS.map(([k,t,sub,c,fmt])=>{const g=G[k];let ctl='';
+  if(c==='steps')ctl=`<div class="steps" data-k="${k}">${[1,2,3,4,5,6,7].map(n=>`<button type="button" class="${n===g.n?'on':''}" data-n="${n}">${n}</button>`).join('')}</div>`;
+  else if(Array.isArray(c))ctl=`<div class="fld"><select data-k="${k}">${opt(c,fmt)}</select></div>`;
+  else if(c==='projects')ctl=PR.length?`<div class="ptg"><span class="ph">Project</span><span class="ph">Words</span><span class="ph">Finish by</span>${PR.map(p=>`<span class="pn">${ES.esc(p.emoji||'')} ${ES.esc(p.title||'Untitled')}</span><input type="number" inputmode="numeric" min="0" step="500" placeholder="${(p.words||0).toLocaleString()} so far" data-pid="${ES.esc(p.id)}" data-f="target" value="${p.target||''}"><input type="date" data-pid="${ES.esc(p.id)}" data-f="due" value="${ES.esc(p.due||'')}">`).join('')}</div>`:'<p class="small">Your projects will appear here.</p>';
+  return `<div class="goal${g.on?'':' off'}"><label class="tog"><input type="checkbox" data-on="${k}" ${g.on?'checked':''}><i></i></label><div class="gt">${t}</div><div class="gs">${sub}</div>${ctl?`<div class="gc">${ctl}</div>`:''}</div>`}).join('');
+ $('goals').querySelectorAll('select[data-k]').forEach(sel=>{const k=sel.dataset.k;if(![...sel.options].some(o=>+o.value===G[k].n))sel.insertAdjacentHTML('afterbegin',`<option value="${G[k].n}">${(GOALS.find(x=>x[0]===k)[4])(G[k].n)}</option>`);sel.value=String(G[k].n)})}
+$('goals').addEventListener('click',e=>{const b=e.target.closest('.steps button');if(b){G[b.parentNode.dataset.k].n=+b.dataset.n;goalsDraw();saveGoals()}});
+$('goals').addEventListener('change',e=>{const t=e.target;if(t.dataset.on){G[t.dataset.on].on=t.checked;t.closest('.goal').classList.toggle('off',!t.checked)}else if(t.dataset.k){G[t.dataset.k].n=+t.value}else if(t.dataset.pid){const p=PR.find(x=>x.id===t.dataset.pid);if(p){p[t.dataset.f]=t.dataset.f==='target'?(Math.max(0,Math.round(+t.value))||null):(t.value||null);p._ch=true}}saveGoals()});
+/* ---------- sharing ---------- */
+function shDraw(){const L=ES.settings.shareWith||[];$('shl').innerHTML=L.map((e,i)=>`<div><span>${ES.esc(e)}</span><button type="button" data-i="${i}">Remove</button></div>`).join('')}
+$('shl').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const L=(ES.settings.shareWith||[]).slice();L.splice(+b.dataset.i,1);await ES.saveSettings({shareWith:L});shDraw();$('shMsg').textContent='Removed. They keep access to anything already shared until you change it in Google Drive.'};
+$('shAdd').onclick=async()=>{const v=$('shIn').value.trim().toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){$('shMsg').textContent='That doesn’t look like an email address.';return}
+ const L=(ES.settings.shareWith||[]).slice();if(!L.includes(v))L.push(v);await ES.saveSettings({shareWith:L});$('shIn').value='';$('shMsg').textContent='Added. They’ll get the link the next time you share.';shDraw()};
+$('shIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('shAdd').click()}});
+async function fill(){shDraw();const s=ES.settings;$('nm').value=s.name||'';const [y,m,d]=(s.birth||'').split('-');$('by').value=y||'';$('bm').value=String(+m||11);$('bd').value=d?String(+d):'';
+ TH=ES.themeOf();thDraw();G=ES.goals();PR=(await ES.list('projects')).filter(p=>p.status!=='finished').sort((a,b)=>(b.opened||b.updated||'').localeCompare(a.opened||a.updated||''));goalsDraw();age()}
+function age(){const b=`${$('by').value}-${$('bm').value}${$('bd').value?'-'+$('bd').value:''}`;const a=/^\d{4}$/.test($('by').value)?ES.ageAt(null,{birth:b}):null;$('ageTxt').textContent=a!=null?('That makes you '+a+' today.'):''}
+['by','bm','bd'].forEach(id=>$(id).addEventListener('input',age));
+$('save').onclick=async()=>{const y=$('by').value.trim();const birth=/^\d{4}$/.test(y)?`${y}-${String($('bm').value).padStart(2,'0')}${$('bd').value?'-'+String($('bd').value).padStart(2,'0'):''}`:ES.settings.birth;
+ const goals=JSON.parse(JSON.stringify(G));await ES.saveSettings({name:$('nm').value.trim()||'Landon',birth,goals,goalDays:G.days.n,goalWords:G.week.n});
+ for(const p of PR)if(p._ch){const {id,_ch,...body}=p;await ES.put('projects',id,body);p._ch=false}$('ok').textContent=ES.online?'Saved.':'Saved on this device.';setTimeout(()=>$('ok').textContent='',2500)};
+
+/* backup */
+function drv(){const el=$('drv');const D=ES.drive;if(!D||!D.configured()){el.innerHTML='<p class="small">Google Drive backup will appear here once it’s set up.</p>';return}const st=D.status();
+ if(!st.on){el.innerHTML='<div class="row2"><button class="btn ghost" id="dc">Connect Google Drive</button><span class="small">Sign in once. Backups go to an “Landon’s Studio” folder, and every device signed in to the same account stays in step.</span></div>';$('dc').onclick=async()=>{$('dc').textContent='Connecting…';try{await D.connect()}catch(e){alertMsg(e.message)}drv()};return}
+ el.innerHTML=`<div class="row2"><span class="st">${st.last?'Last synced '+ES.esc(ES.when(st.last).toLowerCase())+' at '+new Date(st.last).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}):'Connected. No backup yet.'}</span><button class="btn quiet" id="bn">Sync now</button><button class="btn quiet" id="dx">Disconnect</button></div>${st.err?'<p class="small" style="color:hsl(calc(var(--hw) + 10.9) calc(62.9% * var(--sw)) 75.7%)">Last try: '+ES.esc(st.err)+'</p>':''}`;
+ $('bn').onclick=async()=>{$('bn').textContent='Syncing…';try{await D.renew();await D.backup(true,true)}catch(e){alertMsg(e.message)}drv()};
+ $('dx').onclick=()=>{D.disconnect();drv()}}
+function alertMsg(t){$('rsMsg').textContent=t}
+$('dl').onclick=async()=>{const blob=new Blob([JSON.stringify(ES.dumpAll())],{type:'application/json'});try{await ES.download('Landon’s Studio backup '+ES.today()+'.json',blob)}catch(e){alertMsg(e.message)}};
+$('rs').onclick=()=>$('rf').click();
+$('rf').onchange=async()=>{const f=$('rf').files[0];if(!f)return;try{const n=await ES.restoreAll(f);alertMsg('Brought in '+n+' items. Newer work already on this iPad was kept.');fill()}catch(e){alertMsg(e.message)}$('rf').value=''};
+if(ES.drive)ES.drive.onstatus=drv;ES.ready.then(drv);
+fill();ES.ready.then(on=>{fill();$('syncTxt').textContent=''});
+}
+</script>
+<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
+</body>
+</html>
