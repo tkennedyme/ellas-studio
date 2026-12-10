@@ -38,6 +38,7 @@ ES.ready=(async()=>{
  catch(e){idb=null;const all=lget('all')||{};Object.assign(MEM,all)}
  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
  if(MEM.settings&&MEM.settings.main)ES.settings={...ES.settings,...MEM.settings.main};
+ try{if(ES.settings.theme&&JSON.stringify(ES.settings.theme)!==JSON.stringify(ES.prefs.get('theme')))ES.applyTheme(ES.settings.theme)}catch(e){}
  ES.loaded=true;return true})();
 const persist=(c,i,v)=>{if(idb){return tx('readwrite',s=>v===undefined?s.delete(c+'/'+i):s.put(v,c+'/'+i)).catch(e=>{ES.onerror&&ES.onerror(e)})}lset('all',MEM);return Promise.resolve()};
 const rows=c=>Object.entries(MEM[c]||{}).map(([id,v])=>({id,...v}));
@@ -52,7 +53,17 @@ ES.del=async(c,i)=>{await ES.ready;if(MEM[c])delete MEM[c][i];ES.markDirty(c,i,n
 /* kept on this device only: not backed up or synced (used for earlier versions of chapters) */
 ES.putLocal=async(c,i,data)=>{await ES.ready;(MEM[c]=MEM[c]||{})[i]=data;return persist(c,i,data)};
 ES.saveSettings=s=>{ES.settings={...ES.settings,...s};return ES.put('settings','main',ES.settings)};
-ES.logWords=async n=>{if(!(n>0))return;const s=(await ES.get('stats','days'))||{};const d=s.d||{};const t=ES.today();d[t]=(d[t]||0)+n;return ES.put('stats','days',{d})};
+ES.logWords=async n=>{if(!(n>0))return;const s=(await ES.get('stats','days'))||{};delete s.id;const d=s.d||{};const t=ES.today();d[t]=(d[t]||0)+n;return ES.put('stats','days',{...s,d})};
+/* minutes spent writing (counted on the project page while she's typing) */
+ES.logMinutes=async n=>{if(!(n>0))return;const s=(await ES.get('stats','days'))||{};delete s.id;const m=s.m||{};const t=ES.today();m[t]=(m[t]||0)+n;return ES.put('stats','days',{...s,m})};
+/* ---------- writing goals: each one can be switched on or off in Settings ---------- */
+ES.goalDefaults=()=>({days:{on:true,n:ES.settings.goalDays||4},week:{on:true,n:ES.settings.goalWords||4000},day:{on:false,n:500},minutes:{on:false,n:120},month:{on:false,n:15000},streak:{on:false},projects:{on:true}});
+ES.goals=()=>{const d=ES.goalDefaults(),g=ES.settings.goals||{};const out={};for(const k in d)out[k]={...d[k],...(g[k]||{})};return out};
+/* ---------- house colours: a house hue and a metal ---------- */
+ES.HOUSES=[['Burgundy',356,1],['Crimson',2,1.25],['Rust',16,1.1],['Amber',30,1.1],['Olive',62,.7],['Forest',135,.8],['Emerald',155,.9],['Teal',182,.9],['Ocean',202,1],['Midnight',220,1.1],['Indigo',242,.9],['Violet',265,.8],['Plum',285,.85],['Rose',332,.9],['Slate',215,.3],['Charcoal',30,.1]];
+ES.METALS=[['Gold',39,1],['Bronze',26,.85],['Copper',16,1.05],['Rose gold',8,.55],['Silver',210,.12],['Pewter',200,.05]];
+ES.themeOf=()=>({hw:356,sw:1,hg:39,sg:1,...(ES.settings.theme||{})});
+ES.applyTheme=t=>{const r=document.documentElement.style;for(const k of ['hw','sw','hg','sg'])if(t&&t[k]!=null)r.setProperty('--'+k,+t[k]);ES.prefs.set('theme',t)};
 ES.prefs={get:k=>lget('pref:'+k),set:(k,v)=>lset('pref:'+k,v)};
 /* what changed since the last backup */
 ES.markDirty=(c,i,body)=>{if(c==='settings'&&i==='main'&&body&&body._driveOnly)return;const d=lget('dirty')||{};if(c==='projects')d['p:'+i]=1;else if(c==='chapters'){const pid=(body&&body.pid)||i.split('_')[0];d['p:'+pid]=1}else if(c==='notes'){d[(body&&body.kind)==='journal'?'journal':'notebook']=1;if(!body){d.journal=1;d.notebook=1}}d.any=1;lset('dirty',d);ES.onchange&&ES.onchange()};
@@ -70,8 +81,8 @@ ES.mergeRemote=async j=>{if(!j||j.app!=='ellas-studio'||!j.data)return 0;const R
  for(const [c,docs] of Object.entries(R)){if(c==='gone'||c==='stats'||c==='settings'||c==='history')continue;
   for(const [i,v] of Object.entries(docs||{})){const g=gone[c+'/'+i];if(g&&g.at>=stamp(v))continue;const cur=(MEM[c]||{})[i];if(cur&&stamp(cur)>=stamp(v))continue;await quiet(c,i,v)}}
  for(const [k,g] of Object.entries(gone)){const [c,...r]=k.split('/');const i=r.join('/');const cur=(MEM[c]||{})[i];if(c!=='gone'&&cur&&stamp(cur)<=g.at){delete MEM[c][i];await persist(c,i,undefined);n++}}
- const rs=R.stats&&R.stats.days&&R.stats.days.d;if(rs){const cur=((MEM.stats||{}).days||{d:{}});const d={...(cur.d||{})};let ch=false;for(const [k,v] of Object.entries(rs))if(!(d[k]>=v)){d[k]=v;ch=true}if(ch)await quiet('stats','days',{...cur,d})}
- const rm=R.settings&&R.settings.main;const lm=(MEM.settings||{}).main;if(rm&&stamp(rm)>stamp(lm)){await quiet('settings','main',rm);ES.settings={...ES.settings,...rm}}
+ const RS=R.stats&&R.stats.days;if(RS){const cur=((MEM.stats||{}).days||{});const nx={...cur};let ch=false;for(const f of ['d','m']){if(!RS[f])continue;const o={...(cur[f]||{})};for(const [k,v] of Object.entries(RS[f]))if(!(o[k]>=v)){o[k]=v;ch=true}nx[f]=o}if(ch)await quiet('stats','days',nx)}
+ const rm=R.settings&&R.settings.main;const lm=(MEM.settings||{}).main;if(rm&&stamp(rm)>stamp(lm)){await quiet('settings','main',rm);ES.settings={...ES.settings,...rm};if(rm.theme)ES.applyTheme(rm.theme)}
  return n};
 
 /* ---------- zip (read + write) ---------- */
