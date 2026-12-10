@@ -72,6 +72,14 @@ nav a.on::before{content:"";position:absolute;left:-4px;top:50%;width:9px;height
  background:linear-gradient(180deg,var(--wine2),var(--wine) 55%,transparent 55%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='60'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.09' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .3 0 0 0 0 .1 0 0 0 .8 -.38'/%3E%3C/filter%3E%3Crect width='120' height='60' filter='url(%23n)'/%3E%3C/svg%3E") 0 0/120px 60px,linear-gradient(90deg,hsl(calc(var(--hg) + -4.3) calc(55.9% * var(--sg)) 26.7%),hsl(var(--hg) calc(50.7% * var(--sg)) 57.1%) 25%,hsl(calc(var(--hg) + 3.1) calc(68.9% * var(--sg)) 76.1%) 45%,hsl(calc(var(--hg) + -1.8) calc(46.0% * var(--sg)) 49.4%) 60%,hsl(calc(var(--hg) + -4.3) calc(55.9% * var(--sg)) 26.7%))}
 .banner .stud{position:absolute;left:50%;bottom:-3px;width:14px;height:14px;transform:translateX(-50%) rotate(45deg);z-index:2;background:linear-gradient(135deg,hsl(calc(var(--hg) + 4.8) calc(78.0% * var(--sg)) 78.6%),hsl(calc(var(--hg) + -1.8) calc(46.0% * var(--sg)) 49.4%) 50%,hsl(calc(var(--hg) + -3.7) calc(58.4% * var(--sg)) 30.2%));box-shadow:0 0 0 1px hsl(calc(var(--hg) + -5.7) calc(57.4% * var(--sg)) 18.4%),0 2px 4px rgba(0,0,0,.6)}
 .bwrap{position:relative;display:flex;gap:40px;align-items:center}
+/* banner shrinks to a slim bar when she scrolls, and stays at the top */
+.banner{position:sticky;top:0;z-index:5;transition:padding .35s ease,min-height .35s ease,background-position .35s ease}
+.banner h1,.banner .kick,.banner .win{transition:font-size .35s ease,margin .35s ease,opacity .25s ease,width .35s ease,max-height .35s ease}
+.banner .kick{max-height:24px}
+.banner.mini{padding-top:12px;padding-bottom:14px;min-height:0;background-position:right 22%}
+.banner.mini .kick{max-height:0;opacity:0;overflow:hidden}
+.banner.mini h1{font-size:26px;margin:0}
+.banner.mini .win{width:46px;margin-top:-8px;margin-bottom:-10px;opacity:.75}
 .greet{flex:1}
 .kick{font:400 15px "IM Fell English SC",serif;color:#b99ad0;letter-spacing:.05em}
 .banner h1{font-size:clamp(38px,4.6vw,54px);line-height:1.02;margin:8px 0 18px;text-wrap:balance}
@@ -404,6 +412,8 @@ function bk(){const el=document.getElementById('sync');const D=ES.drive;if(!D||!
  else if(ES.dirty().any)el.append('New writing will be backed up shortly.')}
 if(ES.drive){ES.drive.onstatus=()=>bk();ES.drive.syncOnOpen=true}
 /* when another device's changes arrive, redraw the shelves */
+{const bn=document.querySelector('.banner');let mini=false;const room=()=>document.documentElement.scrollHeight-innerHeight>320;
+ const on=()=>{const y=scrollY;if(!mini&&y>80&&room()){mini=true;bn.classList.add('mini')}else if(mini&&y<12){mini=false;bn.classList.remove('mini')}};addEventListener('scroll',on,{passive:true});on()}
 ES.onsynced=async()=>{hello();draw(await ES.list('projects'));week(await ES.get('stats','days'))};
 ES.ready.then(async on=>{hello();draw(await ES.list('projects'));week(await ES.get('stats','days'));
  bk()});
