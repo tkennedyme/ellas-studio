@@ -297,6 +297,11 @@ body{padding-top:env(safe-area-inset-top)}
   <div class="row"><div class="fld"><label for="bm">Birthday month</label><select id="bm"></select></div><div class="fld"><label for="bd">Day</label><select id="bd"><option value="">–</option></select></div><div class="fld"><label for="by">Year</label><input id="by" inputmode="numeric" maxlength="4"></div></div>
   <p class="small" id="ageTxt"></p>
  </section>
+ <section class="card"><h2>Sharing</h2><p class="h">When you tap Share on a project, your newest version goes to a Google Doc, and the people below get the link. Google emails them the first time. After that it’s the same link, always up to date.</p>
+  <div id="shl"></div>
+  <div class="row2" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><input id="shIn" type="email" placeholder="Their email address" autocomplete="off" style="flex:1;min-width:220px"><button class="btn quiet" id="shAdd">Add</button></div>
+  <p class="small" id="shMsg"></p>
+ </section>
  <section class="card"><h2>House colours</h2><p class="h">Choose your house colour and its metal. The whole studio changes to match, on every device.</p>
   <div class="fld"><label>House colour</label><div class="swr" id="hs"></div></div>
   <div class="fld"><label>Metal</label><div class="swr metal" id="ms"></div></div>
@@ -304,11 +309,6 @@ body{padding-top:env(safe-area-inset-top)}
  </section>
  <section class="card"><h2>Writing goals</h2><p class="h">Switch on the ones you want. They show on the homepage, save as you go, and you can change them any time.</p>
   <div id="goals"></div>
- </section>
- <section class="card"><h2>Sharing</h2><p class="h">When you tap Share on a project, your newest version goes to a Google Doc, and the people below get the link. Google emails them the first time. After that it’s the same link, always up to date.</p>
-  <div id="shl"></div>
-  <div class="row2" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><input id="shIn" type="email" placeholder="Their email address" autocomplete="off" style="flex:1;min-width:220px"><button class="btn quiet" id="shAdd">Add</button></div>
-  <p class="small" id="shMsg"></p>
  </section>
  <section class="card"><h2>Backup</h2><p class="h">Your writing is saved on this iPad, and works without the internet. Back it up to Google Drive so it’s safe if anything happens to the iPad.</p>
   <div id="drv"></div>
