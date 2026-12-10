@@ -243,7 +243,15 @@ body.night .nsub::after{background:hsl(calc(var(--hw) + 4.0) calc(17.3% * var(--
 .set{padding:40px 56px 72px;max-width:760px}
 .set h1{font-size:44px;margin:2px 0 26px;line-height:1.05}
 .card{background:hsl(calc(var(--hw) + -1.0) calc(22.2% * var(--sw)) 10.6%);border:1px solid hsl(var(--hw) calc(19.1% * var(--sw)) 17.5%);border-radius:12px;padding:24px 26px;margin-bottom:22px}
-.card h2{font-size:24px;margin:0 0 4px}.card p.h{color:var(--muted);margin:0 0 18px;font-size:16px}
+.card h2{font-size:24px;margin:0}section.card h2{margin:0 0 4px}
+details.card{padding:0}details.card>summary{list-style:none;display:flex;align-items:baseline;gap:14px;padding:20px 26px;cursor:pointer}
+details.card>summary::-webkit-details-marker{display:none}
+details.card .sumh{color:var(--muted);font-size:15px;flex:1}
+details.card .chv{width:9px;height:9px;border-right:1.5px solid var(--brass);border-bottom:1.5px solid var(--brass);transform:rotate(45deg);transition:transform .2s;align-self:center}
+details.card[open] .chv{transform:rotate(-135deg)}
+details.card>:not(summary){margin-left:26px;margin-right:26px}details.card>:last-child{margin-bottom:24px}
+details.card[open]>summary{padding-bottom:10px}
+details.card>p.h{margin:0 26px 18px}.card p.h{color:var(--muted);margin:0 0 18px;font-size:16px}
 .fld{display:flex;flex-direction:column;gap:6px;margin-bottom:16px}.fld label{font:14px "IM Fell English SC",serif;letter-spacing:.1em;color:var(--brass)}
 .fld input,.fld select{background:hsl(calc(var(--hw) + -3.5) calc(25.0% * var(--sw)) 6.3%);border:1px solid hsl(calc(var(--hw) + 4.0) calc(20.4% * var(--sw)) 19.2%);border-radius:8px;padding:11px 12px;color:var(--text);font:17px "EB Garamond",serif;min-height:46px}
 .row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
@@ -292,32 +300,32 @@ body{padding-top:env(safe-area-inset-top)}
 </aside>
 <main><div class="set">
  <div class="kick">Your studio, your way</div><h1>Settings</h1>
- <section class="card"><h2>About you</h2><p class="h">Used for your greeting, and to remember how old you were when you began and finished each piece.</p>
+ <details class="card"><summary><h2>About you</h2><span class="sumh">Your name and birthday</span><i class="chv"></i></summary><p class="h">Used for your greeting, and to remember how old you were when you began and finished each piece.</p>
   <div class="fld"><label for="nm">Name</label><input id="nm" autocomplete="off"></div>
   <div class="row"><div class="fld"><label for="bm">Birthday month</label><select id="bm"></select></div><div class="fld"><label for="bd">Day</label><select id="bd"><option value="">–</option></select></div><div class="fld"><label for="by">Year</label><input id="by" inputmode="numeric" maxlength="4"></div></div>
   <p class="small" id="ageTxt"></p>
- </section>
- <section class="card"><h2>Sharing</h2><p class="h">When you tap Share on a project, your newest version goes to a Google Doc, and the people below get the link. Google emails them the first time. After that it’s the same link, always up to date.</p>
+   <div><button class="btn ghost" id="save">Save</button><span class="okmsg" id="ok"></span></div>
+ </details>
+ <details class="card"><summary><h2>Sharing</h2><span class="sumh">Who gets your shared work</span><i class="chv"></i></summary><p class="h">When you tap Share on a project, your newest version goes to a Google Doc, and the people below get the link. Google emails them the first time. After that it’s the same link, always up to date.</p>
   <div id="shl"></div>
   <div class="row2" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><input id="shIn" type="email" placeholder="Their email address" autocomplete="off" style="flex:1;min-width:220px"><button class="btn quiet" id="shAdd">Add</button></div>
   <p class="small" id="shMsg"></p>
- </section>
- <section class="card"><h2>House colours</h2><p class="h">Choose your house colour and its metal. The whole studio changes to match, on every device.</p>
+ </details>
+ <details class="card"><summary><h2>Writing goals</h2><span class="sumh">Targets on your homepage</span><i class="chv"></i></summary><p class="h">Switch on the ones you want. They show on the homepage, save as you go, and you can change them any time.</p>
+  <div id="goals"></div>
+ </details>
+ <details class="card"><summary><h2>House colours</h2><span class="sumh">Your studio’s colours</span><i class="chv"></i></summary><p class="h">Choose your house colour and its metal. The whole studio changes to match, on every device.</p>
   <div class="fld"><label>House colour</label><div class="swr" id="hs"></div></div>
   <div class="fld"><label>Metal</label><div class="swr metal" id="ms"></div></div>
   <p class="thn" id="thn"></p>
- </section>
- <section class="card"><h2>Writing goals</h2><p class="h">Switch on the ones you want. They show on the homepage, save as you go, and you can change them any time.</p>
-  <div id="goals"></div>
- </section>
+ </details>
  <section class="card"><h2>Backup</h2><p class="h">Your writing is saved on this iPad, and works without the internet. Back it up to Google Drive so it’s safe if anything happens to the iPad.</p>
   <div id="drv"></div>
   <hr style="border:0;border-top:1px solid hsl(var(--hw) calc(19.1% * var(--sw)) 17.5%);margin:20px 0">
   <div class="fld"><label>Backup file</label><p class="small" style="margin:0 0 10px">Save everything as one file, or bring one back (for example from the old version of the studio, or from Google Drive).</p>
   <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn quiet" id="dl">Save a backup file</button><input type="file" id="rf" accept=".json,application/json" hidden><button class="btn quiet" id="rs">Bring in a backup file</button></div><p class="small" id="rsMsg"></p></div>
  </section>
- <section class="card"><h2>On the Home Screen</h2><p class="h">In Safari, tap the Share button, then “Add to Home Screen”. The studio then opens like an app, works offline, and keeps your writing safe from Safari’s clean-ups.</p></section>
- <div><button class="btn ghost" id="save">Save settings</button><span class="okmsg" id="ok"></span></div>
+ <details class="card"><summary><h2>On the Home Screen</h2><span class="sumh">Opening the studio like an app</span><i class="chv"></i></summary><p class="h">In Safari, tap the Share button, then “Add to Home Screen”. The studio then opens like an app, works offline, and keeps your writing safe from Safari’s clean-ups.</p></details>
  <p class="small" style="margin-top:28px" id="syncTxt"></p>
 </div></main>
 </div>
