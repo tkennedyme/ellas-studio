@@ -82,3 +82,6 @@ The visible name is now **The Guild**. Internal keys are unchanged.
     your own newer edits go out. `left: true` means that person stopped sharing.
   - `stats`: one file per person (`game.id = "stats-<email>"`, players = just the owner), shared with the people
     they write with: `stats: {today, week, days, minutes, streak, total, writing, finished}`.
+- `stopAfter: 1` in a player's file ends a `full` (both ways) swap after round 1 for both players: treat R as the
+  smallest `stopAfter` any player has set. Players get this from a "Skip this one and read the stories" button.
+- If a player has more than one file for the same game, use the one with the newest `updated`.

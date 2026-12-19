@@ -380,7 +380,8 @@ let ME=null;
 function toast(t){const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),t.length>60?7000:2600)}
 const ready=G.ready,nameOf=G.nameOf,mine=G.mine,push=G.push,saveMine=G.saveMine;
 /* ---------- logline swap rules ---------- */
-const R=g=>g.def.rounds==='one'?1:g.def.players.length;
+/* either player can end a "both ways" game after the first swap (stopAfter:1 in their file) */
+const R=g=>{const st=Object.values(g.docs).map(d=>d.stopAfter).filter(Boolean);return st.length?Math.min(...st):(g.def.rounds==='one'?1:g.def.players.length)};
 const target=(g,i,r)=>g.def.players[(i+r)%g.def.players.length].email;
 function state(g){const ps=g.def.players.map(p=>p.email);const i=ps.indexOf(ME.email);const me=g.docs[ME.email];
  if(!me)return {k:'join',t:'You’re invited. Tap to join.',turn:true};
@@ -413,7 +414,7 @@ function wireSignIn(){const b=$('gsi');if(!b)return;b.onclick=()=>{b.textContent
 async function refresh(force){if(!ready()){draw();return}
  try{await G.refresh(force);ME=G.ME;if(await G.pushUnsent())toast('Your saved moves were sent.');await G.syncAll();await G.syncChallenges();await G.pushStats()}catch(e){if(e.message!=='expired')toast('Couldn’t reach Google Drive just now.')}if(typing())return;draw()}
 /* never redraw under her fingers: while a text box on the page is in use, updates wait */
-function typing(){const a=document.activeElement;if(a&&W.contains(a)&&(a.tagName==='TEXTAREA'||a.tagName==='INPUT'||a.isContentEditable))return true;const ll=$('ll');return !!(ll&&ll.value.trim())||!!$('wed')}
+function typing(){const a=document.activeElement;return !!(a&&W.contains(a)&&(a.tagName==='TEXTAREA'||a.tagName==='INPUT'||a.isContentEditable))}
 /* ---------- home ---------- */
 const statNums=s=>`<div class="nums"><div><b>${(s.today||0).toLocaleString()}</b><span>words today</span></div><div><b>${(s.week||0).toLocaleString()}</b><span>words this week</span></div><div><b>${s.days||0}</b><span>days written this week</span></div><div><b>${s.streak||0}</b><span>day streak</span></div><div><b>${(s.minutes||0).toLocaleString()}</b><span>minutes this week</span></div><div><b>${(s.total||0).toLocaleString()}</b><span>words in all</span></div><div><b>${s.writing||0}</b><span>projects going</span></div><div><b>${s.finished||0}</b><span>finished works</span></div></div>`;
 function draw(){ME=G.ME;const h=(location.hash||'').replace(/^#/,'');if(h.startsWith('g=')&&ME)return drawGame(decodeURIComponent(h.slice(2)));
@@ -451,7 +452,8 @@ function drawGame(gid){const g=G.games().find(x=>x.id===gid);if(!g){W.innerHTML=
   html+=`<div class="ll"><small>${t===ME.email?'Your own logline':E(nameOf(g,t))+'’s logline'}</small>${E(ll)}</div>
   <div class="wed-wrap"><div class="edbar"><div class="fmt"><button class="tb b" data-cmd="bold" title="Bold">B</button><button class="tb i" data-cmd="italic" title="Italic">I</button><button class="tb u" data-cmd="underline" title="Underline">U</button><button class="tb" id="brk" title="Scene break">⁂</button></div></div>
   <div class="paper"><div id="wtitle" contenteditable="true" spellcheck="true" data-ph="Title">${E(st.title||'')}</div><div id="wed" contenteditable="true" spellcheck="true" data-ph="Begin your story…">${ES.clean(st.html||'')}</div></div>
-  <div class="wfoot"><span id="wst">${st.html?'Saved':'Your story saves as you write.'}</span><span id="wwc"></span><button class="btn ghost" id="fin">I’m finished</button></div></div>`}
+  <div class="wfoot"><span id="wst">${st.html?'Saved':'Your story saves as you write.'}</span><span id="wwc"></span><button class="btn ghost" id="fin">I’m finished</button></div></div>`;
+  if(s.r>1)html+=`<p class="hint">Want to read ${E(nameOf(g,G.other(g)))}’s story first? <button class="btn quiet" id="stopNow" style="min-height:36px;padding:0 14px;margin:0 0 0 8px">Skip this one and read the stories</button></p>`}
  if(s.k==='wait')html+=`<div class="wcard"><h2>Waiting</h2><p>${E(s.t)}. ${ready()?'You’ll see it here as soon as it arrives.':'Tap Continue with Google above so the Guild can check for it.'}</p></div>`;
  if(me&&(me.logline||g.def.kind==='challenge')){const all=s.k==='done';const groups=ps.map(p=>p.email).filter(em=>g.docs[em]&&g.docs[em].logline&&(all||em===ME.email||(me.stories&&me.stories[em]&&me.stories[em].done)));
   if(groups.length)html+='<h3 style="font:400 26px \'IM Fell English\',serif;margin:30px 0 12px">'+(all?'The stories':'So far')+'</h3>';
@@ -461,6 +463,7 @@ function drawGame(gid){const g=G.games().find(x=>x.id===gid);if(!g){W.innerHTML=
     writers.map(w=>{const st=g.docs[w].stories[owner];const see=all||mineDone||w===ME.email;return see?`<div class="story"><div class="by">${w===ME.email?'Your story':'by '+E(nameOf(g,w))} · ${(st.words||0).toLocaleString()} words</div><h4>${E(st.title||'Untitled')}</h4><div class="tx">${ES.clean(st.html||'')}</div>${w===ME.email&&!(g.def.kind==='challenge'&&w===g.def.host)?`<button class="keep" data-o="${E(owner)}">Keep it in my studio</button>`:''}</div>`:`<div class="sealed">${E(nameOf(g,w))} has finished a story. It opens when you finish yours.</div>`}).join('')+'</div></div>'}}
  if(me){const at=G.sentAt(g.id);html+=`<p class="hint" id="sendSt">${at?'✓ Everything you’ve written here has been sent ('+ES.when(at).toLowerCase()+' '+new Date(at).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})+').':'Not sent yet. <button class="btn quiet" id="sendNow" style="min-height:36px;padding:0 14px;margin:0 0 0 8px">Send now</button>'}</p>`}
  html+='</div>';W.innerHTML=html;wireSignIn();$('bk').onclick=()=>{location.hash=''};
+ const sp=$('stopNow');if(sp)sp.onclick=async()=>{if(sp.dataset.sure!=='1'){sp.dataset.sure='1';sp.textContent='Tap again: this ends the game for both of you';return}await saveMine(g.id,d=>{d.stopAfter=1});scrollTo(0,0);draw();const ok=await push(g.id);toast(ok?'The stories are open.':NOTSENT)};
  const sn=$('sendNow');if(sn)sn.onclick=async()=>{sn.disabled=true;sn.textContent='Sending…';try{if(!G.ME)G.ME=ME=await D.me()}catch(e){}const ok=await push(g.id);if(ok){toast('Sent.');draw()}else{sn.disabled=false;sn.textContent='Send now';$('sendSt').insertAdjacentHTML('beforeend','<br><span class="wmsg">Google said: '+E(G.lastErr||'unknown problem')+'</span>')}};
  const j=$('join');if(j)j.onclick=async()=>{if(!ready()){toast('Connect Google first.');return}const host=g.docs[(g.def.host||'').toLowerCase()];await G.pin(g.def.host);
   await ES.put('wing',g.id,G.newDoc((host&&host.game)||g.def,{logline:null,stories:{}}));await push(g.id);draw()};
