@@ -26,7 +26,7 @@ B.TYPES={
  twice:['Guild','legendary','Twice-Told Seal','Finish Same Story, Twice','🪶']};
 B.FAMILIES=['Weekly words','Showing up','Milestones','Guild'];
 /* real artwork: badges/<type>.webp (transparent, 512px). List the types that have art here. */
-B.ART=['week1k','week2k5','week5k','month','days3','days5','streak14','streak30','proj1k','life10k','finished','life50k'];
+B.ART=['week1k','week2k5','week5k','month','days3','days5','streak14','streak30','proj1k','life10k','finished','life50k','swap','challenge','coauthor','twice'];
 const day=d=>ES.today(d);
 const monday=d=>{const m=new Date(d);m.setHours(12,0,0,0);m.setDate(m.getDate()-((m.getDay()+6)%7));return m};
 const weekSum=(D,mon)=>{let w=0,n=0;for(let i=0;i<7;i++){const x=new Date(mon);x.setDate(mon.getDate()+i);const v=D[day(x)]||0;w+=v;if(v>0)n++}return {w,n}};
