@@ -61,3 +61,24 @@ There is no server: every move is a small JSON file in the player's own Google D
 A game appears for an invited player as soon as the host's file is shared with them. Their app
 shows "Join"; joining creates their own file (with the host's `game`), shares it with the others,
 and the next poll on every device picks it up. Poll when the Wing opens and every 60 s while open.
+
+## v1.1 additions (The Guild)
+The visible name is now **The Guild**. Internal keys are unchanged.
+
+- Every file now carries `"studio"`: `"ella"`, `"landon"`, or your app's own name (BRL should use `"brl"`).
+- **Pairs only.** Every game, challenge and shared project has exactly two players. Ignore any with more.
+- **Pairing rule.** Landon's studio only works with kid studios (`ella`/`landon`), and pins the first friend
+  he joins. BRL must never create or accept anything where the other player's file says `"studio":"landon"`,
+  and must never show Landon's stats.
+- `game.kind` values:
+  - `logline-swap` as before (two players).
+  - `challenge`: `game.challenge` = host's challenge id. Host file has `logline` and `stories[host]` (done:true,
+    kept in step with the host's project). The guest writes `stories[host]`. Host's story stays hidden from the
+    guest until the guest's is done. Each invited person gets their own two-player game.
+  - `collab` (shared project): each side's file has
+    `project: {title, kind, emoji, colour, order:[{id,title}], at}` and
+    `chapters: {<chapterId>: {html, words, at, by}}`. Chapter ids are the same on both sides. On sync, a chapter
+    the other person changed more recently than your copy replaces yours (keep the old text as a version);
+    your own newer edits go out. `left: true` means that person stopped sharing.
+  - `stats`: one file per person (`game.id = "stats-<email>"`, players = just the owner), shared with the people
+    they write with: `stats: {today, week, days, minutes, streak, total, writing, finished}`.

@@ -7,7 +7,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VARIANTS = {
   'landon': dict(name='Landon', theme=dict(hw=220, sw=1.1, hg=26, sg=.85), bg='#0f131e', art='variants/landon-art'),
 }
-TEXT = ['index.html','project.html','notebook.html','journal.html','settings.html','wing.html','studio.js','drive.js','config.js','sw.js','manifest.webmanifest','theme.css']
+TEXT = ['index.html','project.html','notebook.html','journal.html','settings.html','wing.html','guild.js','studio.js','drive.js','config.js','sw.js','manifest.webmanifest','theme.css']
 COPY = ['quill.png','shelf-flip.jpg','stone.jpg']
 for key, v in VARIANTS.items():
     out = os.path.join(ROOT, key); os.makedirs(out, exist_ok=True)

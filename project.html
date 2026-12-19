@@ -242,6 +242,8 @@ body{padding-top:env(safe-area-inset-top)}
   </div>
   <div class="menu" id="menu">
    <button id="mShare">Share with family <small>Google Doc</small></button>
+   <button id="mCollab">Write together… <small>The Guild</small></button>
+   <button id="mChal">Make it a Guild challenge</button>
    <button id="mExport">Export as Word <small>.docx</small></button>
    <button id="mVersions">Earlier versions… <small>⟲</small></button>
    <button id="mRestore">Go back to yesterday’s version</button>
@@ -274,6 +276,7 @@ body{padding-top:env(safe-area-inset-top)}
 <script src="config.js" charset="utf-8"></script>
 <script src="studio.js" charset="utf-8"></script>
 <script src="drive.js" charset="utf-8"></script>
+<script src="guild.js" charset="utf-8"></script>
 <script>
 /* ---------- load the project ---------- */
 const PID=ES.hashId();let P=null;const savedCh={};let loaded=false;
@@ -286,11 +289,11 @@ async function load(){
  const rows=await ES.where('chapters','pid',PID);const byId={};rows.forEach(r=>{byId[r.id.slice(PID.length+1)]=r;savedCh[r.id.slice(PID.length+1)]=r});
  doc.innerHTML=(P.chapters||[{id:ES.id(),title:''}]).map(c=>chapHTML(c.title,c.id)+((byId[c.id]&&byId[c.id].html)||'<p><br></p>')).join('');
  doc.querySelectorAll('p.brk').forEach(b=>b.contentEditable=false);
- P.opened=new Date().toISOString();saveProject();applyView();showMeta();render();loaded=true;lastWords=total();{const cur=strip(chapterData());const old=versions().slice(-15).map(v=>v.ch).filter(st=>JSON.stringify(st)!==JSON.stringify(cur));U=[...old,cur];urBtns();keepVersion(cur,false)}restoreCaret();loadNotes();
+ P.opened=new Date().toISOString();saveProject();applyView();showMeta();render();loaded=true;lastWords=total();{const cur=strip(chapterData());const old=versions().slice(-15).map(v=>v.ch).filter(st=>JSON.stringify(st)!==JSON.stringify(cur));U=[...old,cur];urBtns();keepVersion(cur,false)}restoreCaret();loadNotes();if(P.collab){document.getElementById('mCollab').firstChild.textContent='Writing with '+P.collab.with+'… ';setTimeout(collabTick,1500)}
  document.title=P.title+' · Ella’s Studio';
 }
 function missing(){doc.innerHTML='<p style="text-indent:0;text-align:center;padding:60px 0">This project couldn’t be found. <a href="index.html">Back to the hall</a></p>';doc.contentEditable=false}
-const kindTxt=()=>((P.kind==='short'?'A short piece':'A story')+(P.age!=null?' · begun at '+P.age:''))+(P.status==='finished'?' · finished':P.status==='resting'?' · resting':'');
+const kindTxt=()=>((P.kind==='short'?'A short piece':'A story')+(P.collab?' · writing with '+P.collab.with:'')+(P.age!=null?' · begun at '+P.age:''))+(P.status==='finished'?' · finished':P.status==='resting'?' · resting':'');
 function showMeta(){document.getElementById('tname').textContent=P.title;document.getElementById('tsub').textContent=kindTxt();
  embE.textContent=P.emoji||'🪶';embB.style.setProperty('--c',(ES.H[P.colour]||ES.H.crimson)[0]);document.body.classList.toggle('short',P.kind==='short');
  document.getElementById('mStatus').textContent=P.status==='writing'?'Rest this project for now':'Back to writing now';
@@ -534,6 +537,17 @@ async function shareNow(){const D=ES.drive;const T=document.getElementById('shT'
 document.getElementById('shareTb').onclick=shareNow;
 const menuAct=(id,fn)=>document.getElementById(id).onclick=e=>{document.getElementById('menu').classList.remove('open');fn(e)};
 menuAct('mShare',shareNow);
+menuAct('mCollab',async()=>{await flush();location.href=P.collab?'wing.html#g='+encodeURIComponent(P.collab.id):'wing.html#collab='+encodeURIComponent(PID)});
+menuAct('mChal',async()=>{await flush();location.href='wing.html#challenge='+encodeURIComponent(PID)});
+/* ---------- writing together (The Guild): swap changes with the other writer about every 30 seconds ---------- */
+const GU=ES.guild;let lastIn=0,csync=false;doc.addEventListener('input',()=>{lastIn=Date.now()});
+async function reloadFromStore(){rememberCaret();P=await ES.get('projects',PID);const rows=await ES.where('chapters','pid',PID);const by={};rows.forEach(r=>{const k=r.id.slice(PID.length+1);by[k]=r;savedCh[k]=r});
+ const st=(P.chapters||[]).map(c=>({id:c.id,title:c.title||'',html:(by[c.id]&&by[c.id].html)||'<p><br></p>'}));applyState(st);doc.querySelectorAll('p.brk').forEach(b=>b.contentEditable=false);U.push(strip(st));urBtns();lastWords=total();showMeta();restoreCaret()}
+async function collabTick(){if(!P||!P.collab||csync||document.hidden||!GU.ready())return;csync=true;
+ try{if(Date.now()-lastIn<4000)return;await GU.refresh();GU.ME=GU.ME||await ES.drive.me();if(Date.now()-lastIn<4000)return;const typed=lastIn;await flush();if(lastIn!==typed)return;
+  const r=await GU.syncCollab(P.collab.id);if(r.incoming){await reloadFromStore();toast(P.collab.with+'’s changes came in.',false)}if(r.incoming||r.outgoing)GU.push(P.collab.id)}
+ catch(e){}finally{csync=false}}
+setInterval(collabTick,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(collabTick,1500)});
 menuAct('mExport',async()=>{if(saveT){clearTimeout(saveT);await saveNow()}const C=chapterData();const blob=ES.exportDocx(P.title,C,{noNumbers:P.kind==='short'&&C.length===1});
  try{await ES.download(P.title.replace(/[\\/:*?"<>|]+/g,'')+'.docx',blob);toast('Saved a Word copy.',false)}catch(err){toast(err&&err.message?err.message:'The download was cancelled.',false)}});
 menuAct('mVersions',async()=>{await flush();drawVersions();document.getElementById('vers').classList.add('open')});
