@@ -6,7 +6,8 @@
 const D=ES.drive,P=ES.prefs,G=ES.guild={};
 G.STUDIO='Ella'.toLowerCase();          /* build.py turns this into 'landon' for Landon's copy */
 G.KIDS=['ella','landon'];
-G.kidOnly=G.STUDIO!=='ella';
+G.kidOnly=G.STUDIO==='landon';
+G.adult=!G.KIDS.includes(G.STUDIO);   /* a grown-up's copy (Travis's, like BRL) never works with Landon */
 G.ME=null;
 let SEEN=P.get('wing:seen')||{};
 const FID=()=>P.get('wing:fid')||{};const setFid=(g,id)=>{const m=FID();m[g]=id;P.set('wing:fid',m)};
@@ -29,9 +30,9 @@ G.pins=()=>ES.settings.guildPin||[];
 G.pin=async em=>{if(!G.kidOnly||G.pins().includes(em))return;await ES.saveSettings({guildPin:[...G.pins(),em]})};
 const kidOk=(em,d)=>!!d&&G.KIDS.includes(d.studio)&&(!G.pins().length||G.pins().includes(em));
 G.allowed=g=>{const ME=G.ME;if(!ME||!g.def||!Array.isArray(g.def.players))return false;
- if(g.def.kind==='stats')return g.def.host!==ME.email&&(!G.kidOnly||(kidOk(g.def.host,g.docs[g.def.host])&&G.pins().includes(g.def.host)));
+ if(g.def.kind==='stats')return g.def.host!==ME.email&&!(G.adult&&(g.docs[g.def.host]||{}).studio==='landon')&&(!G.kidOnly||(kidOk(g.def.host,g.docs[g.def.host])&&G.pins().includes(g.def.host)));
  if(g.def.players.length!==2||!g.def.players.some(p=>p.email===ME.email))return false;
- const o=G.other(g),od=g.docs[o];if(!G.kidOnly)return true;
+ const o=G.other(g),od=g.docs[o];if(G.adult)return !(od&&od.studio==='landon');if(!G.kidOnly)return true;
  return od?kidOk(o,od):g.def.host===ME.email};
 G.games=kind=>G.ME?G.all().filter(g=>g.def&&(!kind||(g.def.kind||'logline-swap')===kind)&&G.allowed(g)).sort((a,b)=>(b.def.created||'').localeCompare(a.def.created||'')):[];
 G.nameOf=(g,em)=>{const d=g.docs[em];if(d&&d.player&&d.player.name)return d.player.name;const p=(g.def.players||[]).find(x=>x.email===em);return (p&&p.name)||em.split('@')[0]};

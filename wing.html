@@ -260,9 +260,9 @@ body{padding-top:env(safe-area-inset-top)}
 .ll small{display:block;font:13px "IM Fell English SC",serif;font-style:normal;letter-spacing:.1em;color:var(--brass);margin-bottom:4px}
 textarea.wl{width:100%;min-height:110px;background:hsl(calc(var(--hw) + -3.5) calc(25.0% * var(--sw)) 6.3%);border:1px solid var(--line);border-radius:10px;color:var(--text);font:19px/1.5 "Literata",Georgia,serif;padding:14px 16px;resize:vertical}
 .hint{font-size:15px;color:var(--muted);margin:8px 0 14px}
-.steps2{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 20px}
-.steps2 span{font-size:14px;padding:5px 12px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
-.steps2 span.done{color:var(--brass);border-color:hsl(var(--hg) calc(30% * var(--sg)) 35%)}.steps2 span.now{color:var(--hi);border-color:var(--hi)}
+.steps2{list-style:none;margin:0 0 20px;padding:0;font-size:16px;color:var(--muted);line-height:1.7}
+.steps2 li::before{display:inline-block;width:1.6em;content:"○"}
+.steps2 li.done{color:var(--brass)}.steps2 li.done::before{content:"✓"}.steps2 li.now{color:var(--hi)}.steps2 li.now::before{content:"→"}
 .wed-wrap{border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .wed-wrap .edbar{display:flex;gap:6px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
 .wed-wrap .paper{min-height:50vh}
@@ -446,8 +446,8 @@ function drawGame(gid){const g=G.games().find(x=>x.id===gid);if(!g){W.innerHTML=
  let html=`<div class="gv"><button class="back" id="bk">← The Guild</button><h2>${E(g.def.title||'A logline swap')}</h2><div class="who">You · ${E(nameOf(g,G.other(g)))} · ${g.def.kind==='challenge'?'a logline challenge':(g.def.rounds==='one'?'one swap':'both ways')}</div>`;
  if(!ready())html+=signInCard();
  const me=g.docs[ME.email];
- if(me&&g.def.kind!=='challenge'){const pills=['Logline'];for(let r=1;r<=R(g);r++){const t=target(g,i,r);pills.push('Story '+r+(t===ME.email?' (yours)':' ('+nameOf(g,t)+'’s)'))}
-  const at=s.k==='logline'?0:(s.r||R(g)+1);html+='<div class="steps2">'+pills.map((p,k)=>`<span class="${k<at||s.k==='done'?'done':(k===at&&s.turn?'now':'')}">${E(p)}</span>`).join('')+'</div>'}
+ if(me&&g.def.kind!=='challenge'){const pills=['Send your logline'];for(let r=1;r<=R(g);r++){const t=target(g,i,r);pills.push('Write a story from '+(t===ME.email?'your own logline':nameOf(g,t)+'’s logline'))}
+  const at=s.k==='logline'?0:(s.r||R(g)+1);html+='<ol class="steps2" aria-label="Progress">'+pills.map((p,k)=>`<li class="${k<at||s.k==='done'?'done':(k===at&&s.turn?'now':'')}">${E(p)}</li>`).join('')+'</ol>'}
  if(s.k==='join')html+=`<div class="wcard"><h2>${E(nameOf(g,g.def.host))} ${g.def.kind==='challenge'?' challenged you':' invited you'}</h2><p>${g.def.kind==='challenge'?'They wrote a story from a logline. Now you write yours from the same logline, and then you can read both.':'You each send a logline, then write a short story from the other’s.'}</p><button class="btn ghost" id="join">Join the game</button></div>`;
  if(s.k==='logline')html+=`<div class="wcard"><h2>Your logline</h2><p>One or two sentences: who it’s about, what they want, and what stands in the way.</p><textarea class="wl" id="ll" placeholder="When a quiet girl finds a door in the library that only opens at midnight, she must…">${E(ES.prefs.get('ll:'+g.id)||'')}</textarea><p class="hint">The other writer won’t see it until they’ve sent theirs.</p><button class="btn ghost" id="sendLl">Send my logline</button></div>`;
  if(s.k==='story'){const t=s.from;const st=(me.stories||{})[t]||{};const ll=g.docs[t].logline.text;

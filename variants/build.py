@@ -6,6 +6,8 @@ import os, re, shutil
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VARIANTS = {
   'landon': dict(name='Landon', theme=dict(hw=220, sw=1.1, hg=26, sg=.85), bg='#0f131e', art='variants/landon-art'),
+  # Travis's phone copy: just the Guild, playing as "Dad", writing files exactly like BRL (studio "brl")
+  'travis': dict(name='Travis', theme=dict(hw=215, sw=.3, hg=210, sg=.12), bg='#121417', art='variants/travis-art', guild_only=True, studio='brl', player='Dad'),
 }
 TEXT = ['index.html','project.html','notebook.html','journal.html','settings.html','wing.html','guild.js','studio.js','drive.js','config.js','sw.js','manifest.webmanifest','theme.css']
 COPY = ['quill.png','shelf-flip.jpg','stone.jpg']
@@ -22,9 +24,20 @@ for key, v in VARIANTS.items():
             s = re.sub(r':root\{[^}]*\}', ':root{--hw:%s;--sw:%s;--hg:%s;--sg:%s}' % (t['hw'], t['sw'], t['hg'], t['sg']), s)
         if f == 'studio.js':
             s = s.replace("ES.themeOf=()=>({hw:356,sw:1,hg:39,sg:1,", "ES.themeOf=()=>({hw:%s,sw:%s,hg:%s,sg:%s," % (t['hw'], t['sw'], t['hg'], t['sg']))
+        if v.get('studio') and f == 'guild.js':
+            s = s.replace("G.STUDIO='%s'.toLowerCase()" % n, "G.STUDIO='%s'" % v['studio'])
+        if v.get('player') and f == 'studio.js':
+            s = s.replace("ES.settings={name:'',birth:''", "ES.settings={name:'%s',birth:''" % v['player'])
+        if v.get('guild_only') and f.endswith('.html'):
+            for page in ('index.html', 'notebook.html', 'journal.html', 'settings.html'):
+                s = re.sub(r'\s*<a href="%s"[^>]*>.*?</a>' % re.escape(page), '', s, flags=re.S)
+        if v.get('guild_only') and f == 'manifest.webmanifest':
+            s = s.replace('"short_name":"Studio"', '"short_name":"Guild"')
         if f == 'manifest.webmanifest' or f.endswith('.html'):
             s = s.replace('#191112', v['bg'])
         open(os.path.join(out, f), 'w', encoding='utf-8').write(s)
+    if v.get('guild_only'):   # the Guild is the front page
+        shutil.copy(os.path.join(out, 'wing.html'), os.path.join(out, 'index.html'))
     for f in COPY: shutil.copy(os.path.join(ROOT, f), os.path.join(out, f))
     art = os.path.join(ROOT, v['art'])
     for f in os.listdir(art): shutil.copy(os.path.join(art, f), os.path.join(out, f))
