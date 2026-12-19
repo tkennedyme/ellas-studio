@@ -109,6 +109,16 @@ button:focus-visible,a:focus-visible,.pc:focus-visible{outline:2px solid var(--p
 main{min-width:0}
 .body{padding:44px 56px 72px;max-width:1080px}
 .sec{display:flex;align-items:center;gap:18px;margin:0 0 22px}
+.catbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 22px;font-size:17px;color:var(--muted)}
+.catbar select,.dlg select{font:17px "EB Garamond",serif;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:hsl(calc(var(--hw) + -3.5) calc(25.0% * var(--sw)) 6.3%);color:var(--text);min-width:220px}
+.catbar .lk{background:none;border:0;color:var(--brass);font:inherit;cursor:pointer;padding:6px 2px;text-decoration:underline;text-underline-offset:3px}
+.pc .ct{display:block;font:13px "IM Fell English SC",serif;letter-spacing:.08em;color:var(--brass);margin-top:4px;padding:0 6px}
+.catlist{display:flex;flex-direction:column;gap:8px;margin:0 0 14px;max-height:46vh;overflow:auto}
+.catrow{display:flex;gap:8px;align-items:center}.catrow input{flex:1}
+.catrow button,.catadd button{flex:none;min-height:46px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:none;color:var(--text);font:16px "EB Garamond",serif;cursor:pointer}
+.catrow button.del{color:#e8a39a}.catadd{display:flex;gap:8px}.catadd input{flex:1}
+.cathint{font-size:15px;color:var(--muted);margin:0 0 14px}
+.dlg label.cl{display:block;font:14px "IM Fell English SC",serif;letter-spacing:.1em;color:var(--brass);margin:14px 0 6px}
 .sec h2{font-size:28px;margin:0;white-space:nowrap}
 .sec .rule{position:relative;flex:1;height:1px;background:linear-gradient(90deg,var(--plum2),var(--line) 60%)}
 .sec .rule::after{content:"";position:absolute;left:0;top:-4px;width:9px;height:9px;transform:rotate(45deg);background:linear-gradient(135deg,hsl(calc(var(--hg) + 4.8) calc(78.0% * var(--sg)) 78.6%),hsl(calc(var(--hg) + -1.8) calc(46.0% * var(--sg)) 49.4%) 55%,hsl(calc(var(--hg) + -3.7) calc(58.4% * var(--sg)) 30.2%));box-shadow:0 0 0 1px hsl(calc(var(--hg) + -7.6) calc(56.8% * var(--sg)) 14.5%)}
@@ -273,6 +283,7 @@ el.addEventListener('click',go);document.addEventListener('keydown',go,{once:tru
     <em id="rsQuote"></em></div>
    <button class="btn" id="rsGo"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 2.5C14 4 9.5 8.5 7 15.5c3.2-.6 6-2.2 8.2-4.6-1.7.1-3 .5-4.3 1.2 2.6-2 4-4.2 5.2-6.4.9-1.1 2.5-2.3 4.9-3.2z" fill="currentColor"/><path d="M7 15.5 3.5 21.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Continue writing</button>
   </section>
+  <div class="catbar" id="catbar"><label for="catSel">Show</label><select id="catSel"></select><button class="lk" id="catMng" type="button">Make or change categories</button></div>
   <div class="sec"><h2>Writing now</h2><span class="rule"></span><span class="sortnote" id="sortnote" hidden>Arranged by you · <button id="sortReset">Most recent first</button></span><button class="btn ghost" id="add">+ New project</button></div>
   <div class="grid" id="now"></div>
 
@@ -299,7 +310,23 @@ el.addEventListener('click',go);document.addEventListener('keydown',go,{once:tru
  <div class="imp"><input type="file" id="impF" accept=".docx,.txt,.md,.html,.htm" hidden><button type="button" class="impb" id="impB">Bring in a Word file <small>.docx or .txt</small></button><div class="impinfo" id="impInfo"></div></div>
  <div class="emos" id="emos"></div>
  <div class="cols" id="cols"></div>
+ <label class="cl" for="nCat" id="nCatL">Category</label><select id="nCat"></select>
  <div class="acts"><button type="button" class="btn ghost" id="cancel">Cancel</button><button class="btn">Begin</button></div>
+</form></dialog>
+
+<dialog id="catDlg"><form class="dlg" method="dialog" id="catF">
+ <h2>Your categories</h2>
+ <p class="cathint">Make categories or themes for your projects, like Fantasy, Mysteries or School. Then use a project’s ⋯ button to put it in one.</p>
+ <div class="catlist" id="catList"></div>
+ <div class="catadd"><input id="catNew" placeholder="A new category" autocomplete="off"><button type="button" id="catAdd">Add</button></div>
+ <div class="acts"><button class="btn ghost" type="button" id="catDone">Done</button></div>
+</form></dialog>
+<dialog id="pickDlg"><form class="dlg" method="dialog" id="pickF">
+ <h2 id="pickH">Category</h2>
+ <select id="pickSel"></select>
+ <p class="cathint" style="margin-top:10px">Or make a new one:</p>
+ <div class="catadd"><input id="pickNew" placeholder="A new category" autocomplete="off"></div>
+ <div class="acts"><button class="btn ghost" type="button" id="pickCancel">Cancel</button><button class="btn" type="button" id="pickSave">Save</button></div>
 </form></dialog>
 
 <script src="config.js" charset="utf-8"></script>
@@ -355,9 +382,9 @@ const LABEL={writing:'Back to writing',resting:'Rest it for now',finished:'Mark 
 async function setStatus(id,st){const p=ALL.find(x=>x.id===id);if(!p||p.status===st)return;p.status=st;if(st==='finished'){p.finished=new Date().toISOString();p.finishedAge=ES.ageAt(p.finished)}
  if(st==='writing')p.opened=new Date().toISOString();const b={...p};delete b.id;draw(ALL);await ES.put('projects',id,b)}
 document.addEventListener('click',e=>{const b=e.target.closest('.pcm');if(b){e.preventDefault();e.stopPropagation();const p=ALL.find(x=>x.id===b.dataset.id);if(!p)return;
-  const ids=deskIds(),ix=ids.indexOf(p.id);menu.innerHTML=(p.status==='writing'&&ids.length>1?(ix>0?'<button data-m="-1">Move earlier</button>':'')+(ix<ids.length-1?'<button data-m="1">Move later</button>':''):'')+['writing','resting','finished'].filter(s=>s!==p.status).map(s=>`<button data-s="${s}">${LABEL[s]}</button>`).join('');menu.dataset.id=p.id;
+  const ids=deskIds(),ix=ids.indexOf(p.id);menu.innerHTML=(p.status==='writing'&&ids.length>1?(ix>0?'<button data-m="-1">Move earlier</button>':'')+(ix<ids.length-1?'<button data-m="1">Move later</button>':''):'')+['writing','resting','finished'].filter(s=>s!==p.status).map(s=>`<button data-s="${s}">${LABEL[s]}</button>`).join('')+'<button data-c="1">Category…</button>';menu.dataset.id=p.id;
   const r=b.getBoundingClientRect();menu.classList.add('open');menu.style.top=Math.min(r.bottom+6,innerHeight-menu.offsetHeight-10)+'px';menu.style.left=Math.max(10,Math.min(r.right-menu.offsetWidth,innerWidth-menu.offsetWidth-10))+'px';return}
- const m=e.target.closest('.pmenu button');if(m){if(m.dataset.m)moveBy(menu.dataset.id,+m.dataset.m);else setStatus(menu.dataset.id,m.dataset.s)}menu.classList.remove('open')},true);
+ const m=e.target.closest('.pmenu button');if(m){if(m.dataset.c)pickCat(menu.dataset.id);else if(m.dataset.m)moveBy(menu.dataset.id,+m.dataset.m);else setStatus(menu.dataset.id,m.dataset.s)}menu.classList.remove('open')},true);
 /* drag a square onto Resting or Finished works (or a row back onto the desk) */
 let dragId=null;
 document.addEventListener('dragstart',e=>{const a=e.target.closest('.pc,a.r');if(!a)return;dragId=a.querySelector('.pcm').dataset.id;a.classList.add('dragging');try{e.dataTransfer.setData('text/plain',dragId);e.dataTransfer.effectAllowed='move'}catch(_){}});
@@ -365,11 +392,39 @@ document.addEventListener('dragend',()=>{dragId=null;document.querySelectorAll('
 const zones=()=>[[document.getElementById('now'),'writing'],[document.getElementById('rest').closest('details'),'resting'],[document.getElementById('done').closest('details'),'finished']];
 document.addEventListener('dragover',e=>{if(!dragId)return;document.querySelectorAll('.pc.before,.pc.after').forEach(x=>x.classList.remove('before','after'));const tp=e.target.closest('#now .pc');if(tp&&tp.dataset.id!==dragId&&ALL.find(x=>x.id===dragId)?.status==='writing'){e.preventDefault();const r=tp.getBoundingClientRect();tp.classList.add(e.clientX<r.left+r.width/2?'before':'after');return}const z=zones().find(([el])=>el.contains(e.target));document.querySelectorAll('.drop').forEach(x=>x.classList.remove('drop'));if(z){e.preventDefault();(z[0].tagName==='DETAILS'?z[0].querySelector('summary'):z[0]).classList.add('drop')}});
 document.addEventListener('drop',e=>{if(!dragId)return;const tp=e.target.closest('#now .pc');if(tp&&tp.dataset.id!==dragId&&ALL.find(x=>x.id===dragId)?.status==='writing'){e.preventDefault();const after=tp.classList.contains('after');const ids=deskIds().filter(x=>x!==dragId);let i=ids.indexOf(tp.dataset.id)+(after?1:0);ids.splice(i,0,dragId);saveOrder(ids);return}const z=zones().find(([el])=>el.contains(e.target));if(z){e.preventDefault();setStatus(dragId,z[1])}});
+/* ---------- categories she makes herself (kept in Settings, so they sync) ---------- */
+const CATS=()=>Array.isArray(ES.settings.cats)?ES.settings.cats:[];
+const catName=id=>(CATS().find(c=>c.id===id)||{}).name||'';
+const CUR=()=>{const v=ES.prefs.get('home:cat')||'all';return v==='all'||v==='none'||CATS().some(c=>c.id===v)?v:'all'};
+function fillCatSelect(sel,noneLabel,val){sel.innerHTML=(noneLabel?`<option value="">${E(noneLabel)}</option>`:'')+CATS().map(c=>`<option value="${E(c.id)}">${E(c.name)}</option>`).join('');sel.value=val||''}
+function drawCatBar(){const sel=document.getElementById('catSel');const n=id=>ALL.filter(p=>id==='none'?!catName(p.cat):p.cat===id).length;
+ sel.innerHTML=`<option value="all">All projects (${ALL.length})</option>`+CATS().map(c=>`<option value="${E(c.id)}">${E(c.name)} (${n(c.id)})</option>`).join('')+(CATS().length?`<option value="none">Not in a category (${n('none')})</option>`:'');
+ sel.value=CUR();sel.hidden=document.querySelector('label[for=catSel]').hidden=!CATS().length;document.getElementById('catMng').textContent=CATS().length?'Make or change categories':'Sort your projects into categories'}
+document.getElementById('catSel').onchange=e=>{ES.prefs.set('home:cat',e.target.value);draw(ALL)};
+async function saveCats(list){await ES.saveSettings({cats:list});drawCatBar();draw(ALL)}
+const catDlg=document.getElementById('catDlg');
+function drawCatList(){const L=CATS();document.getElementById('catList').innerHTML=L.length?L.map(c=>`<div class="catrow" data-id="${E(c.id)}"><input value="${E(c.name)}" aria-label="Category name"><button type="button" class="up" aria-label="Move up">↑</button><button type="button" class="del">Delete</button></div>`).join(''):'<p class="cathint" style="margin:0">No categories yet.</p>'}
+document.getElementById('catMng').onclick=()=>{drawCatList();document.getElementById('catNew').value='';catDlg.showModal()};
+document.getElementById('catAdd').onclick=async()=>{const i=document.getElementById('catNew');const v=i.value.trim();if(!v)return;if(CATS().some(c=>c.name.toLowerCase()===v.toLowerCase())){i.select();return}await saveCats([...CATS(),{id:'c'+ES.id(),name:v.slice(0,40)}]);i.value='';drawCatList();i.focus()};
+document.getElementById('catNew').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();document.getElementById('catAdd').click()}};
+document.getElementById('catList').addEventListener('change',async e=>{const r=e.target.closest('.catrow');if(!r||e.target.tagName!=='INPUT')return;const v=e.target.value.trim();if(!v){e.target.value=catName(r.dataset.id);return}await saveCats(CATS().map(c=>c.id===r.dataset.id?{...c,name:v.slice(0,40)}:c))});
+document.getElementById('catList').addEventListener('click',async e=>{const r=e.target.closest('.catrow');if(!r)return;const id=r.dataset.id;
+ if(e.target.classList.contains('up')){const L=CATS().slice();const i=L.findIndex(c=>c.id===id);if(i>0){L.splice(i-1,0,L.splice(i,1)[0]);await saveCats(L);drawCatList()}return}
+ if(e.target.classList.contains('del')){const b=e.target;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again';return}
+  await saveCats(CATS().filter(c=>c.id!==id));if(ES.prefs.get('home:cat')===id)ES.prefs.set('home:cat','all');drawCatList();draw(ALL)}});
+document.getElementById('catDone').onclick=()=>catDlg.close();
+/* put one project in a category */
+const pickDlg=document.getElementById('pickDlg');let pickFor=null;
+function pickCat(id){const p=ALL.find(x=>x.id===id);if(!p)return;pickFor=id;document.getElementById('pickH').textContent='Category for “'+(p.title||'Untitled')+'”';fillCatSelect(document.getElementById('pickSel'),'None',catName(p.cat)?p.cat:'');document.getElementById('pickSel').hidden=!CATS().length;document.getElementById('pickNew').value='';pickDlg.showModal()}
+document.getElementById('pickCancel').onclick=()=>pickDlg.close();
+document.getElementById('pickSave').onclick=async()=>{const p=ALL.find(x=>x.id===pickFor);if(!p)return pickDlg.close();let cat=document.getElementById('pickSel').value;const nv=document.getElementById('pickNew').value.trim();
+ if(nv){const ex=CATS().find(c=>c.name.toLowerCase()===nv.toLowerCase());if(ex)cat=ex.id;else{cat='c'+ES.id();await ES.saveSettings({cats:[...CATS(),{id:cat,name:nv.slice(0,40)}]})}}
+ p.cat=cat||null;const b={...p};delete b.id;pickDlg.close();await ES.put('projects',p.id,b);drawCatBar();draw(ALL)};
 function draw(P){
- ALL=P;P=P.slice().sort((a,b)=>((b.opened||b.updated||'')).localeCompare(a.opened||a.updated||''));
+ ALL=P;drawCatBar();const cf=CUR();if(cf!=='all')P=P.filter(p=>cf==='none'?!catName(p.cat):p.cat===cf);P=P.slice().sort((a,b)=>((b.opened||b.updated||'')).localeCompare(a.opened||a.updated||''));
  const W=deskSort(P.filter(p=>p.status==='writing')),Rs=P.filter(p=>p.status==='resting'),D=P.filter(p=>p.status==='finished');
- document.getElementById('now').innerHTML=W.length?W.map(p=>`<a class="pc" draggable="true" data-id="${E(p.id)}" href="project.html#${E(p.id)}" style="--m:${col(p.colour)[1]}"><button class="pcm" data-id="${E(p.id)}" aria-label="Move this project">⋯</button><span class="emb">${E(p.emoji||'🪶')}</span><h3>${E(p.title||'Untitled')}</h3></a>`).join('')
-  :`<div class="empty"><b>${P.length?'Nothing on the desk':'Your desk is clear'}</b>Start something new, or bring in a story from Word with + New project.</div>`;
+ document.getElementById('now').innerHTML=W.length?W.map(p=>`<a class="pc" draggable="true" data-id="${E(p.id)}" href="project.html#${E(p.id)}" style="--m:${col(p.colour)[1]}"><button class="pcm" data-id="${E(p.id)}" aria-label="Move this project">⋯</button><span class="emb">${E(p.emoji||'🪶')}</span><h3>${E(p.title||'Untitled')}</h3>${cf==='all'&&catName(p.cat)?`<span class="ct">${E(catName(p.cat))}</span>`:''}</a>`).join('')
+  :(cf!=='all'?`<div class="empty"><b>Nothing on the desk in this category</b>Choose “All projects” above to see everything.</div>`:`<div class="empty"><b>${P.length?'Nothing on the desk':'Your desk is clear'}</b>Start something new, or bring in a story from Word with + New project.</div>`);
  const row=(p,fin)=>{const kind=p.kind==='short'?'Short piece':'Story';const w=(p.words||0).toLocaleString()+' words';
   const when=fin?('finished '+new Date(p.finished||p.updated).toLocaleDateString(undefined,{month:'long',year:'numeric'})+(p.finishedAge!=null?' · age '+p.finishedAge:'')):('resting since '+new Date(p.updated).toLocaleDateString(undefined,{month:'long'}));
   return `<a class="r" href="project.html#${E(p.id)}"><span class="emb sm" style="--m:${col(p.colour)[1]}">${E(p.emoji||'🪶')}</span><div><b>${E(p.title)}</b><div style="font-size:14px;color:hsl(calc(var(--hg) + -4.3) calc(8.8% * var(--sg)) 57.8%)">${kind} · ${w}</div></div><span>${fin?LAU:''}${E(when)}</span><button class="pcm" data-id="${E(p.id)}" aria-label="Move this project">⋯</button></a>`};
@@ -435,14 +490,15 @@ cols.innerHTML=Object.keys(H).map(k=>`<button type="button" data-h="${k}" aria-l
 let imported=null;const impF=document.getElementById('impF'),impInfo=document.getElementById('impInfo');
 document.getElementById('impB').onclick=()=>impF.click();
 impF.onchange=async()=>{const f=impF.files[0];if(!f)return;impInfo.textContent='Reading '+f.name+'…';try{imported=await ES.importFile(f);if(!nm.value.trim())nm.value=imported.title;const w=imported.chapters.reduce((a,c)=>a+ES.words(ES.textOf(c.html)),0);const n=imported.chapters.length;impInfo.textContent=`${f.name}: ${w.toLocaleString()} words, ${n} chapter${n>1?'s':''}`}catch(err){imported=null;impInfo.textContent=err.message||'That file couldn’t be read.'}};
-const open=()=>{nm.value='';imported=null;impInfo.textContent='';impF.value='';try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}nm.focus()};
+const open=()=>{fillCatSelect(document.getElementById('nCat'),'None',CUR()==='all'||CUR()==='none'?'':CUR());document.getElementById('nCat').hidden=document.getElementById('nCatL').hidden=!CATS().length;nm.value='';imported=null;impInfo.textContent='';impF.value='';try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}nm.focus()};
 document.getElementById('add').onclick=open;
 document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{type=b.dataset.t;document.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===b))});
 cols.onclick=e=>{const b=e.target.closest('button');if(!b)return;house=b.dataset.h;cols.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))};
 document.getElementById('cancel').onclick=()=>dlg.close();
 const kindOf=t=>t==='Short piece'?'short':'story';
 document.getElementById('f').addEventListener('submit',async e=>{e.preventDefault();const t=nm.value.trim();if(!t)return;const btn=e.submitter;if(btn)btn.disabled=true;
- const pid=await ES.newProject({title:t,kind:kindOf(type),emoji:emo,colour:house,chapters:imported?imported.chapters:null});ES.go('project.html',pid)});
+ const pid=await ES.newProject({title:t,kind:kindOf(type),emoji:emo,colour:house,chapters:imported?imported.chapters:null});
+ const cv=document.getElementById('nCat').value;if(cv){const p=await ES.get('projects',pid);const {id,...b}=p;b.cat=cv;await ES.put('projects',pid,b)}ES.go('project.html',pid)});
 }
 </script>
 <script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
