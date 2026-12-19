@@ -299,6 +299,32 @@ body{padding-top:env(safe-area-inset-top)}
 .dd .this{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:12px 0;margin:0 0 12px;font-size:16.5px}
 .dd .hist{font-size:14.5px;color:var(--muted);margin:0 0 16px}
 .dd .acts{justify-content:center}
+/* a stack: every 10 of the same badge pile up into one spot */
+.it.stack .pile{position:relative;display:block;z-index:1}
+.it.stack .pile img{position:absolute;left:0;bottom:0}
+.it.stack .pile img:nth-child(1){transform:translate(-9px,-7px) rotate(-8deg);filter:brightness(.6) drop-shadow(0 3px 3px rgba(0,0,0,.6))}
+.it.stack .pile img:nth-child(2){transform:translate(9px,-4px) rotate(7deg);filter:brightness(.75) drop-shadow(0 3px 3px rgba(0,0,0,.6))}
+.it.stack .pile img:nth-child(3){position:relative}
+@media(hover:hover){.it.stack:hover .pile img{transform:none}.it.stack:hover .pile img:nth-child(1){transform:translate(-14px,-10px) rotate(-12deg)}.it.stack:hover .pile img:nth-child(2){transform:translate(14px,-6px) rotate(10deg)}.it.stack:hover .pile img:nth-child(3){transform:translateY(-4px)}}
+.it.stack{padding-inline:12px}
+.cnt{position:absolute;z-index:3;right:4px;bottom:22px;font:600 13px/1 "EB Garamond",serif;padding:3px 6px;border-radius:3px;color:hsl(calc(var(--hg) + -7) 45% 10%);
+ background:linear-gradient(170deg,hsl(calc(var(--hg) + 1.4) calc(55.9% * var(--sg)) 66%),hsl(var(--hg) calc(46.7% * var(--sg)) 44%));box-shadow:0 1px 3px rgba(0,0,0,.7)}
+.dd .dates{max-height:180px;overflow-y:auto;text-align:left;font-size:15px;margin:0 0 16px;padding:0 4px;list-style:none}
+.dd .dates li{display:flex;gap:10px;padding:5px 0;border-bottom:1px solid hsl(calc(var(--hw) + 4.0) calc(19.5% * var(--sw)) 15.1%)}
+.dd .dates li span{color:var(--muted);margin-left:auto;text-align:right}
+/* past years: smaller cabinets folded below this year's */
+.pastlbl{font:400 24px "IM Fell English",serif;margin:44px 0 14px;display:flex;align-items:center;gap:14px}.pastlbl span{flex:1;height:1px;background:var(--line)}
+details.past{border:0;margin:0 0 16px}
+details.past>summary{min-height:0;display:block;cursor:pointer}
+details.past>summary .cab{padding:12px 16px;display:flex;align-items:center;gap:16px}
+details.past>summary .plq{font-size:14px;padding:5px 18px}
+details.past>summary .peek{display:flex;gap:2px;overflow:hidden;flex:1;min-width:0;height:44px;align-items:center;position:relative;z-index:1}
+details.past>summary .peek img{width:40px;height:40px;flex:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}
+details.past>summary .chev{position:relative;z-index:1;margin-right:6px}
+details.past[open]>summary .peek{display:none}
+details.past>.cab{margin-top:-6px;border-top-left-radius:0;border-top-right-radius:0}
+details.past .row{--rh:132px}details.past .it img{transform:scale(.85)}
+@media(max-width:600px){details.past>summary .peek img{width:32px;height:32px}}
 @media(max-width:900px){.ts{padding:22px 32px 50px}}
 @media(max-width:600px){.ts{padding:14px 10px 40px}.cab{padding:10px}.fam2{padding:0 10px}.row{--rh:118px;margin:0 -16px;padding:0 18px}.it img{width:var(--sm)!important;height:var(--sm)!important}.lede{padding:0 6px}}
 </style>
@@ -322,7 +348,7 @@ body{padding-top:env(safe-area-inset-top)}
  <div class="ts">
   <div id="nextup"></div>
   <p class="lede" id="lede"></p>
-  <div class="cab"><div class="crown"><div class="plq" id="plq"></div></div><div class="inner" id="inner"></div></div>
+  <div id="cabs"></div>
   <div class="sum" id="sum"></div>
   <label class="share"><input type="checkbox" id="pub"> Show my Trophy Case to the people I write with in the Guild</label>
  </div>
@@ -338,50 +364,65 @@ const B=ES.badges,E=ES.esc,DEMO=/[?&]demo/.test(location.search);
 const SZ={common:[66,50],uncommon:[74,56],rare:[96,72],legendary:[98,74]};
 const fmt=d=>new Date(d+'T12:00:00').toLocaleDateString(undefined,{month:'long',day:'numeric',year:'numeric'});
 const short=d=>new Date(d+'T12:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric'});
-/* sample collection for the preview: about four months of steady writing */
-function demo(){const out=[];const t0=new Date('2026-08-24T12:00:00');const d=n=>{const x=new Date(t0);x.setDate(x.getDate()+n);return ES.today(x)};
- const add=(type,n,extra)=>out.push({id:type+':'+n+':'+out.length,type,at:d(n),...(extra||{})});
- for(let w=0;w<17;w++){const e=w*7+6;if(w%5!==3)add('week1k',e);if(w%3===1)add('week2k5',e);if(w===9||w===14)add('week5k',e);add('days3',e);if(w%2===0)add('days5',e)}
- add('month',37);add('month',98);add('streak14',60);
- ['The Lantern Keeper','Salt and Starlight','The Clockmaker’s Daughter','Whisper Hollow','Ember Road'].forEach((p,i)=>add('proj1k',8+i*22,{of:p}));
- add('life10k',51);add('finished',72,{of:'The Lantern Keeper'});add('finished',109,{of:'Whisper Hollow'});
- [['Dad','The Glass Orchard'],['Landon','Moon Pirates'],['Dad','The Last Train North'],['Landon','Robot Lighthouse'],['Dad','A Door in the Sea']].forEach(([w,o],i)=>add('swap',20+i*19,{with:w,of:o}));
- add('challenge',44,{with:'Dad',of:'The Glass Orchard'});add('challenge',90,{with:'Landon',of:'Moon Pirates'});add('challenge',111,{with:'Dad',of:'The Last Train North'});
- add('coauthor',100,{with:'Landon',of:'Moon Pirates'});add('twice',116,{with:'Dad',of:'The Shortest Day'});
+/* sample collection for ?demo: about sixteen months of steady writing, so stacks and last year's cabinet show */
+function demo(){const out=[];const t0=new Date('2025-09-01T12:00:00');const d=n=>{const x=new Date(t0);x.setDate(x.getDate()+n);return ES.today(x)};
+ const now=ES.today(new Date());const add=(type,n,extra)=>{const at=d(n);if(at<=now)out.push({id:type+':'+n+':'+out.length,type,at,...(extra||{})})};
+ for(let w=0;w<68;w++){const e=w*7+6;if(w%5!==3)add('week1k',e);if(w%3===1)add('week2k5',e);if(w%11===9)add('week5k',e);add('days3',e);if(w%2===0)add('days5',e)}
+ [37,98,160,250,340,410].forEach(n=>add('month',n));add('streak14',60);add('streak14',300);add('streak30',380);
+ ['The Lantern Keeper','Salt and Starlight','The Clockmaker’s Daughter','Whisper Hollow','Ember Road','Paper Wolves','The Bell Tower','Glasswing'].forEach((p,i)=>add('proj1k',8+i*52,{of:p}));
+ add('life10k',51);add('life50k',395);add('finished',72,{of:'The Lantern Keeper'});add('finished',190,{of:'Whisper Hollow'});add('finished',420,{of:'Paper Wolves'});
+ [['Dad','The Glass Orchard'],['Landon','Moon Pirates'],['Dad','The Last Train North'],['Landon','Robot Lighthouse'],['Dad','A Door in the Sea'],['Dad','Snow Market'],['Landon','The Quiet Volcano']].forEach(([w,o],i)=>add('swap',20+i*55,{with:w,of:o}));
+ add('challenge',44,{with:'Dad',of:'The Glass Orchard'});add('challenge',290,{with:'Landon',of:'Moon Pirates'});add('challenge',411,{with:'Dad',of:'The Last Train North'});
+ add('coauthor',300,{with:'Landon',of:'Moon Pirates'});add('twice',416,{with:'Dad',of:'The Shortest Day'});
  out[out.length-1].seen=false;out[out.length-3].seen=false;return out}
-let LIST=[];
-function draw(){LIST=(DEMO?demo():B.earned()).slice().sort((a,b)=>(a.at||'').localeCompare(b.at||''));
- const name=(ES.settings.name||'').trim()||(DEMO?'Ella':'');
- document.getElementById('plq').innerHTML=`${name?E(name)+'’s ':''}Trophy Case <b>· ${LIST.length} ${LIST.length===1?'trophy':'trophies'}</b>`;
- document.getElementById('lede').textContent=DEMO?'A preview filled with sample trophies, so you can see how the shelves look after a few months. Every badge she earns gets its own spot, and the shelves keep growing.':(LIST.length?'Every badge you earn gets its own spot on the shelf. Tap one to see when you earned it.':'Your first badge is waiting. Write 1,000 words this week, or write on 3 days, and it lands on the shelf.');
+const STACK=10;
+let LIST=[],ITEMS=[];
+const yr=b=>(b.at||'').slice(0,4);
+/* lay out one family's shelf: badges in the order she earned them; every 10 of the same kind pile into a stack where the 10th landed */
+function arrange(list){const out=[];const pend={};
+ for(const b of list){const p=pend[b.type]=pend[b.type]||[];const x={type:b.type,b};out.push(x);p.push(x);
+  if(p.length===STACK){const grp=p.splice(0);for(const g of grp)g.gone=true;out.push({type:b.type,stack:grp.map(g=>g.b)})}}
+ return out.filter(x=>!x.gone)}
+function itemHtml(x){const t=B.TYPES[x.type];const [s,sm]=SZ[t[1]];const i=ITEMS.push(x)-1;const img=`<img src="badges/${x.type}.webp" alt="" width="${s}" height="${s}" loading="lazy">`;
+ if(x.stack){const st=x.stack;const fresh=st.some(b=>b.seen===false);
+  return `<button class="it stack ${t[1]}${fresh?' fresh':''}" data-i="${i}" data-tip aria-label="${E(t[2])}, a stack of ${st.length}" style="--sm:${sm}px"><span class="tip">${E(t[2])} ×${st.length}<small>${short(st[0].at)} to ${short(st[st.length-1].at)}</small></span><span class="pile">${img}${img}${img}</span><span class="cnt">×${st.length}</span></button>`}
+ const tip=x.ghost?`${E(t[2])}<small>Not earned yet</small>`:`${E(t[2])}<small>${short(x.b.at)}${x.b.with?' · with '+E(x.b.with):''}</small>`;
+ return `<button class="it ${t[1]}${x.ghost?' ghost':''}${x.b&&x.b.seen===false?' fresh':''}" data-i="${i}" data-tip aria-label="${E(t[2])}${x.ghost?', not earned yet':''}" style="--sm:${sm}px"><span class="tip">${tip}</span>${img}</button>`}
+function shelves(list,ghosts){let h='';
+ for(const fam of B.FAMILIES){const types=Object.keys(B.TYPES).filter(k=>B.TYPES[k][0]===fam);const got=list.filter(b=>types.includes(b.type));
+  const items=arrange(got);if(ghosts)for(const k of types)if(!LIST.some(b=>b.type===k))items.push({type:k,ghost:true});
+  if(!items.length)continue;
+  h+=`<section class="fam2"><div class="row">${items.map(itemHtml).join('')}<span class="tag">${E(fam)}</span></div></section>`}
+ return h}
+function draw(){LIST=(DEMO?demo():B.earned()).slice().sort((a,b)=>(a.at||'').localeCompare(b.at||''));ITEMS=[];
+ const name=(ES.settings.name||'').trim()||(DEMO?'Ella':'');const who=name?E(name)+'’s ':'';
+ document.getElementById('lede').textContent=DEMO?'A preview filled with sample trophies. Every badge gets its own spot, every 10 of the same kind pile into a stack, and each past year gets its own cabinet below.':(LIST.length?'Every badge you earn gets its own spot on the shelf, and every 10 of the same kind pile into a stack. Tap one to see when you earned it.':'Your first badge is waiting. Write 1,000 words this week, or write on 3 days, and it lands on the shelf.');
  const nx=DEMO?[]:B.next();const have=new Set(LIST.map(b=>b.type));
  document.getElementById('nextup').innerHTML=nx.length?'<div class="next">'+nx.map(x=>{const t=B.TYPES[x.type];return `<div class="nx">${B.svg(x.type,54,!have.has(x.type))}<div style="flex:1"><b>${E(t[2])}</b><div class="bar"><i style="width:${Math.min(100,x.have/x.want*100)}%"></i></div><small>${x.have.toLocaleString()} of ${x.want.toLocaleString()} ${E(x.unit)}</small></div></div>`}).join('')+'</div>':'';
  const pub=document.getElementById('pub');pub.checked=B.isPublic();pub.onchange=e=>ES.saveSettings({trophyPublic:e.target.checked});
- let h='';
- for(const fam of B.FAMILIES){const types=Object.keys(B.TYPES).filter(k=>B.TYPES[k][0]===fam);
-  const got=LIST.filter(b=>types.includes(b.type));const missing=types.filter(k=>!got.some(b=>b.type===k));
-  /* earned ones in the order she earned them, then the ones still to earn */
-  const items=got.map(b=>({b,type:b.type})).concat(missing.map(k=>({type:k,ghost:true})));
-  h+=`<section class="fam2"><div class="row">`+items.map((x,i)=>{const t=B.TYPES[x.type];const [s,sm]=SZ[t[1]];
-   const tip=x.ghost?`${E(t[2])}<small>Not earned yet</small>`:`${E(t[2])}<small>${short(x.b.at)}${x.b.with?' · with '+E(x.b.with):''}</small>`;
-   return `<button class="it ${t[1]}${x.ghost?' ghost':''}${x.b&&x.b.seen===false?' fresh':''}" data-i="${x.ghost?'g:'+x.type:LIST.indexOf(x.b)}" data-tip aria-label="${E(t[2])}${x.ghost?', not earned yet':''}" style="--sm:${sm}px"><span class="tip">${tip}</span><img src="badges/${x.type}.webp" alt="" width="${s}" height="${s}" loading="lazy"></button>`}).join('')+
-   `<span class="tag">${E(fam)}</span></div></section>`}
- document.getElementById('inner').innerHTML=h;
- placeTags();
+ const cur=String(new Date().getFullYear());const now=LIST.filter(b=>yr(b)>=cur);
+ const past=[...new Set(LIST.map(yr).filter(y=>y&&y<cur))].sort().reverse();
+ const n=c=>`${c} ${c===1?'trophy':'trophies'}`;
+ let h=`<div class="cab"><div class="crown"><div class="plq">${who}Trophy Case <b>· ${cur} · ${n(now.length)}</b></div></div><div class="inner">${shelves(now,true)}</div></div>`;
+ if(past.length){h+=`<h2 class="pastlbl">Earlier years<span></span></h2>`;
+  past.forEach((y,i)=>{const L=LIST.filter(b=>yr(b)===y);const kinds=[...new Set(L.map(b=>b.type))];
+   /* early in a new year, keep last year's case open so the shelves aren't bare */
+   const openIt=i===0&&now.length<20;
+   h+=`<details class="past"${openIt?' open':''}><summary><div class="cab"><div class="plq">${who}${y} <b>· ${n(L.length)}</b></div><div class="peek">${kinds.map(k=>`<img src="badges/${k}.webp" alt="" loading="lazy">`).join('')}</div><span class="chev"></span></div></summary><div class="cab"><div class="inner">${shelves(L,false)}</div></div></details>`})}
+ document.getElementById('cabs').innerHTML=h;
  const tiers=Object.keys(B.TIERS).map(k=>[B.TIERS[k].name,LIST.filter(b=>B.TYPES[b.type]&&B.TYPES[b.type][1]===k).length]);
  const kinds=new Set(LIST.map(b=>b.type)).size;
- document.getElementById('sum').innerHTML=tiers.map(([n,c])=>`<span><b>${c}</b> ${E(n)}</span>`).join('')+`<span><b>${kinds}</b> of ${Object.keys(B.TYPES).length} kinds found</span>`}
-/* put each shelf's label on its bottom plank */
-function placeTags(){}
-function open(key){const ghost=String(key).startsWith('g:');const type=ghost?key.slice(2):LIST[key].type;const b=ghost?null:LIST[key];const t=B.TYPES[type];
- const all=LIST.filter(x=>x.type===type);
- let h=`<img src="badges/${type}.webp" alt="" style="${ghost?'filter:grayscale(1) brightness(.4);opacity:.6':''}"><div class="tr">${E(B.TIERS[t[1]].name)}</div><h2>${E(t[2])}</h2><p class="how">${E(t[3])}</p>`;
- if(ghost)h+=`<div class="this">Not earned yet. This spot is waiting for it.</div>`;
- else{h+=`<div class="this">Earned ${fmt(b.at)}${b.with?'<br>with '+E(b.with):''}${b.of?'<br><i>'+E(b.of)+'</i>':''}</div>`;
-  if(all.length>1){const n=all.indexOf(b)+1;h+=`<p class="hist">This is number ${n} of ${all.length}. ${all.length>1?'First one: '+fmt(all[0].at)+'.':''}</p>`}}
+ document.getElementById('sum').innerHTML=`<span><b>${LIST.length}</b> in all</span>`+tiers.map(([nm,c])=>`<span><b>${c}</b> ${E(nm)}</span>`).join('')+`<span><b>${kinds}</b> of ${Object.keys(B.TYPES).length} kinds found</span>`}
+function open(i){const x=ITEMS[i];if(!x)return;const type=x.type;const t=B.TYPES[type];const all=LIST.filter(y=>y.type===type);
+ let h=`<img src="badges/${type}.webp" alt="" style="${x.ghost?'filter:grayscale(1) brightness(.4);opacity:.6':''}"><div class="tr">${E(B.TIERS[t[1]].name)}</div><h2>${E(t[2])}</h2><p class="how">${E(t[3])}</p>`;
+ if(x.ghost)h+=`<div class="this">Not earned yet. This spot is waiting for it.</div>`;
+ else if(x.stack){const st=x.stack;h+=`<div class="this">A stack of ${st.length}, earned from ${fmt(st[0].at)} to ${fmt(st[st.length-1].at)}</div><ul class="dates">${st.map((b,k)=>`<li><b>${k+1}.</b> ${fmt(b.at)}<span>${b.with?'with '+E(b.with):''}${b.with&&b.of?' · ':''}${b.of?'<i>'+E(b.of)+'</i>':''}</span></li>`).join('')}</ul>`;
+  if(all.length>st.length)h+=`<p class="hist">${all.length} of these in all.</p>`}
+ else{const b=x.b;h+=`<div class="this">Earned ${fmt(b.at)}${b.with?'<br>with '+E(b.with):''}${b.of?'<br><i>'+E(b.of)+'</i>':''}</div>`;
+  if(all.length>1)h+=`<p class="hist">This is number ${all.indexOf(b)+1} of ${all.length}. First one: ${fmt(all[0].at)}.</p>`}
  h+=`<div class="acts"><button class="btn ghost" id="ddx">Close</button></div>`;
  const d=document.getElementById('dd');document.getElementById('ddb').innerHTML=h;document.getElementById('ddx').onclick=()=>d.close();d.showModal()}
-document.getElementById('inner').addEventListener('click',e=>{const b=e.target.closest('.it');if(b)open(b.dataset.i)});
+document.getElementById('cabs').addEventListener('click',e=>{const b=e.target.closest('.it');if(b)open(+b.dataset.i)});
 document.getElementById('dd').addEventListener('click',e=>{if(e.target.id==='dd')e.target.close()});
 ES.ready.then(async()=>{if(DEMO){draw();return}const f=await B.check();draw();if(f.length)B.celebrate(f);else B.markSeen()});ES.onsynced=()=>{if(!DEMO)draw()};
 }
