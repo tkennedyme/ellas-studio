@@ -240,22 +240,67 @@ body.night .nsub::after{background:hsl(calc(var(--hw) + 4.0) calc(17.3% * var(--
 @media(max-width:600px){.nbhead,.filters{padding-inline:16px}.nb{padding:16px 16px 48px}.paper{padding:28px 20px 44px}.nbhead h1{font-size:36px}.mkproj{margin-left:0}}
 body{padding-top:env(safe-area-inset-top)}
 
-/* ---------- Trophy Case ---------- */
-.tc{padding:28px 56px 60px;max-width:1100px}
+/* ---------- Trophy Case: shelves ---------- */
 .next{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:0 0 34px}
 .nx{display:flex;gap:14px;align-items:center;background:hsl(calc(var(--hw) + -1.5) calc(22.4% * var(--sw)) 9.6%);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
 .nx b{display:block;font:400 19px "IM Fell English",serif}.nx small{color:var(--muted);font-size:15px}
 .bar{height:6px;border-radius:3px;background:hsl(calc(var(--hw) + -3.5) calc(25.0% * var(--sw)) 6.3%);margin:6px 0 4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--brass)}
-h2.fam{font:400 28px "IM Fell English",serif;margin:30px 0 14px;display:flex;align-items:center;gap:14px}h2.fam span{flex:1;height:1px;background:var(--line)}
-.case{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}@media(max-width:1000px){.case{grid-template-columns:repeat(2,1fr)}}
-.bd{text-align:center;background:radial-gradient(circle at 50% 30%,hsl(calc(var(--hw) + -1.5) calc(22.4% * var(--sw)) 13%),hsl(calc(var(--hw) + -1.5) calc(22.4% * var(--sw)) 8%));border:1px solid var(--line);border-radius:14px;padding:18px 14px 16px;position:relative}
-.bd.got{border-color:hsl(var(--hg) calc(30% * var(--sg)) 32%);box-shadow:inset 0 0 30px rgba(0,0,0,.35)}
-.bd h3{font:400 20px "IM Fell English",serif;margin:8px 0 2px}.bd .tr{font:12px "IM Fell English SC",serif;letter-spacing:.12em;color:var(--brass)}
-.bd p{margin:6px 0 0;font-size:15px;color:var(--muted);line-height:1.35}
-.bd .ct{position:absolute;top:10px;right:12px;font:600 15px "EB Garamond",serif;color:var(--hi)}
 .share{display:flex;gap:10px;align-items:center;font-size:16px;color:var(--muted);margin:36px 0 0}
-.empty2{color:var(--muted);font-style:italic}
-@media(max-width:900px){.tc{padding:24px 32px 50px}}@media(max-width:600px){.tc{padding:16px 16px 40px}.case{grid-template-columns:repeat(2,1fr)}}
+
+.ts{padding:24px 56px 60px;max-width:1180px}
+.lede{color:var(--muted);font-size:16px;margin:0 0 22px;max-width:70ch}
+.cab{--wood1:#4a2f1f;--wood2:#2b1a10;--wood3:#5e3c26;position:relative;border-radius:10px;padding:16px;
+ background:linear-gradient(90deg,var(--wood2),var(--wood3) 8%,var(--wood1) 30%,var(--wood3) 70%,var(--wood2));
+ box-shadow:0 30px 60px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,220,170,.18),inset 0 0 0 1px rgba(0,0,0,.6)}
+.cab::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:.35;mix-blend-mode:overlay;
+ background:repeating-linear-gradient(90deg,rgba(0,0,0,.25) 0 2px,transparent 2px 7px,rgba(255,255,255,.06) 7px 8px,transparent 8px 13px)}
+.crown{display:flex;align-items:center;justify-content:center;margin:-4px 0 14px;position:relative;z-index:1}
+.plq{font:400 15px "IM Fell English SC",serif;letter-spacing:.14em;padding:6px 22px;border-radius:4px;color:hsl(calc(var(--hg) + -7) 45% 10%);
+ background:linear-gradient(170deg,hsl(calc(var(--hg) + 1.4) calc(55.9% * var(--sg)) 66%),hsl(var(--hg) calc(46.7% * var(--sg)) 47%) 45%,hsl(calc(var(--hg) + -1.2) calc(48.9% * var(--sg)) 37%) 70%,hsl(calc(var(--hg) + .6) calc(46% * var(--sg)) 55%));
+ box-shadow:inset 0 1px 0 rgba(255,240,200,.45),0 2px 6px rgba(0,0,0,.6);text-shadow:0 1px 0 rgba(255,235,190,.35)}
+.plq b{font-weight:400;opacity:.75}
+.inner{position:relative;z-index:1;border-radius:4px;overflow:hidden;
+ background:radial-gradient(ellipse 60% 40% at 50% 0%,rgba(255,225,170,.10),transparent 70%),linear-gradient(180deg,#1a100b,#120a07);
+ box-shadow:inset 0 0 40px rgba(0,0,0,.85),inset 0 0 0 1px rgba(0,0,0,.8)}
+.fam2{position:relative;padding:0 22px}
+.fam2+.fam2{border-top:10px solid var(--wood2);box-shadow:inset 0 1px 0 rgba(255,220,170,.08)}
+/* each row: 150px tall; the plank is the bottom 18px of every row */
+.row{--rh:156px;display:flex;flex-wrap:wrap;align-items:flex-end;column-gap:4px;padding:0 6px;position:relative;
+ background:repeating-linear-gradient(180deg,transparent 0 calc(var(--rh) - 20px),#6b4529 calc(var(--rh) - 20px) calc(var(--rh) - 15px),#3d2516 calc(var(--rh) - 15px) calc(var(--rh) - 2px),#140b06 calc(var(--rh) - 2px) var(--rh));
+ margin:0 -28px;padding:0 34px}
+.row::before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(180deg,transparent 0 calc(var(--rh) - 15px),rgba(0,0,0,.0) 0,transparent var(--rh)),
+ repeating-linear-gradient(180deg,transparent 0 calc(var(--rh) - 64px),rgba(255,210,150,.05) calc(var(--rh) - 20px),transparent calc(var(--rh) - 20px) var(--rh))}
+.tag{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--rh) - 16px);font:400 11.5px "IM Fell English SC",serif;letter-spacing:.14em;padding:1px 12px;border-radius:2px;color:hsl(calc(var(--hg) + -7) 45% 10%);
+ background:linear-gradient(170deg,hsl(calc(var(--hg) + 1.4) calc(55.9% * var(--sg)) 62%),hsl(var(--hg) calc(46.7% * var(--sg)) 44%));box-shadow:0 1px 2px rgba(0,0,0,.7);white-space:nowrap;z-index:2}
+.it{height:var(--rh);display:flex;align-items:flex-end;justify-content:center;padding-bottom:17px;position:relative;background:none;border:0;cursor:pointer;flex:none;-webkit-tap-highlight-color:transparent}
+.it img{display:block;position:relative;z-index:1;filter:drop-shadow(0 5px 5px rgba(0,0,0,.65));transition:transform .2s}
+.it::after{content:"";position:absolute;left:18%;right:18%;bottom:14px;height:7px;border-radius:50%;background:rgba(0,0,0,.6);filter:blur(3px)}
+.it.legendary::before{content:"";position:absolute;left:-14px;right:-14px;bottom:10px;top:20px;background:radial-gradient(ellipse 50% 55% at 50% 55%,rgba(200,215,255,.13),transparent 70%);pointer-events:none}
+.it.rare::before{content:"";position:absolute;left:-8px;right:-8px;bottom:10px;top:30px;background:radial-gradient(ellipse 50% 55% at 50% 60%,rgba(255,215,130,.09),transparent 70%);pointer-events:none}
+.it.ghost img{filter:grayscale(1) brightness(.3) contrast(1.2);opacity:.45}
+.it.ghost::after{opacity:.3}
+.it.fresh img{animation:glint 2.4s ease-in-out infinite}
+@keyframes glint{0%,100%{filter:drop-shadow(0 5px 5px rgba(0,0,0,.65))}50%{filter:drop-shadow(0 5px 5px rgba(0,0,0,.65)) drop-shadow(0 0 12px rgba(255,225,150,.7))}}
+.it:focus-visible{outline:2px solid var(--plum2);outline-offset:-4px;border-radius:8px}
+@media(hover:hover){.it:hover img{transform:translateY(-6px) scale(1.06)}
+ .it[data-tip]:hover>.tip{opacity:1;transform:translate(-50%,0)}}
+.tip{position:absolute;left:50%;top:6px;transform:translate(-50%,6px);opacity:0;transition:.15s;pointer-events:none;z-index:5;white-space:nowrap;
+ background:rgba(14,8,6,.94);border:1px solid hsl(var(--hg) calc(30% * var(--sg)) 32%);border-radius:6px;padding:4px 10px;font:14px "EB Garamond",serif;color:var(--text);text-align:center;line-height:1.25}
+.tip small{display:block;color:var(--muted);font-size:12.5px}
+.sum{display:flex;flex-wrap:wrap;gap:8px 22px;margin:18px 0 0;font-size:15px;color:var(--muted)}
+.sum b{color:var(--text);font-weight:500}
+/* detail card */
+#dd{width:min(440px,92vw)}
+.dd{padding:26px 28px 24px;text-align:center}
+.dd img{width:190px;height:190px;filter:drop-shadow(0 10px 16px rgba(0,0,0,.7))}
+.dd .tr{font:13px "IM Fell English SC",serif;letter-spacing:.14em;color:var(--brass);margin-top:6px}
+.dd h2{font:400 32px "IM Fell English",serif;margin:2px 0 6px}
+.dd .how{color:var(--muted);font-size:16px;margin:0 0 14px}
+.dd .this{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:12px 0;margin:0 0 12px;font-size:16.5px}
+.dd .hist{font-size:14.5px;color:var(--muted);margin:0 0 16px}
+.dd .acts{justify-content:center}
+@media(max-width:900px){.ts{padding:22px 32px 50px}}
+@media(max-width:600px){.ts{padding:14px 10px 40px}.cab{padding:10px}.fam2{padding:0 10px}.row{--rh:118px;margin:0 -16px;padding:0 18px}.it img{width:var(--sm)!important;height:var(--sm)!important}.lede{padding:0 6px}}
 </style>
 </head>
 <body>
@@ -274,27 +319,71 @@ h2.fam{font:400 28px "IM Fell English",serif;margin:30px 0 14px;display:flex;ali
 </aside>
 <main>
  <div class="nbhead"><div><div class="kick">Badges you’ve earned</div><h1>Trophy Case</h1></div></div>
- <div class="tc" id="tc"></div>
+ <div class="ts">
+  <div id="nextup"></div>
+  <p class="lede" id="lede"></p>
+  <div class="cab"><div class="crown"><div class="plq" id="plq"></div></div><div class="inner" id="inner"></div></div>
+  <div class="sum" id="sum"></div>
+  <label class="share"><input type="checkbox" id="pub"> Show my Trophy Case to the people I write with in the Guild</label>
+ </div>
 </main>
 </div>
+<dialog id="dd"><div class="dd" id="ddb"></div></dialog>
 <script src="config.js" charset="utf-8"></script>
 <script src="studio.js" charset="utf-8"></script>
 <script src="badges.js" charset="utf-8"></script>
 <script>
 {
-const B=ES.badges,E=ES.esc,el=document.getElementById('tc');
+const B=ES.badges,E=ES.esc,DEMO=/[?&]demo/.test(location.search);
+const SZ={common:[66,50],uncommon:[74,56],rare:[96,72],legendary:[98,74]};
 const fmt=d=>new Date(d+'T12:00:00').toLocaleDateString(undefined,{month:'long',day:'numeric',year:'numeric'});
-function draw(){const all=B.earned();const by={};for(const b of all)(by[b.type]=by[b.type]||[]).push(b);
- let h='';const nx=B.next();
- if(nx.length)h+='<div class="next">'+nx.map(x=>{const t=B.TYPES[x.type];return `<div class="nx">${B.svg(x.type,54,!by[x.type])}<div style="flex:1"><b>${E(t[2])}</b><div class="bar"><i style="width:${Math.min(100,x.have/x.want*100)}%"></i></div><small>${x.have.toLocaleString()} of ${x.want.toLocaleString()} ${E(x.unit)}</small></div></div>`}).join('')+'</div>';
- h+=`<p class="empty2" style="margin:0">${all.length?all.length+(all.length===1?' badge':' badges')+' so far. Every one stays here for good.':'Your first badge is waiting. Write 1,000 words this week, or write on 3 days, and it lands here.'}</p>`;
- for(const fam of B.FAMILIES){const types=Object.entries(B.TYPES).filter(([,t])=>t[0]===fam);
-  h+=`<h2 class="fam">${E(fam)}<span></span></h2><div class="case">`+types.map(([k,t])=>{const got=by[k]||[];const last=got.slice().sort((a,b)=>(b.at||'').localeCompare(a.at||''))[0];
-   return `<div class="bd${got.length?' got':''}">${got.length>1?`<span class="ct">×${got.length}</span>`:''}${B.svg(k,96,!got.length)}<div class="tr">${E(B.TIERS[t[1]].name)}</div><h3>${E(t[2])}</h3><p>${got.length?('Last earned '+fmt(last.at)+(last.with?' · with '+E(last.with):'')+(last.of?'<br>'+E(last.of):'')):E(t[3])}</p></div>`}).join('')+'</div>'}
- h+=`<label class="share"><input type="checkbox" id="pub" ${B.isPublic()?'checked':''}> Show my Trophy Case to the people I write with in the Guild</label>`;
- el.innerHTML=h;document.getElementById('pub').onchange=e=>ES.saveSettings({trophyPublic:e.target.checked})}
-ES.ready.then(async()=>{const f=await B.check();draw();if(f.length)B.celebrate(f);else B.markSeen()});
-ES.onsynced=()=>draw();
+const short=d=>new Date(d+'T12:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric'});
+/* sample collection for the preview: about four months of steady writing */
+function demo(){const out=[];const t0=new Date('2026-08-24T12:00:00');const d=n=>{const x=new Date(t0);x.setDate(x.getDate()+n);return ES.today(x)};
+ const add=(type,n,extra)=>out.push({id:type+':'+n+':'+out.length,type,at:d(n),...(extra||{})});
+ for(let w=0;w<17;w++){const e=w*7+6;if(w%5!==3)add('week1k',e);if(w%3===1)add('week2k5',e);if(w===9||w===14)add('week5k',e);add('days3',e);if(w%2===0)add('days5',e)}
+ add('month',37);add('month',98);add('streak14',60);
+ ['The Lantern Keeper','Salt and Starlight','The Clockmaker’s Daughter','Whisper Hollow','Ember Road'].forEach((p,i)=>add('proj1k',8+i*22,{of:p}));
+ add('life10k',51);add('finished',72,{of:'The Lantern Keeper'});add('finished',109,{of:'Whisper Hollow'});
+ [['Dad','The Glass Orchard'],['Landon','Moon Pirates'],['Dad','The Last Train North'],['Landon','Robot Lighthouse'],['Dad','A Door in the Sea']].forEach(([w,o],i)=>add('swap',20+i*19,{with:w,of:o}));
+ add('challenge',44,{with:'Dad',of:'The Glass Orchard'});add('challenge',90,{with:'Landon',of:'Moon Pirates'});add('challenge',111,{with:'Dad',of:'The Last Train North'});
+ add('coauthor',100,{with:'Landon',of:'Moon Pirates'});add('twice',116,{with:'Dad',of:'The Shortest Day'});
+ out[out.length-1].seen=false;out[out.length-3].seen=false;return out}
+let LIST=[];
+function draw(){LIST=(DEMO?demo():B.earned()).slice().sort((a,b)=>(a.at||'').localeCompare(b.at||''));
+ const name=(ES.settings.name||'').trim()||(DEMO?'Landon':'');
+ document.getElementById('plq').innerHTML=`${name?E(name)+'’s ':''}Trophy Case <b>· ${LIST.length} ${LIST.length===1?'trophy':'trophies'}</b>`;
+ document.getElementById('lede').textContent=DEMO?'A preview filled with sample trophies, so you can see how the shelves look after a few months. Every badge she earns gets its own spot, and the shelves keep growing.':(LIST.length?'Every badge you earn gets its own spot on the shelf. Tap one to see when you earned it.':'Your first badge is waiting. Write 1,000 words this week, or write on 3 days, and it lands on the shelf.');
+ const nx=DEMO?[]:B.next();const have=new Set(LIST.map(b=>b.type));
+ document.getElementById('nextup').innerHTML=nx.length?'<div class="next">'+nx.map(x=>{const t=B.TYPES[x.type];return `<div class="nx">${B.svg(x.type,54,!have.has(x.type))}<div style="flex:1"><b>${E(t[2])}</b><div class="bar"><i style="width:${Math.min(100,x.have/x.want*100)}%"></i></div><small>${x.have.toLocaleString()} of ${x.want.toLocaleString()} ${E(x.unit)}</small></div></div>`}).join('')+'</div>':'';
+ const pub=document.getElementById('pub');pub.checked=B.isPublic();pub.onchange=e=>ES.saveSettings({trophyPublic:e.target.checked});
+ let h='';
+ for(const fam of B.FAMILIES){const types=Object.keys(B.TYPES).filter(k=>B.TYPES[k][0]===fam);
+  const got=LIST.filter(b=>types.includes(b.type));const missing=types.filter(k=>!got.some(b=>b.type===k));
+  /* earned ones in the order she earned them, then the ones still to earn */
+  const items=got.map(b=>({b,type:b.type})).concat(missing.map(k=>({type:k,ghost:true})));
+  h+=`<section class="fam2"><div class="row">`+items.map((x,i)=>{const t=B.TYPES[x.type];const [s,sm]=SZ[t[1]];
+   const tip=x.ghost?`${E(t[2])}<small>Not earned yet</small>`:`${E(t[2])}<small>${short(x.b.at)}${x.b.with?' · with '+E(x.b.with):''}</small>`;
+   return `<button class="it ${t[1]}${x.ghost?' ghost':''}${x.b&&x.b.seen===false?' fresh':''}" data-i="${x.ghost?'g:'+x.type:LIST.indexOf(x.b)}" data-tip aria-label="${E(t[2])}${x.ghost?', not earned yet':''}" style="--sm:${sm}px"><span class="tip">${tip}</span><img src="badges/${x.type}.webp" alt="" width="${s}" height="${s}" loading="lazy"></button>`}).join('')+
+   `<span class="tag">${E(fam)}</span></div></section>`}
+ document.getElementById('inner').innerHTML=h;
+ placeTags();
+ const tiers=Object.keys(B.TIERS).map(k=>[B.TIERS[k].name,LIST.filter(b=>B.TYPES[b.type]&&B.TYPES[b.type][1]===k).length]);
+ const kinds=new Set(LIST.map(b=>b.type)).size;
+ document.getElementById('sum').innerHTML=tiers.map(([n,c])=>`<span><b>${c}</b> ${E(n)}</span>`).join('')+`<span><b>${kinds}</b> of ${Object.keys(B.TYPES).length} kinds found</span>`}
+/* put each shelf's label on its bottom plank */
+function placeTags(){}
+function open(key){const ghost=String(key).startsWith('g:');const type=ghost?key.slice(2):LIST[key].type;const b=ghost?null:LIST[key];const t=B.TYPES[type];
+ const all=LIST.filter(x=>x.type===type);
+ let h=`<img src="badges/${type}.webp" alt="" style="${ghost?'filter:grayscale(1) brightness(.4);opacity:.6':''}"><div class="tr">${E(B.TIERS[t[1]].name)}</div><h2>${E(t[2])}</h2><p class="how">${E(t[3])}</p>`;
+ if(ghost)h+=`<div class="this">Not earned yet. This spot is waiting for it.</div>`;
+ else{h+=`<div class="this">Earned ${fmt(b.at)}${b.with?'<br>with '+E(b.with):''}${b.of?'<br><i>'+E(b.of)+'</i>':''}</div>`;
+  if(all.length>1){const n=all.indexOf(b)+1;h+=`<p class="hist">This is number ${n} of ${all.length}. ${all.length>1?'First one: '+fmt(all[0].at)+'.':''}</p>`}}
+ h+=`<div class="acts"><button class="btn ghost" id="ddx">Close</button></div>`;
+ const d=document.getElementById('dd');document.getElementById('ddb').innerHTML=h;document.getElementById('ddx').onclick=()=>d.close();d.showModal()}
+document.getElementById('inner').addEventListener('click',e=>{const b=e.target.closest('.it');if(b)open(b.dataset.i)});
+document.getElementById('dd').addEventListener('click',e=>{if(e.target.id==='dd')e.target.close()});
+ES.ready.then(async()=>{if(DEMO){draw();return}const f=await B.check();draw();if(f.length)B.celebrate(f);else B.markSeen()});ES.onsynced=()=>{if(!DEMO)draw()};
 }
 </script>
 <script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
