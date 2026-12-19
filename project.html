@@ -515,6 +515,8 @@ setInterval(()=>{if(!document.hidden&&Date.now()-lastType<60000)ES.logMinutes(1)
 const shr=document.getElementById('shr');document.getElementById('shX').onclick=()=>shr.classList.remove('open');shr.onclick=e=>{if(e.target===shr)shr.classList.remove('open')};
 async function shareNow(){const D=ES.drive;const T=document.getElementById('shT'),A=document.getElementById('shA'),Hh=document.getElementById('shH');A.innerHTML='';shr.querySelector('.lnk')?.remove();shr.classList.add('open');
  if(!D||!D.configured()){Hh.textContent='Share with family';T.textContent='Sharing needs Google Drive, which isn’t set up on this copy yet.';return}
+ if(!D.valid()){Hh.textContent='One quick step';T.textContent=D.connected()?'Google asks you to sign in again about once an hour. Tap below, then your work will be shared.':'Sign in to Google Drive once, and then your work will be shared.';
+  const g=document.createElement('button');g.textContent='Continue with Google';g.onclick=()=>{g.textContent='Opening Google…';D.signIn().then(()=>shareNow(),e=>{g.textContent='Continue with Google';T.textContent=(e&&e.message)||'Google sign-in didn’t finish. Try again.'})};A.append(g);return}
  Hh.textContent='Sharing…';T.textContent='Saving the newest version to your Google Drive.';
  try{await flush();const C=chapterData();const blob=ES.exportDocx(P.title,C,{noNumbers:P.kind==='short'&&C.length===1});const people=ES.settings.shareWith||[];const nm=ES.settings.name||'';
   const r=await D.share(PID,P.title,blob,people,(nm?nm+' shared':'Shared')+' “'+P.title+'” from the studio.');
@@ -540,7 +542,10 @@ menuAct('mStatus',()=>{P.status=P.status==='writing'?'resting':'writing';P.updat
 menuAct('mFinish',()=>{P.status='finished';P.finished=new Date().toISOString();P.finishedAge=ES.ageAt(P.finished);saveProject();showMeta();toast('Finished. It’s on your Finished works shelf now.',false)});
 menuAct('mDelete',()=>{const el=document.getElementById('toast');document.getElementById('toastT').textContent='Delete “'+P.title+'” and all its chapters?';const u=document.getElementById('undoBtn');u.style.display='';u.textContent='Delete';el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>{el.classList.remove('show');u.textContent='Undo'},6000);
  undo=async()=>{loaded=false;clearTimeout(saveT);for(const id of Object.keys(savedCh))await ES.del('chapters',PID+'_'+id);await ES.del('projects',PID);location.href='index.html'}});
-document.getElementById('homeLink').addEventListener('click',async e=>{const D=ES.drive;e.preventDefault();clearTimeout(saveT);saveT=null;try{await saveNow()}catch(_){}if(D&&D.connected()&&ES.dirty().any&&!D.status().valid){try{await D.tapBackup()}catch(_){}}location.href='index.html'});
+document.getElementById('homeLink').addEventListener('click',async e=>{const D=ES.drive;e.preventDefault();clearTimeout(saveT);saveT=null;
+ /* Google's sign-in window has to open right away from the tap, before anything else waits */
+ const pass=(D&&D.connected()&&!D.valid())?D.signIn().catch(()=>{}):null;
+ try{await saveNow()}catch(_){}if(pass){await pass;if(D.valid()&&ES.dirty().any)try{await D.backup()}catch(_){}}location.href='index.html'});
 load();
 </script>
 <script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>

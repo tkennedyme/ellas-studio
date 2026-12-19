@@ -14,11 +14,15 @@ D.connected=()=>!!P.get('drive:on');
 D.status=()=>({on:D.connected(),last:P.get('drive:last'),err:P.get('drive:err'),valid:token&&Date.now()<exp-60000});
 function loadGIS(){return new Promise((res,rej)=>{if(window.google&&google.accounts&&google.accounts.oauth2)return res();const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=()=>res();s.onerror=()=>rej(new Error('Couldn’t reach Google. Are you online?'));document.head.appendChild(s)})}
 function ask(prompt){return new Promise(async(res,rej)=>{try{await loadGIS()}catch(e){return rej(e)}
- tc=google.accounts.oauth2.initTokenClient({client_id:CLIENT_ID,scope:SCOPE,callback:r=>{if(r.error)return rej(new Error(r.error_description||r.error));token=r.access_token;exp=Date.now()+(r.expires_in||3600)*1000;keepTok();P.set('drive:on',true);P.set('drive:err',null);res()},error_callback:e=>rej(new Error(e&&e.type==='popup_closed'?'Sign-in was closed.':'Google sign-in didn’t finish.'))});
+ tc=google.accounts.oauth2.initTokenClient({client_id:CLIENT_ID,scope:SCOPE,callback:r=>{if(r.error)return rej(new Error(r.error_description||r.error));token=r.access_token;exp=Date.now()+(r.expires_in||3600)*1000;keepTok();P.set('drive:on',true);P.set('drive:err',null);res()},error_callback:e=>rej(new Error(e&&e.type==='popup_closed'?'Sign-in was closed before it finished.':(e&&e.type==='popup_failed_to_open'?'The Google sign-in window was blocked. Tap the button again.':'Google sign-in didn’t finish.')))});
  tc.requestAccessToken({prompt})})}
 /* must be called from a tap */
 D.connect=async()=>{if(!CLIENT_ID)throw new Error('Google Drive isn’t set up yet.');await ask('consent');await D.backup(true)};
 D.disconnect=()=>{try{token&&google.accounts.oauth2.revoke(token)}catch(e){}token=null;exp=0;keepTok();['drive:on','drive:folder','drive:files','drive:last','drive:err'].forEach(k=>P.set(k,null));D.onstatus&&D.onstatus()};
+/* the sign-in window must open straight from a tap, so pages load Google's script ahead of time */
+D.valid=()=>!!(token&&Date.now()<exp-60000);
+D.preload=()=>{if(CLIENT_ID)loadGIS().catch(()=>{})};
+D.signIn=()=>ask(D.connected()?'':'consent');
 D.renew=async()=>{if(!D.connected()||!CLIENT_ID)return false;if(token&&Date.now()<exp-60000)return true;await ask('');return true};
 async function api(path,opt={},retry=true){const r=await fetch(path.startsWith('http')?path:'https://www.googleapis.com'+path,{...opt,headers:{Authorization:'Bearer '+token,...(opt.headers||{})}});
  if(r.status===401){token=null;exp=0;keepTok();throw new Error('expired')}if(!r.ok){const t=await r.text();throw new Error('Drive said '+r.status+': '+t.slice(0,140))}return r.status===204?null:r.json()}
@@ -66,7 +70,7 @@ D.tapBackup=async()=>{if(!D.connected()||!ES.dirty().any)return;try{await D.rene
 /* share a piece with family: keeps one Google Doc per project (same link every time), refreshed with the newest
    version, and shared with the people listed in Settings. Google emails them the first time. Must start from a tap. */
 D.share=async(pid,title,blob,people,note)=>{if(!CLIENT_ID)throw new Error('Google Drive isn’t set up yet.');
- if(!D.connected()){await ask('consent')}else await D.renew();
+ if(!D.valid())throw new Error('needs-sign-in');
  const dir=await folder();const files=P.get('drive:files')||{};const key='share:'+pid;let id=files[key];
  const name=safe(title);const b='es'+Math.random().toString(36).slice(2);
  const mk=meta=>new Blob([`--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n`,JSON.stringify(meta),`\r\n--${b}\r\nContent-Type: ${blob.type}\r\n\r\n`,blob,`\r\n--${b}--`]);
@@ -82,6 +86,6 @@ D.share=async(pid,title,blob,people,note)=>{if(!CLIENT_ID)throw new Error('Googl
 D.sync=()=>D.backup(false,true);
 D.tapSync=async()=>{if(!D.connected())return;try{await D.renew();await D.sync()}catch(e){P.set('drive:err',e.message);D.onstatus&&D.onstatus()}};
 /* catch up shortly after any page opens */
-ES.ready.then(()=>{if(!D.connected())return;if(D.syncOnOpen)setTimeout(()=>D.sync(),600);else if(ES.dirty().any)setTimeout(()=>D.backup(),4000)});
+ES.ready.then(()=>{D.preload();if(!D.connected())return;if(D.syncOnOpen)setTimeout(()=>D.sync(),600);else if(ES.dirty().any)setTimeout(()=>D.backup(),4000)});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&D.syncOnOpen&&D.connected())D.sync()});
 })();
