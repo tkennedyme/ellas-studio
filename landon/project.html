@@ -517,6 +517,10 @@ async function shareNow(){const D=ES.drive;const T=document.getElementById('shT'
  if(!D||!D.configured()){Hh.textContent='Share with family';T.textContent='Sharing needs Google Drive, which isn’t set up on this copy yet.';return}
  if(!D.valid()){Hh.textContent='One quick step';T.textContent=D.connected()?'Google asks you to sign in again about once an hour. Tap below, then your work will be shared.':'Sign in to Google Drive once, and then your work will be shared.';
   const g=document.createElement('button');g.textContent='Continue with Google';g.onclick=()=>{g.textContent='Opening Google…';D.signIn().then(()=>shareNow(),e=>{g.textContent='Continue with Google';T.textContent=(e&&e.message)||'Google sign-in didn’t finish. Try again.'})};A.append(g);return}
+ if(!(ES.settings.shareWith||[]).length){Hh.textContent='Who should get it?';T.textContent='Add the email address of someone to share with. You only do this once; you can change the list in Settings.';
+  const inp=document.createElement('input');inp.type='email';inp.placeholder='Their email address';inp.style.cssText='flex:1;min-width:220px;padding:9px 12px;border-radius:8px;border:1px solid #6a4848;background:#0f0a0b;color:#efe2c8;font:16px "EB Garamond",serif';
+  const go=document.createElement('button');go.textContent='Share';go.onclick=async()=>{const v=inp.value.trim().toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){T.textContent='That doesn’t look like an email address.';return}await ES.saveSettings({shareWith:[v]});shareNow()};
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter')go.click()});A.append(inp,go);setTimeout(()=>inp.focus(),50);return}
  Hh.textContent='Sharing…';T.textContent='Saving the newest version to your Google Drive.';
  try{await flush();const C=chapterData();const blob=ES.exportDocx(P.title,C,{noNumbers:P.kind==='short'&&C.length===1});const people=ES.settings.shareWith||[];const nm=ES.settings.name||'';
   const r=await D.share(PID,P.title,blob,people,(nm?nm+' shared':'Shared')+' “'+P.title+'” from the studio.');
