@@ -381,7 +381,7 @@ dialog.wd select{width:100%;background:hsl(calc(var(--hw) + -3.5) calc(25.0% * v
 /* The Guild page: logline swaps, shared projects and writing stats (guild.js does the Drive side) */
 const D=ES.drive,G=ES.guild,E=ES.esc,$=id=>document.getElementById(id),W=$('wing');
 let ME=null;
-function toast(t){const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),2600)}
+function toast(t){const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),t.length>60?7000:2600)}
 const ready=G.ready,nameOf=G.nameOf,mine=G.mine,push=G.push,saveMine=G.saveMine;
 /* ---------- logline swap rules ---------- */
 const R=g=>g.def.rounds==='one'?1:g.def.players.length;
@@ -408,13 +408,14 @@ function cstate(g){const o=G.other(g);const me=g.docs[ME.email],od=g.docs[o],p=G
  return {k:'on',t:'Writing with '+nameOf(g,o)+(last?' · their last change '+ES.when(last).toLowerCase():'')}}
 /* ---------- Google ---------- */
 function signInCard(){const on=D&&D.wingOn();return `<div class="wcard"><h2>${on?'One quick step':'Join the Guild'}</h2><p>${on?'Google asks you to sign in again about once an hour, so the Guild can check for new moves.':'The Guild uses your Google Drive to pass loglines, stories and shared projects between you and your friends. Sign in once, and allow it to see files your friends share with you.'}</p><button class="btn ghost" id="gsi">Continue with Google</button><p class="wmsg" id="gsiMsg"></p></div>`}
+const NOTSENT='Saved here, but not sent yet: Google needs you to sign in again. Tap Continue with Google at the top and it goes right away.';
 const STUCK='Google’s sign-in window didn’t open. If you opened this link inside another app (like Claude or Messages), open it in Safari instead, or from the studio’s Home Screen icon, and try again.';
 function wireSignIn(){const b=$('gsi');if(!b)return;b.onclick=()=>{b.textContent='Opening Google…';let done=false;
  const t=setTimeout(()=>{if(!done){b.textContent='Continue with Google';$('gsiMsg').textContent=STUCK}},9000);
  let p;try{p=D.wingSignIn()}catch(e){p=Promise.reject(e)}
  p.then(async()=>{done=true;clearTimeout(t);$('gsiMsg').textContent='';await refresh(true)},e=>{done=true;clearTimeout(t);b.textContent='Continue with Google';$('gsiMsg').textContent=(e&&/blocked|didn’t open|failed/i.test(e.message))?STUCK:((e&&e.message)||'Google sign-in didn’t finish.')})}}
 async function refresh(force){if(!ready()){draw();return}
- try{await G.refresh(force);ME=G.ME;await G.syncAll();await G.syncChallenges();await G.pushStats()}catch(e){if(e.message!=='expired')toast('Couldn’t reach Google Drive just now.')}if(typing())return;draw()}
+ try{await G.refresh(force);ME=G.ME;if(await G.pushUnsent())toast('Your saved moves were sent.');await G.syncAll();await G.syncChallenges();await G.pushStats()}catch(e){if(e.message!=='expired')toast('Couldn’t reach Google Drive just now.')}if(typing())return;draw()}
 /* never redraw under her fingers: while a text box on the page is in use, updates wait */
 function typing(){const a=document.activeElement;if(a&&W.contains(a)&&(a.tagName==='TEXTAREA'||a.tagName==='INPUT'||a.isContentEditable))return true;const ll=$('ll');return !!(ll&&ll.value.trim())||!!$('wed')}
 /* ---------- home ---------- */
@@ -455,7 +456,7 @@ function drawGame(gid){const g=G.games().find(x=>x.id===gid);if(!g){W.innerHTML=
   <div class="wed-wrap"><div class="edbar"><div class="fmt"><button class="tb b" data-cmd="bold" title="Bold">B</button><button class="tb i" data-cmd="italic" title="Italic">I</button><button class="tb u" data-cmd="underline" title="Underline">U</button><button class="tb" id="brk" title="Scene break">⁂</button></div></div>
   <div class="paper"><div id="wtitle" contenteditable="true" spellcheck="true" data-ph="Title">${E(st.title||'')}</div><div id="wed" contenteditable="true" spellcheck="true" data-ph="Begin your story…">${ES.clean(st.html||'')}</div></div>
   <div class="wfoot"><span id="wst">${st.html?'Saved':'Your story saves as you write.'}</span><span id="wwc"></span><button class="btn ghost" id="fin">I’m finished</button></div></div>`}
- if(s.k==='wait')html+=`<div class="wcard"><h2>Waiting</h2><p>${E(s.t)}. You’ll see it here as soon as it arrives.</p></div>`;
+ if(s.k==='wait')html+=`<div class="wcard"><h2>Waiting</h2><p>${E(s.t)}. ${ready()?'You’ll see it here as soon as it arrives.':'Tap Continue with Google above so the Guild can check for it.'}</p></div>`;
  if(me&&(me.logline||g.def.kind==='challenge')){const all=s.k==='done';const groups=ps.map(p=>p.email).filter(em=>g.docs[em]&&g.docs[em].logline&&(all||em===ME.email||(me.stories&&me.stories[em]&&me.stories[em].done)));
   if(groups.length)html+='<h3 style="font:400 26px \'IM Fell English\',serif;margin:30px 0 12px">'+(all?'The stories':'So far')+'</h3>';
   for(const owner of groups){const writers=ps.map(p=>p.email).filter(w=>{const d=g.docs[w];return d&&d.stories&&d.stories[owner]&&d.stories[owner].done});
@@ -466,7 +467,7 @@ function drawGame(gid){const g=G.games().find(x=>x.id===gid);if(!g){W.innerHTML=
  const j=$('join');if(j)j.onclick=async()=>{if(!ready()){toast('Connect Google first.');return}const host=g.docs[(g.def.host||'').toLowerCase()];await G.pin(g.def.host);
   await ES.put('wing',g.id,G.newDoc((host&&host.game)||g.def,{logline:null,stories:{}}));await push(g.id);draw()};
  const llb=$('ll');if(llb)llb.addEventListener('input',()=>ES.prefs.set('ll:'+g.id,llb.value));
- const sl=$('sendLl');if(sl)sl.onclick=async()=>{const t=$('ll').value.trim();if(t.length<8){toast('Write a sentence or two first.');return}ES.prefs.set('ll:'+g.id,null);await saveMine(g.id,d=>{d.logline={text:t,at:new Date().toISOString()}});draw();if(await push(g.id))toast('Logline sent.')};
+ const sl=$('sendLl');if(sl)sl.onclick=async()=>{const t=$('ll').value.trim();if(t.length<8){toast('Write a sentence or two first.');return}ES.prefs.set('ll:'+g.id,null);await saveMine(g.id,d=>{d.logline={text:t,at:new Date().toISOString()}});draw();{const sent=await push(g.id);toast(sent?'Logline sent.':NOTSENT);if(!sent)draw()}};
  W.querySelectorAll('.keep').forEach(b=>b.onclick=async()=>{const st=me.stories[b.dataset.o];await ES.newProject({title:st.title||'A logline story',kind:'short',emoji:'✒️',chapters:[{title:'',html:st.html}]});b.textContent='Kept ✓';b.disabled=true;toast('It’s on your shelf at Home.')});
  if(s.k==='story')wireEditor(g,s.from)}
 function drawCollab(g){const s=cstate(g);const o=G.other(g);const hd=g.docs[g.def.host];const p=G.projectFor(g.id);const t=(p&&p.title)||(hd&&hd.project&&hd.project.title)||g.def.title||'A shared project';
@@ -486,7 +487,7 @@ function wireEditor(g,from){const wed=$('wed'),wt=$('wtitle');let t;const wc=()=
  $('brk').onmousedown=e=>e.preventDefault();$('brk').onclick=()=>{document.execCommand('insertHTML',false,'<p class="brk">⁂</p><p><br></p>');save()};
  $('fin').onclick=async()=>{const w=ES.words(ES.textOf(wed.innerHTML));if(w<20){toast('Write a little more first.');return}clearTimeout(t);
   await saveMine(g.id,d=>{d.stories=d.stories||{};d.stories[from]={title:wt.textContent.trim(),html:ES.clean(wed.innerHTML),words:w,done:true,at:new Date().toISOString()}});
-  ES.logWords(w);scrollTo(0,0);draw();if(await push(g.id))toast('Finished and sent.')}}
+  ES.logWords(w);scrollTo(0,0);draw();{const sent=await push(g.id);toast(sent?'Finished and sent.':NOTSENT);if(!sent)draw()}}}
 /* ---------- choosing a person (always exactly one) ---------- */
 const isEmail=v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
 function people(added){const out={};const pt=G.partners();for(const [e,n] of Object.entries(pt))out[e]=n+' ('+e+')';

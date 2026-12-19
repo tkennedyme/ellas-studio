@@ -54,7 +54,10 @@ const pushT={};G.pushSoon=(gid,ms=15000)=>{clearTimeout(pushT[gid]);pushT[gid]=s
 G.pushPending=()=>Object.keys(pushT).forEach(g=>G.push(g));
 G.push=async(gid,extra)=>{clearTimeout(pushT[gid]);delete pushT[gid];const doc=G.mine()[gid];if(!doc||!G.ready()||!G.ME)return false;doc.studio=G.STUDIO;
  const others=[...new Set([...(doc.game.players||[]).map(p=>p.email),...(extra||[])])].filter(e=>e!==G.ME.email);
- try{let id=FID()[gid];if(id){await D.wing.save(id,doc);await D.wing.shareTo(id,others)}else{id=await D.wing.create(doc,others);setFid(gid,id)}return true}catch(e){return false}};
+ try{let id=FID()[gid];if(id){await D.wing.save(id,doc);await D.wing.shareTo(id,others)}else{id=await D.wing.create(doc,others);setFid(gid,id)}const s=P.get('wing:sent')||{};s[gid]=doc.updated;P.set('wing:sent',s);return true}catch(e){return false}};
+/* anything saved here that hasn't reached Drive yet (e.g. Google's sign-in had run out) goes now */
+G.unsent=()=>{const s=P.get('wing:sent')||{};return Object.entries(G.mine()).filter(([g,d])=>d.updated&&s[g]!==d.updated&&!(d.game&&d.game.kind==='stats')).map(([g])=>g)};
+G.pushUnsent=async()=>{let n=0;for(const g of G.unsent())if(await G.push(g))n++;return n};
 G.newDoc=(game,more)=>({type:'writers-wing',v:1,studio:G.STUDIO,game,player:{email:G.ME.email,name:G.myName()},...more,updated:now()});
 
 /* ---------- writing stats ---------- */
