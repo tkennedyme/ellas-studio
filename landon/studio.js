@@ -52,7 +52,9 @@ ES.put=async(c,i,data)=>{await ES.ready;const body=JSON.parse(JSON.stringify(dat
 ES.del=async(c,i)=>{await ES.ready;if(MEM[c])delete MEM[c][i];ES.markDirty(c,i,null);const at=new Date().toISOString();(MEM.gone=MEM.gone||{})[c+'/'+i]={at};persist('gone',c+'/'+i,{at});return persist(c,i,undefined)};
 /* kept on this device only: not backed up or synced (used for earlier versions of chapters) */
 ES.putLocal=async(c,i,data)=>{await ES.ready;(MEM[c]=MEM[c]||{})[i]=data;return persist(c,i,data)};
-ES.saveSettings=s=>{ES.settings={...ES.settings,...s};return ES.put('settings','main',ES.settings)};
+/* each setting carries its own change time (_ft), so syncing two devices keeps the newest value of every setting
+   instead of one device's whole settings replacing the other's */
+ES.saveSettings=s=>{const now=new Date().toISOString();const ft={...(ES.settings._ft||{})};for(const k of Object.keys(s))if(k!=='_ft'&&k!=='_t'&&JSON.stringify(s[k])!==JSON.stringify(ES.settings[k]))ft[k]=now;ES.settings={...ES.settings,...s,_ft:ft};return ES.put('settings','main',ES.settings)};
 ES.logWords=async n=>{if(!(n>0))return;const s=(await ES.get('stats','days'))||{};delete s.id;const d=s.d||{};const t=ES.today();d[t]=(d[t]||0)+n;return ES.put('stats','days',{...s,d})};
 /* minutes spent writing (counted on the project page while she's typing) */
 ES.logMinutes=async n=>{if(!(n>0))return;const s=(await ES.get('stats','days'))||{};delete s.id;const m=s.m||{};const t=ES.today();m[t]=(m[t]||0)+n;return ES.put('stats','days',{...s,m})};
@@ -82,7 +84,11 @@ ES.mergeRemote=async j=>{if(!j||j.app!=='landons-studio'||!j.data)return 0;const
   for(const [i,v] of Object.entries(docs||{})){const g=gone[c+'/'+i];if(g&&g.at>=stamp(v))continue;const cur=(MEM[c]||{})[i];if(cur&&stamp(cur)>=stamp(v))continue;await quiet(c,i,v)}}
  for(const [k,g] of Object.entries(gone)){const [c,...r]=k.split('/');const i=r.join('/');const cur=(MEM[c]||{})[i];if(c!=='gone'&&cur&&stamp(cur)<=g.at){delete MEM[c][i];await persist(c,i,undefined);n++}}
  const RS=R.stats&&R.stats.days;if(RS){const cur=((MEM.stats||{}).days||{});const nx={...cur};let ch=false;for(const f of ['d','m']){if(!RS[f])continue;const o={...(cur[f]||{})};for(const [k,v] of Object.entries(RS[f]))if(!(o[k]>=v)){o[k]=v;ch=true}nx[f]=o}if(ch)await quiet('stats','days',nx)}
- const rm=R.settings&&R.settings.main;const lm=(MEM.settings||{}).main;if(rm&&stamp(rm)>stamp(lm)){await quiet('settings','main',rm);ES.settings={...ES.settings,...rm};if(rm.theme)ES.applyTheme(rm.theme)}
+ const rm=R.settings&&R.settings.main;const lm=(MEM.settings||{}).main||{};
+ if(rm){const rf=rm._ft||{},lf=lm._ft||{};const out={...lm},ft={...lf};let ch=false;
+  for(const k of Object.keys(rm)){if(k==='_ft'||k==='_t'||k==='id')continue;const rt=rf[k]||(rm._ft?'':stamp(rm)),lt=lf[k]||(lm._ft?'':stamp(lm));
+   if(!(k in lm)||rt>lt){if(JSON.stringify(lm[k])!==JSON.stringify(rm[k])){out[k]=rm[k];ch=true}if(rt)ft[k]=rt}}
+  if(ch){out._ft=ft;await quiet('settings','main',out);ES.settings={...ES.settings,...out};if(out.theme)ES.applyTheme(out.theme)}}
  return n};
 
 /* ---------- zip (read + write) ---------- */
