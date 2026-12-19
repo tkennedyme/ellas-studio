@@ -9,7 +9,7 @@ VARIANTS = {
   # Travis's phone copy: just the Guild, playing as "Dad", writing files exactly like BRL (studio "brl")
   'travis': dict(name='Travis', theme=dict(hw=215, sw=.3, hg=210, sg=.12), bg='#121417', art='variants/travis-art', guild_only=True, studio='brl', player='Dad'),
 }
-TEXT = ['index.html','project.html','notebook.html','journal.html','settings.html','wing.html','guild.js','studio.js','drive.js','config.js','sw.js','manifest.webmanifest','theme.css']
+TEXT = ['index.html','project.html','notebook.html','journal.html','settings.html','wing.html','trophy.html','guild.js','badges.js','studio.js','drive.js','config.js','sw.js','manifest.webmanifest','theme.css']
 COPY = ['quill.png','shelf-flip.jpg','stone.jpg']
 for key, v in VARIANTS.items():
     out = os.path.join(ROOT, key); os.makedirs(out, exist_ok=True)
@@ -26,10 +26,12 @@ for key, v in VARIANTS.items():
             s = s.replace("ES.themeOf=()=>({hw:356,sw:1,hg:39,sg:1,", "ES.themeOf=()=>({hw:%s,sw:%s,hg:%s,sg:%s," % (t['hw'], t['sw'], t['hg'], t['sg']))
         if v.get('studio') and f == 'guild.js':
             s = s.replace("G.STUDIO='%s'.toLowerCase()" % n, "G.STUDIO='%s'" % v['studio'])
+        if v.get('guild_only') and f == 'badges.js':
+            s = s.replace('B.on=true;', 'B.on=false;')
         if v.get('player') and f == 'studio.js':
             s = s.replace("ES.settings={name:'',birth:''", "ES.settings={name:'%s',birth:''" % v['player'])
         if v.get('guild_only') and f.endswith('.html'):
-            for page in ('index.html', 'notebook.html', 'journal.html', 'settings.html'):
+            for page in ('index.html', 'notebook.html', 'journal.html', 'settings.html', 'trophy.html'):
                 s = re.sub(r'\s*<a href="%s"[^>]*>.*?</a>' % re.escape(page), '', s, flags=re.S)
         if v.get('guild_only') and f == 'manifest.webmanifest':
             s = s.replace('"short_name":"Studio"', '"short_name":"Guild"')

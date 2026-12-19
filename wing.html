@@ -291,6 +291,16 @@ dialog.wd input[type=text],dialog.wd input[type=email]{width:100%;background:hsl
 .rr input{margin-right:6px}
 .dacts{display:flex;justify-content:flex-end;gap:10px;margin-top:22px}.dacts .btn{margin:0;min-height:44px;padding:0 20px}
 .wmsg{color:#e8a39a;font-size:15px;margin-top:10px}
+/* Same Story, Twice */
+.prompt{font:italic 21px/1.5 "Literata",Georgia,serif;color:var(--hi);border-left:2px solid var(--brass);padding:4px 0 4px 18px;margin:8px 0 18px}
+.prompt small{display:block;font:13px "IM Fell English SC",serif;font-style:normal;letter-spacing:.1em;color:var(--brass);margin-bottom:4px}
+.cnt{font:600 15px "EB Garamond",serif}.cnt.near{color:var(--brass)}.cnt.over{color:#e8a39a}
+.prev{border:1px dashed var(--line);border-radius:10px;padding:14px 18px;margin:0 0 16px;max-height:34vh;overflow:auto;font:16px/1.7 "Literata",Georgia,serif;color:var(--muted)}
+.prev p{margin:0;text-indent:2em}.prev summary{cursor:pointer;font:15px "IM Fell English SC",serif;letter-spacing:.08em;color:var(--brass)}
+.tw{margin:0 0 30px}.tw h3.who{font:400 24px "IM Fell English",serif;margin:0 0 10px}
+.tw .ratio{color:var(--muted);font-style:italic;margin:-4px 0 12px}
+.vsel{font:15px "EB Garamond",serif;padding:4px 8px;border-radius:6px;border:1px solid #c9b48e;background:#fbf5e8;color:#5a4a36;margin:0 0 10px}
+.story .rev{margin-top:14px;background:none;border:1px solid #c9b48e;border-radius:8px;padding:6px 14px;color:#5a4a36;font:14px "EB Garamond",serif;cursor:pointer;margin-right:8px}
 @media(max-width:900px){.wing{padding:24px 32px 50px}}
 @media(max-width:600px){.wing{padding:16px 16px 40px}.wed-wrap .paper{padding:28px 20px 40px}}
 
@@ -321,6 +331,7 @@ dialog.wd select{width:100%;background:hsl(calc(var(--hw) + -3.5) calc(25.0% * v
   <a href="notebook.html"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l1.6 8.4L22 12l-8.4 1.6L12 22l-1.6-8.4L2 12l8.4-1.6z" fill="currentColor"/><path d="M12 7l.8 4.2L17 12l-4.2.8L12 17l-.8-4.2L7 12l4.2-.8z" fill="#1a1112" opacity=".35"/></svg>Notebook</a>
   <a href="journal.html"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h11a2 2 0 012 2v16H8a2 2 0 01-2-2z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 17.5A2 2 0 018 16h11" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 7h6M10 10h4" stroke="currentColor" stroke-width="1.3"/></svg>Journal</a>
   <a href="wing.html" class="on"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18c3-1 5-4 6-8l2-6c1 3 1 6-1 9M20 18c-3-1-5-4-6-8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M3 21h18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>The Guild</a>
+  <a href="trophy.html"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8v5a4 4 0 01-8 0zM8 5H5a3 3 0 003 4M16 5h3a3 3 0 01-3 4M12 12v4M9 20h6M10 16h4v4h-4z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>Trophy Case</a>
   <div class="lab" style="margin-top:30px">&nbsp;</div>
   <a href="settings.html"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Settings</a>
  </nav>
@@ -355,6 +366,16 @@ dialog.wd select{width:100%;background:hsl(calc(var(--hw) + -3.5) calc(25.0% * v
  <div class="dacts"><button type="button" class="btn quiet" id="cCancel">Cancel</button><button type="button" class="btn ghost" id="cCreate">Send the invitation</button></div>
 </form></dialog>
 
+<dialog class="wd" id="tdlg"><form method="dialog">
+ <h2>Same Story, Twice</h2>
+ <p class="hint" style="margin-top:-6px">Write one story in 500 words or fewer. Then tell the same story again in 1,000 words or fewer. Titles don’t count. Finishing earns the Twice-Told Seal.</p>
+ <label class="l" for="tPrompt">The prompt</label><textarea class="wl" id="tPrompt" style="min-height:90px" placeholder="A dragon who is afraid of fire…"></textarea>
+ <button type="button" class="btn quiet" id="tDeck" style="min-height:40px;padding:0 16px;margin:8px 0 0">Give me a prompt</button>
+ <label class="l">Who’s writing?</label><label style="display:flex;gap:10px;align-items:center;font-size:17px;margin-bottom:6px"><input type="radio" name="tPlayers" value="" checked> Just me</label><div class="pl" id="tPlayers"></div>
+ <div class="addp" id="tAddRow"><input type="email" id="tAdd" placeholder="Add someone by email" autocomplete="off"><button type="button" class="btn quiet" id="tAddBtn" style="min-height:42px;padding:0 16px;margin:0">Add</button></div>
+ <p class="wmsg" id="tMsg"></p>
+ <div class="dacts"><button type="button" class="btn quiet" id="tCancel">Cancel</button><button type="button" class="btn ghost" id="tCreate">Begin</button></div>
+</form></dialog>
 <dialog class="wd" id="kdlg"><form method="dialog">
  <h2>A logline challenge</h2>
  <p class="hint" style="margin-top:-6px">Pick a story you wrote from a logline. Friends you invite write their own story from the same logline, and then you can read each other’s.</p>
@@ -376,6 +397,7 @@ dialog.wd select{width:100%;background:hsl(calc(var(--hw) + -3.5) calc(25.0% * v
 <script src="studio.js" charset="utf-8"></script>
 <script src="drive.js" charset="utf-8"></script>
 <script src="guild.js" charset="utf-8"></script>
+<script src="badges.js" charset="utf-8"></script>
 <script>
 {
 /* The Guild page: logline swaps, shared projects and writing stats (guild.js does the Drive side) */
@@ -416,7 +438,7 @@ function wireSignIn(){const b=$('gsi');if(!b)return;b.onclick=()=>{b.textContent
  let p;try{p=D.wingSignIn()}catch(e){p=Promise.reject(e)}
  p.then(async()=>{done=true;clearTimeout(t);$('gsiMsg').textContent='';await refresh(true)},e=>{done=true;clearTimeout(t);b.textContent='Continue with Google';$('gsiMsg').textContent=(e&&/blocked|didn’t open|failed/i.test(e.message))?STUCK:((e&&e.message)||'Google sign-in didn’t finish.')})}}
 async function refresh(force){if(!ready()){draw();return}
- try{await G.refresh(force);ME=G.ME;if(await G.pushUnsent())toast('Your saved moves were sent.');await G.syncAll();await G.syncChallenges();await G.pushStats()}catch(e){if(e.message!=='expired')toast('Couldn’t reach Google Drive just now.')}if(typing())return;draw()}
+ try{await G.refresh(force);ME=G.ME;if(await G.pushUnsent())toast('Your saved moves were sent.');await G.syncAll();await G.syncChallenges();await G.pushStats();ES.badges.checkAndShow()}catch(e){if(e.message!=='expired')toast('Couldn’t reach Google Drive just now.')}if(typing())return;draw()}
 /* never redraw under her fingers: while a text box on the page is in use, updates wait */
 function typing(){const a=document.activeElement;return !!(a&&W.contains(a)&&(a.tagName==='TEXTAREA'||a.tagName==='INPUT'||a.isContentEditable))}
 /* ---------- home ---------- */
@@ -425,6 +447,7 @@ function draw(){ME=G.ME;const h=(location.hash||'').replace(/^#/,'');if(h.starts
  let html='';if(!ready())html+=signInCard();
  html+=`<div class="choices"><button class="choice" id="cSwap"><span class="ck">A writing game</span><h3>Logline swap</h3><p>Trade story ideas in a sentence or two, then each write a short story from the other’s.</p></button>
   <button class="choice" id="cChal"><span class="ck">A challenge</span><h3>Logline challenge</h3><p>Share a logline and the story you wrote from it. Invite friends to write their own.</p></button>
+  <button class="choice" id="cTwice"><span class="ck">The big one</span><h3>Same Story, Twice</h3><p>Tell one story in 500 words, then again in 1,000. Alone or with a friend.</p></button>
   <button class="choice" id="cCollab"><span class="ck">A shared project</span><h3>Write together</h3><p>Invite a friend into one of your projects, so you can both write in it.</p></button>
   <button class="choice" id="cStats"><span class="ck">Your progress</span><h3>Writing stats</h3><p>Your numbers this week, and your friends’ when they share theirs.</p></button></div>`;
  if(ME){const S=G.games('logline-swap'),C=G.games('collab');
@@ -433,17 +456,20 @@ function draw(){ME=G.ME;const h=(location.hash||'').replace(/^#/,'');if(h.starts
   html+='<h2 class="sec">Challenges</h2>'+(K.length||theirs.length?'<div class="games">'+K.map(c=>{const p=ES.cached('projects').find(x=>x.id===c.pid);const inv=KG.filter(g=>g.def.challenge===c.id);
     return `<div class="game"><div class="gk">Your challenge</div><h3>${E(p?p.title:'A challenge')}</h3><div class="ll" style="font-size:17px;margin:6px 0 10px">${E(c.logline)}</div>${inv.map(g=>`<a class="gs" style="display:block;color:inherit" href="#g=${encodeURIComponent(g.id)}">${E(nameOf(g,G.other(g)))} · ${E(state(g).t)}</a>`).join('')||'<div class="gp">No one invited yet.</div>'}<div class="cacts" style="margin-top:12px"><button class="btn quiet kinv" data-c="${E(c.id)}" style="min-height:40px;padding:0 16px;margin:0">Invite someone</button></div></div>`}).join('')+
    theirs.map(g=>{const s=state(g);return `<a class="game" href="#g=${encodeURIComponent(g.id)}"><div class="gk">${E(nameOf(g,g.def.host))}’s challenge</div><h3>${E(g.def.title||'A challenge')}</h3><div class="gs${s.turn?' turn':''}">${E(s.t)}</div></a>`}).join('')+'</div>':'<p class="empty">No challenges yet. Turn one of your stories into a challenge with the button above.</p>');
+  const T=G.games('twice');
+  html+='<h2 class="sec">Same Story, Twice</h2>'+(T.length?'<div class="games">'+T.map(g=>{const s=twState(g);const o=G.other(g);return `<a class="game" href="#g=${encodeURIComponent(g.id)}"><div class="gk">Same Story, Twice</div><h3>${E(g.def.title||'Same Story, Twice')}</h3><div class="gp">${o?'You · '+E(nameOf(g,o)):'Just you'}</div><div class="gs${s.turn?' turn':''}">${E(s.t)}</div></a>`}).join('')+'</div>':'<p class="empty">Not started yet. It earns the Twice-Told Seal.</p>');
   html+='<h2 class="sec">Shared projects</h2>'+(C.length?'<div class="games">'+C.map(g=>{const s=cstate(g);const p=G.projectFor(g.id);const href=p&&s.k!=='invite'?'project.html#'+p.id:'#g='+encodeURIComponent(g.id);const t=(p&&p.title)||g.def.title||'A shared project';return `<a class="game" href="${href}"><div class="gk">Writing together</div><h3>${E(t)}</h3><div class="gp">You · ${E(nameOf(g,G.other(g)))}</div><div class="gs${s.turn?' turn':''}">${E(s.t)}</div></a>`}).join('')+'</div>':'<p class="empty">Nothing shared yet.</p>')}
  html+='<h2 class="sec" id="statsSec">Writing stats</h2><div class="stats"><div class="scard"><h3>You</h3>'+statNums(G.myStats())+(ME?`<label class="sharetog"><input type="checkbox" id="shareStats" ${G.statsOn()?'checked':''}> Share my stats with the people I write with</label>`:'')+'</div>'+
-  (ME?G.friendsStats().map(f=>`<div class="scard"><h3>${E(f.name)}<small>updated ${E(ES.when(f.updated).toLowerCase())}</small></h3>${statNums(f.stats)}</div>`).join(''):'')+'</div>';
+  (ME?G.friendsStats().map(f=>`<div class="scard"><h3>${E(f.name)}<small>updated ${E(ES.when(f.updated).toLowerCase())}</small></h3>${statNums(f.stats)}${f.trophies&&Object.keys(f.trophies).length?`<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:14px" title="${E(f.name)}’s Trophy Case">${Object.entries(f.trophies).map(([t,n])=>`<span style="display:inline-flex;align-items:center;font-size:14px;color:var(--muted)">${ES.badges.svg(t,34)}${n>1?'×'+n:''}</span>`).join('')}</div>`:''}</div>`).join(''):'')+'</div>';
  W.innerHTML=html;wireSignIn();
- $('cSwap').onclick=openSwap;$('cChal').onclick=()=>openChal();W.querySelectorAll('.kinv').forEach(b=>b.onclick=()=>openInvite(b.dataset.c));$('cCollab').onclick=()=>openCollab();$('cStats').onclick=()=>$('statsSec').scrollIntoView({behavior:'smooth',block:'start'});
+ $('cSwap').onclick=openSwap;$('cTwice').onclick=openTwice;$('cChal').onclick=()=>openChal();W.querySelectorAll('.kinv').forEach(b=>b.onclick=()=>openInvite(b.dataset.c));$('cCollab').onclick=()=>openCollab();$('cStats').onclick=()=>$('statsSec').scrollIntoView({behavior:'smooth',block:'start'});
  const ss=$('shareStats');if(ss)ss.onchange=async()=>{ES.prefs.set('guild:stats',ss.checked);if(ss.checked){await G.pushStats();toast('Your stats are shared.')}else toast('Your stats stay private from now on.')};
  if(h.startsWith('challenge=')){const pid=decodeURIComponent(h.slice(10));history.replaceState(null,'',location.pathname);openChal(pid)}
  if(h.startsWith('collab=')){const pid=decodeURIComponent(h.slice(7));history.replaceState(null,'',location.pathname);openCollab(pid)}}
 /* ---------- one game or shared project ---------- */
 function drawGame(gid){const g=G.games().find(x=>x.id===gid);if(!g){W.innerHTML='<button class="back" id="bk">← The Guild</button><div class="wcard"><p>This isn’t here yet. It appears once it’s been shared with you.</p></div>';$('bk').onclick=()=>{location.hash=''};return}
  if(g.def.kind==='collab')return drawCollab(g);
+ if(g.def.kind==='twice')return drawTwice(g);
  const s=state(g);const ps=g.def.players;const i=ps.findIndex(p=>p.email===ME.email);
  let html=`<div class="gv"><button class="back" id="bk">← The Guild</button><h2>${E(g.def.title||'A logline swap')}</h2><div class="who">You · ${E(nameOf(g,G.other(g)))} · ${g.def.kind==='challenge'?'a logline challenge':(g.def.rounds==='one'?'one swap':'both ways')}</div>`;
  if(!ready())html+=signInCard();
@@ -521,6 +547,70 @@ wireAdd('cAdd','cAddBtn','cMsg','cPlayers',cAdded);
 $('cCancel').onclick=()=>$('cdlg').close();
 $('cCreate').onclick=async()=>{const pid=$('cProj').value,who=picked('cPlayers');if(!pid){$('cMsg').textContent='Start a project at Home first.';return}if(!who){$('cMsg').textContent='Choose who you’re writing with.';return}
  const b=$('cCreate');b.disabled=true;try{const gid=await G.startCollab(pid,who,(G.partners()[who]||'').split(' ')[0]);$('cdlg').close();location.hash='g='+encodeURIComponent(gid);toast('Invitation sent. They’ll see it next time they open the Guild.')}catch(e){$('cMsg').textContent=e.message||'That didn’t work. Try again.'}b.disabled=false};
+/* ---------- Same Story, Twice ---------- */
+const DECK=['A dragon who is afraid of fire has to light the beacon that saves her village.','A girl finds a letter addressed to her, postmarked fifty years before she was born.','The last bookshop in the city has one customer left, and he never buys anything.','A spy is sent to a school for spies, but the hardest test is making a real friend.','Two sisters find a map in the attic that leads somewhere that isn’t on any other map.','A boy can hear what houses are thinking. The new house on his street is afraid.','A detective cat has one night to find out who stole the moon from the night sky.','The museum’s statues come alive at midnight, and one of them wants to leave for good.','A girl swaps lives with her reflection for a day, and the reflection doesn’t want to swap back.','A lighthouse keeper receives a message in a bottle that answers a question she never said out loud.','On the first day of winter, everyone in town wakes up with someone else’s memories.','A young witch fails her broom test and has to find another way to fly.','A boy inherits a clock that runs backwards, and every time it chimes, he loses a day.','The new girl at school says she’s from the future. Nobody believes her until the fire drill.','A knight and a dragon are forced to share a cottage during the worst storm in a hundred years.','A girl discovers that the stray dog she has been feeding is actually a prince under a curse.','The library has a rule: never open the book with the red ribbon. Someone just did.','A ghost is tired of haunting and wants a job instead.','Every year one child is chosen to visit the island. This year it’s you, and nobody has ever come back to say what’s there.','A robot gardener has to keep one rose alive after the rest of the world has forgotten flowers.'];
+const LIM={short:[300,500],long:[750,1000]};
+const twDone=(d,w)=>!!(d&&d[w]&&d[w].done);
+const twLatest=(d,w)=>{const r=(d&&d[w]&&d[w].revs)||[];return r[r.length-1]||{}};
+function twState(g){const me=g.docs[ME.email],o=G.other(g),od=o&&g.docs[o];
+ if(!me)return {k:'join',t:nameOf(g,g.def.host)+' invited you. Tap to join.',turn:true};
+ if(!twDone(me,'short'))return {k:'short',t:'Your turn: the 500-word telling',turn:true};
+ if(!twDone(me,'long'))return {k:'long',t:'Your turn: the 1,000-word telling',turn:true};
+ if(!o)return {k:'done',t:'Finished. Both tellings are in.'};
+ if(!twDone(od,'long'))return {k:'wait',t:'Waiting for '+nameOf(g,o)+' to finish'};
+ return {k:'done',t:'Finished. Read all four tellings!'}}
+const twWords=html=>ES.words(ES.textOf(html||''));
+function storyCard(d,w,mine,g){const t=d[w]||{};const revs=(t.revs||[]).filter((r,i)=>!(r.draft&&i===t.revs.length-1));if(!revs.length)return '';const k=(mine?'me':'o')+w;const i=Math.min(SEL[k]??revs.length-1,revs.length-1);const r=revs[i];
+ return `<div class="story"><div class="by">${w==='short'?'The 500-word telling':'The 1,000-word telling'} · ${(r.words||0).toLocaleString()} words</div>${revs.length>1?`<select class="vsel" data-k="${k}">${revs.map((x,j)=>`<option value="${j}" ${j===i?'selected':''}>${j?'Revision '+j:'Original'} · ${E(ES.when(x.at))}</option>`).join('')}</select>`:''}<h4>${E(r.title||'Untitled')}</h4><div class="tx">${ES.clean(r.html||'')}</div>${mine?`<button class="rev" data-w="${w}">Revise this telling</button>${w==='long'?'<button class="rev keep2">Keep it in my studio</button>':''}`:''}</div>`}
+const SEL={};
+function drawTwice(g){const s=twState(g);const o=G.other(g);const me=g.docs[ME.email];
+ let html=`<div class="gv"><button class="back" id="bk">← The Guild</button><h2>${E(g.def.title||'Same Story, Twice')}</h2><div class="who">${o?'You · '+E(nameOf(g,o)):'Just you'} · Same Story, Twice</div>`;
+ if(!ready()&&o)html+=signInCard();
+ html+=`<div class="prompt"><small>The prompt</small>${E(g.def.prompt||'')}</div>`;
+ const editing=me&&(s.k==='short'||s.k==='long'||(me._edit&&me[me._edit]));const which=s.k==='short'||s.k==='long'?s.k:(me&&me._edit);
+ if(s.k==='join')html+=`<div class="wcard"><h2>${E(nameOf(g,g.def.host))} invited you to Same Story, Twice</h2><p>You both tell this story in 500 words or fewer, then again in 1,000. When you’re both done, you read all four.</p><button class="btn ghost" id="join">Join</button></div>`;
+ else if(editing){const L=LIM[which];const cur=twLatest(me,which);
+  html+=`<ol class="steps2" aria-label="Progress"><li class="${twDone(me,'short')?'done':'now'}">Tell it in 500 words or fewer</li><li class="${twDone(me,'long')?'done':(which==='long'?'now':'')}">Tell it again in 1,000 words or fewer</li></ol>`;
+  if(which==='long'&&!me._edit){const sh=twLatest(me,'short');html+=`<details class="prev" open><summary>Your 500-word telling, to work from</summary><h4 style="font:400 20px 'IM Fell English',serif;margin:10px 0 6px">${E(sh.title||'')}</h4>${ES.clean(sh.html||'')}</details>`}
+  if(me._edit)html+=`<p class="hint">You’re revising your ${which==='short'?'500':'1,000'}-word telling. The earlier version stays saved, and you can switch between them afterward.</p>`;
+  html+=`<div class="wed-wrap"><div class="edbar"><div class="fmt"><button class="tb b" data-cmd="bold" title="Bold">B</button><button class="tb i" data-cmd="italic" title="Italic">I</button><button class="tb u" data-cmd="underline" title="Underline">U</button><button class="tb" id="brk" title="Scene break">⁂</button></div><span class="cnt" id="twc" style="margin-left:auto"></span></div>
+  <div class="paper"><div id="wtitle" contenteditable="true" spellcheck="true" data-ph="Title">${E(cur.title||(which==='long'?twLatest(me,'short').title||'':''))}</div><div id="wed" contenteditable="true" spellcheck="true" data-ph="${which==='short'?'Tell the whole story in 500 words or fewer…':'Now tell it again, with room for more…'}">${ES.clean(cur.html||'')}</div></div>
+  <div class="wfoot"><span id="wst">Your telling saves as you write.</span><span>${L[0].toLocaleString()}–${L[1].toLocaleString()} words</span>${me._edit?'<button class="btn quiet" id="twCancel">Stop revising</button>':''}<button class="btn ghost" id="fin">${me._edit?'Save this version':'I’m finished'}</button></div></div>`}
+ if(me&&twDone(me,'short')&&!editing||s.k==='done'||s.k==='wait'){
+  if(s.k==='wait')html+=`<div class="wcard"><h2>Waiting</h2><p>${E(s.t)}. Their tellings open here when they’re done.</p></div>`;
+  const blk=(d,mine,name)=>{const a=twLatest(d,'short').words||0,b=twLatest(d,'long').words||0;return `<div class="tw"><h3 class="who">${E(name)}</h3>${a&&b&&twDone(d,'long')?`<p class="ratio">Same story, ${(b/a).toFixed(1)}× the room.</p>`:''}<div class="cols">${storyCard(d,'short',mine,g)}${twDone(d,'long')?storyCard(d,'long',mine,g):''}</div></div>`};
+  if(!editing)html+='<h3 style="font:400 26px \'IM Fell English\',serif;margin:30px 0 12px">'+(s.k==='done'?'The tellings':'So far')+'</h3>'+blk(me,true,'Yours');
+  if(o&&!editing){const od=g.docs[o];if(twDone(od,'long'))html+=s.k==='done'?blk(od,false,nameOf(g,o)+'’s'):`<div class="sealed">${E(nameOf(g,o))} has finished. Their tellings open when you finish yours.</div>`}}
+ if(me){const at=G.sentAt(g.id);if(o)html+=`<p class="hint">${at?'✓ Everything you’ve written here has been sent.':'Not sent yet. <button class="btn quiet" id="sendNow" style="min-height:36px;padding:0 14px;margin:0 0 0 8px">Send now</button>'}</p>`}
+ html+='</div>';W.innerHTML=html;wireSignIn();$('bk').onclick=()=>{location.hash=''};
+ const j=$('join');if(j)j.onclick=async()=>{if(!ready()){toast('Connect Google first.');return}await G.pin(g.def.host);await ES.put('wing',g.id,G.newDoc(g.docs[g.def.host].game||g.def,{short:null,long:null}));await push(g.id);draw()};
+ W.querySelectorAll('.vsel').forEach(x=>x.onchange=()=>{SEL[x.dataset.k]=+x.value;drawTwice(G.games('twice').find(y=>y.id===g.id))});
+ W.querySelectorAll('.rev:not(.keep2)').forEach(b=>b.onclick=async()=>{const w=b.dataset.w;await saveMine(g.id,d=>{const last=twLatest(d,w);d[w].revs.push({title:last.title,html:last.html,words:last.words,at:new Date().toISOString(),draft:true});d._edit=w});scrollTo(0,0);draw()});
+ const kp=W.querySelector('.keep2');if(kp)kp.onclick=async()=>{const r=twLatest(me,'long');await ES.newProject({title:r.title||'Same Story, Twice',kind:'short',emoji:'🪶',chapters:[{title:'',html:r.html}]});kp.textContent='Kept ✓';kp.disabled=true;toast('It’s on your shelf at Home.')};
+ const sn=$('sendNow');if(sn)sn.onclick=async()=>{sn.disabled=true;const ok=await push(g.id);toast(ok?'Sent.':NOTSENT);draw()};
+ const tc=$('twCancel');if(tc)tc.onclick=async()=>{await saveMine(g.id,d=>{const w=d._edit;const r=d[w].revs;if(r.length>1&&r[r.length-1].draft)r.pop();delete d._edit});draw()};
+ if(editing)wireTwice(g,which)}
+function wireTwice(g,which){const wed=$('wed'),wt=$('wtitle');const L=LIM[which];let t;
+ const cnt=()=>{const n=twWords(wed.innerHTML);const c=$('twc');c.textContent=n.toLocaleString()+' / '+L[1].toLocaleString()+' words';c.className='cnt'+(n>L[1]?' over':n>=L[1]*.9?' near':'');return n};cnt();
+ const put=(d,extra)=>{d[which]=d[which]||{revs:[],done:false};const r=d[which].revs;const v={title:wt.textContent.trim(),html:ES.clean(wed.innerHTML),words:twWords(wed.innerHTML),at:new Date().toISOString(),...(extra||{})};
+  if(!r.length)r.push(v);else{const last=r[r.length-1];if(!d[which].done||last.draft)r[r.length-1]={...v,draft:last.draft&&!(extra&&extra.final)};else r.push(v)}};
+ const save=()=>{clearTimeout(t);$('wst').textContent='Saving…';t=setTimeout(async()=>{await saveMine(g.id,d=>put(d));$('wst').textContent='Saved';G.pushSoon(g.id)},800)};
+ wed.addEventListener('input',()=>{if(!wed.firstElementChild||wed.firstChild.nodeType===3)document.execCommand('formatBlock',false,'p');cnt();save()});wt.addEventListener('input',save);
+ wt.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();wed.focus()}});
+ wed.addEventListener('paste',e=>{e.preventDefault();const tx=(e.clipboardData||window.clipboardData).getData('text/plain');document.execCommand('insertHTML',false,tx.split(/\n+/).filter(x=>x.trim()).map(x=>'<p>'+E(x)+'</p>').join(''))});
+ document.querySelectorAll('[data-cmd]').forEach(b=>{b.onmousedown=e=>e.preventDefault();b.onclick=()=>document.execCommand(b.dataset.cmd)});
+ $('brk').onmousedown=e=>e.preventDefault();$('brk').onclick=()=>{document.execCommand('insertHTML',false,'<p class="brk">⁂</p><p><br></p>');save()};
+ $('fin').onclick=async()=>{const n=cnt();if(n>L[1]){toast('That’s '+(n-L[1]).toLocaleString()+' words over. Trim it to '+L[1].toLocaleString()+' or fewer.');return}if(n<L[0]){toast('A little more first: at least '+L[0].toLocaleString()+' words.');return}clearTimeout(t);
+  const first=!twDone(mine()[g.id],which);await saveMine(g.id,d=>{put(d,{final:true});d[which].done=true;delete d._edit});if(first)ES.logWords(n);scrollTo(0,0);draw();const sent=await push(g.id);if(!sent)toast(NOTSENT);else toast(which==='short'?'Now tell it again in 1,000 words.':'Both tellings are in!');ES.badges.checkAndShow()}}
+let tAdded=[];
+function openTwice(){if(needSignIn())return;tAdded=[];$('tMsg').textContent='';$('tPrompt').value='';$('tAddRow').hidden=G.kidOnly;drawPeople('tPlayers',tAdded,null);document.querySelector('input[name=tPlayers][value=""]').checked=true;$('tdlg').showModal()}
+wireAdd('tAdd','tAddBtn','tMsg','tPlayers',tAdded);
+$('tDeck').onclick=()=>{$('tPrompt').value=DECK[Math.floor(Math.random()*DECK.length)]};
+$('tCancel').onclick=()=>$('tdlg').close();
+$('tCreate').onclick=async()=>{const pr=$('tPrompt').value.trim();if(pr.length<8){$('tMsg').textContent='Write a prompt, or tap Give me a prompt.';return}const who=(document.querySelector('input[name=tPlayers]:checked')||{}).value||'';
+ const gid='t_'+ES.id(),now=new Date().toISOString();const players=[{email:ME.email,name:G.myName()}];if(who)players.push({email:who,name:G.partners()[who]||''});
+ const game={id:gid,kind:'twice',title:pr.length>44?pr.slice(0,42).replace(/\s+\S*$/,'')+'…':pr,prompt:pr,host:ME.email,players,created:now};
+ await ES.put('wing',gid,G.newDoc(game,{short:null,long:null}));$('tdlg').close();location.hash='g='+encodeURIComponent(gid);if(who){const ok=await push(gid);toast(ok?'Started. They’ll see it next time they open the Guild.':NOTSENT)}};
 /* challenges */
 function openChal(pid){if(needSignIn())return;$('kMsg').textContent='';const used=new Set(G.challenges().map(c=>c.pid));
  const Ps=ES.cached('projects').filter(p=>!p.collab&&!used.has(p.id)).sort((a,b)=>(b.updated||'').localeCompare(a.updated||''));

@@ -260,6 +260,7 @@ el.addEventListener('click',go);document.addEventListener('keydown',go,{once:tru
   <a href="notebook.html"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l1.6 8.4L22 12l-8.4 1.6L12 22l-1.6-8.4L2 12l8.4-1.6z" fill="currentColor"/><path d="M12 7l.8 4.2L17 12l-4.2.8L12 17l-.8-4.2L7 12l4.2-.8z" fill="#1a1112" opacity=".35"/></svg>Notebook</a>
   <a href="journal.html"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h11a2 2 0 012 2v16H8a2 2 0 01-2-2z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 17.5A2 2 0 018 16h11" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 7h6M10 10h4" stroke="currentColor" stroke-width="1.3"/></svg>Journal</a>
   <a href="wing.html"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18c3-1 5-4 6-8l2-6c1 3 1 6-1 9M20 18c-3-1-5-4-6-8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M3 21h18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>The Guild</a>
+  <a href="trophy.html"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8v5a4 4 0 01-8 0zM8 5H5a3 3 0 003 4M16 5h3a3 3 0 01-3 4M12 12v4M9 20h6M10 16h4v4h-4z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>Trophy Case</a>
   <div class="lab" style="margin-top:30px">&nbsp;</div>
   <a href="settings.html"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Settings</a>
  </nav>
@@ -332,6 +333,7 @@ el.addEventListener('click',go);document.addEventListener('keydown',go,{once:tru
 <script src="config.js" charset="utf-8"></script>
 <script src="studio.js" charset="utf-8"></script>
 <script src="drive.js" charset="utf-8"></script>
+<script src="badges.js" charset="utf-8"></script>
 <script>
 {
 const H={crimson:['#6a1814','#8c2119'],green:['#22432c','#305c3c'],navy:['#173158','#1f4378'],ochre:['#9c6d16','#c08a26']};
@@ -470,9 +472,9 @@ if(ES.drive){ES.drive.onstatus=()=>bk();ES.drive.syncOnOpen=true}
 /* when another device's changes arrive, redraw the shelves */
 {const bn=document.querySelector('.banner');let mini=false;const room=()=>document.documentElement.scrollHeight-innerHeight>320;
  const on=()=>{const y=scrollY;if(!mini&&y>80&&room()){mini=true;bn.classList.add('mini')}else if(mini&&y<12){mini=false;bn.classList.remove('mini')}};addEventListener('scroll',on,{passive:true});on()}
-ES.onsynced=async()=>{hello();draw(await ES.list('projects'));week(await ES.get('stats','days'))};
+ES.onsynced=async()=>{hello();draw(await ES.list('projects'));week(await ES.get('stats','days'));ES.badges.checkAndShow()};
 ES.ready.then(async on=>{hello();draw(await ES.list('projects'));week(await ES.get('stats','days'));
- bk()});
+ bk();ES.badges.checkAndShow()});
 const dlg=document.getElementById('dlg'),nm=document.getElementById('nm'),cols=document.getElementById('cols');let type='Story',house='crimson';
 let emo='🪶';const EMG0={'Writing & study':['🪶','✒️','📜','📖','📚','📓','✉️','🖋️','📝','🔖','🗞️','🎓'],
  'Mystery & magic':['🗝️','🕯️','🔮','🧭','⌛','🕰️','🗺️','🔍','🪄','🧪','🎭','🃏'],

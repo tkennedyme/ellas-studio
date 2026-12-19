@@ -277,6 +277,7 @@ body{padding-top:env(safe-area-inset-top)}
 <script src="studio.js" charset="utf-8"></script>
 <script src="drive.js" charset="utf-8"></script>
 <script src="guild.js" charset="utf-8"></script>
+<script src="badges.js" charset="utf-8"></script>
 <script>
 /* ---------- load the project ---------- */
 const PID=ES.hashId();let P=null;const savedCh={};let loaded=false;
@@ -318,7 +319,7 @@ async function saveNow(){if(!P)return;const now=new Date().toISOString(),day=ES.
  for(const id of Object.keys(savedCh)){if(!ids.has(id)){delete savedCh[id];ES.del('chapters',PID+'_'+id)}}
  const w=C.reduce((a,c)=>a+c.words,0);if(w>lastWords)ES.logWords(w-lastWords);lastWords=w;
  Object.assign(P,{chapters:C.map(c=>({id:c.id,title:c.title})),words:w,updated:now,lastLine:lastLine(),lastCh:caretCh()});
- await saveProject();const s=document.getElementById('saved');s.textContent=ES.online?'Saved':'Saved on this device';rememberCaret()}
+ await saveProject();if(Date.now()-(window._bdg||0)>60000){window._bdg=Date.now();setTimeout(()=>ES.badges.checkAndShow(),300)}const s=document.getElementById('saved');s.textContent=ES.online?'Saved':'Saved on this device';rememberCaret()}
 function saveProject(){P.updated=P.updated||new Date().toISOString();const body={...P};delete body.id;return ES.put('projects',PID,body)}
 window.addEventListener('pagehide',()=>{if(saveT){clearTimeout(saveT);saveNow()}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&saveT){clearTimeout(saveT);saveT=null;saveNow()}});

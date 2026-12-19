@@ -31,6 +31,7 @@ G.pin=async em=>{if(!G.kidOnly||G.pins().includes(em))return;await ES.saveSettin
 const kidOk=(em,d)=>!!d&&G.KIDS.includes(d.studio)&&(!G.pins().length||G.pins().includes(em));
 G.allowed=g=>{const ME=G.ME;if(!ME||!g.def||!Array.isArray(g.def.players))return false;
  if(g.def.kind==='stats')return g.def.host!==ME.email&&!(G.adult&&(g.docs[g.def.host]||{}).studio==='landon')&&(!G.kidOnly||(kidOk(g.def.host,g.docs[g.def.host])&&G.pins().includes(g.def.host)));
+ if(g.def.kind==='twice'&&g.def.players.length===1)return g.def.host===ME.email;   /* Same Story, Twice played alone */
  if(g.def.players.length!==2||!g.def.players.some(p=>p.email===ME.email))return false;
  const o=G.other(g),od=g.docs[o];if(G.adult)return !(od&&od.studio==='landon');if(!G.kidOnly)return true;
  return od?kidOk(o,od):g.def.host===ME.email};
@@ -52,7 +53,8 @@ G.refresh=force=>{if(!G.ready())return Promise.resolve(false);if(busy)return bus
 /* send my file for a game (creates and shares it the first time) */
 const pushT={};G.pushSoon=(gid,ms=15000)=>{clearTimeout(pushT[gid]);pushT[gid]=setTimeout(()=>G.push(gid),ms)};
 G.pushPending=()=>Object.keys(pushT).forEach(g=>G.push(g));
-G.push=async(gid,extra)=>{clearTimeout(pushT[gid]);delete pushT[gid];const doc=G.mine()[gid];if(!doc)return false;if(!G.ready()||!G.ME){G.lastErr='Google sign-in has run out.';return false}doc.studio=G.STUDIO;
+G.push=async(gid,extra)=>{clearTimeout(pushT[gid]);delete pushT[gid];const doc=G.mine()[gid];if(!doc)return false;
+ if((doc.game.players||[]).length<2&&!(extra&&extra.length)){const s=P.get('wing:sent')||{};s[gid]=doc.updated;P.set('wing:sent',s);return true}   /* solo: stays in the studio (and its backup) */if(!G.ready()||!G.ME){G.lastErr='Google sign-in has run out.';return false}doc.studio=G.STUDIO;
  const others=[...new Set([...(doc.game.players||[]).map(p=>p.email),...(extra||[])])].filter(e=>e!==G.ME.email);
  try{let id=FID()[gid];if(id){await D.wing.save(id,doc);await D.wing.shareTo(id,others)}else{id=await D.wing.create(doc,others);setFid(gid,id)}const s=P.get('wing:sent')||{};s[gid]=doc.updated;P.set('wing:sent',s);G.lastErr=null;return true}catch(e){G.lastErr=(e&&e.message)||String(e);return false}};
 G.sentAt=gid=>{const d=G.mine()[gid];const s=P.get('wing:sent')||{};return d&&s[gid]===d.updated?d.updated:null};
@@ -69,10 +71,10 @@ G.myStats=()=>{const s=(ES.cached('stats').find(x=>x.id==='days'))||{};const d=s
  let streak=0;const c=new Date(t);if(!(d[dayKey(c)]>0))c.setDate(c.getDate()-1);while(d[dayKey(c)]>0){streak++;c.setDate(c.getDate()-1)}
  const P2=ES.cached('projects');return {today:d[dayKey(t)]||0,week,days,minutes:mins,streak,total:P2.reduce((a,p)=>a+(p.words||0),0),writing:P2.filter(p=>p.status!=='finished').length,finished:P2.filter(p=>p.status==='finished').length}};
 G.statsOn=()=>P.get('guild:stats')!==false;
-G.pushStats=async()=>{if(!G.ready()||!G.ME||!G.statsOn())return;const who=Object.keys(G.partners());if(!who.length)return;const gid='stats-'+G.ME.email;const st=G.myStats();const cur=G.mine()[gid];
- const sent=P.get('guild:statsTo')||[];const same=cur&&JSON.stringify(cur.stats)===JSON.stringify(st)&&who.every(e=>sent.includes(e));if(same)return;
- await ES.put('wing',gid,G.newDoc({id:gid,kind:'stats',host:G.ME.email,players:[{email:G.ME.email,name:G.myName()}],created:(cur&&cur.game.created)||now()},{stats:st}));if(await G.push(gid,who))P.set('guild:statsTo',[...new Set([...sent,...who])])};
-G.friendsStats=()=>G.games('stats').map(g=>({name:G.nameOf(g,g.def.host),stats:(g.docs[g.def.host]||{}).stats,updated:(g.docs[g.def.host]||{}).updated})).filter(x=>x.stats);
+G.pushStats=async()=>{if(!G.ready()||!G.ME||!G.statsOn())return;const who=Object.keys(G.partners());if(!who.length)return;const gid='stats-'+G.ME.email;const st=G.myStats();const cur=G.mine()[gid];const BG=ES.badges;const tro=BG&&BG.on&&!G.adult&&BG.isPublic()?BG.summary():null;
+ const sent=P.get('guild:statsTo')||[];const same=cur&&JSON.stringify(cur.stats)===JSON.stringify(st)&&JSON.stringify(cur.trophies||null)===JSON.stringify(tro)&&who.every(e=>sent.includes(e));if(same)return;
+ await ES.put('wing',gid,G.newDoc({id:gid,kind:'stats',host:G.ME.email,players:[{email:G.ME.email,name:G.myName()}],created:(cur&&cur.game.created)||now()},{stats:st,trophies:tro}));if(await G.push(gid,who))P.set('guild:statsTo',[...new Set([...sent,...who])])};
+G.friendsStats=()=>G.games('stats').map(g=>({name:G.nameOf(g,g.def.host),stats:(g.docs[g.def.host]||{}).stats,trophies:(g.docs[g.def.host]||{}).trophies,updated:(g.docs[g.def.host]||{}).updated})).filter(x=>x.stats);
 
 /* ---------- shared projects ----------
    Each person keeps their own copy of the project. My file holds every chapter as I last saw it; on each sync

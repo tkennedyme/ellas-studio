@@ -85,3 +85,9 @@ The visible name is now **The Guild**. Internal keys are unchanged.
 - `stopAfter: 1` in a player's file ends a `full` (both ways) swap after round 1 for both players: treat R as the
   smallest `stopAfter` any player has set. Players get this from a "Skip this one and read the stories" button.
 - If a player has more than one file for the same game, use the one with the newest `updated`.
+- `kind: "twice"` (Same Story, Twice): `game.prompt` is the prompt; 1 player (solo, never on Drive) or 2. Each
+  file has `short` and `long`: `{done, revs:[{title, html, words, at, draft?}]}`. `revs[0]` is the original;
+  later entries are revisions (a trailing `draft:true` entry is still being edited; don't show it). Limits: short
+  300–500 words, long 750–1,000, titles not counted. The other player's tellings stay hidden until your long one
+  is done.
+- Stats files may carry `trophies: {<badgeType>: count}` when a kid chose to share their Trophy Case.
