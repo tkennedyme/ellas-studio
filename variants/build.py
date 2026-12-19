@@ -11,6 +11,7 @@ VARIANTS = {
 }
 TEXT = ['index.html','project.html','notebook.html','journal.html','settings.html','wing.html','trophy.html','guild.js','badges.js','studio.js','drive.js','config.js','sw.js','manifest.webmanifest','theme.css']
 COPY = ['quill.png','shelf-flip.jpg','stone.jpg']
+COPY_DIRS = ['badges']
 for key, v in VARIANTS.items():
     out = os.path.join(ROOT, key); os.makedirs(out, exist_ok=True)
     n = v['name']; t = v['theme']; slug = n.lower() + 's-studio'; pre = n[0].lower()
@@ -41,6 +42,7 @@ for key, v in VARIANTS.items():
     if v.get('guild_only'):   # the Guild is the front page
         shutil.copy(os.path.join(out, 'wing.html'), os.path.join(out, 'index.html'))
     for f in COPY: shutil.copy(os.path.join(ROOT, f), os.path.join(out, f))
+    for d in COPY_DIRS: shutil.copytree(os.path.join(ROOT, d), os.path.join(out, d), dirs_exist_ok=True)
     art = os.path.join(ROOT, v['art'])
     for f in os.listdir(art): shutil.copy(os.path.join(art, f), os.path.join(out, f))
     print('built', key)

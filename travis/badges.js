@@ -25,8 +25,8 @@ B.TYPES={
  coauthor:['Guild','rare','Co-Author','Finish a shared project with a friend','🤝'],
  twice:['Guild','legendary','Twice-Told Seal','Finish Same Story, Twice','🪶']};
 B.FAMILIES=['Weekly words','Showing up','Milestones','Guild'];
-/* real artwork, when Travis adds it: badges/<type>.png (transparent, ~512px). List the types that have art here. */
-B.ART=[];
+/* real artwork: badges/<type>.webp (transparent, 512px). List the types that have art here. */
+B.ART=['week1k','week2k5','week5k','month'];
 const day=d=>ES.today(d);
 const monday=d=>{const m=new Date(d);m.setHours(12,0,0,0);m.setDate(m.getDate()-((m.getDay()+6)%7));return m};
 const weekSum=(D,mon)=>{let w=0,n=0;for(let i=0;i<7;i++){const x=new Date(mon);x.setDate(mon.getDate()+i);const v=D[day(x)]||0;w+=v;if(v>0)n++}return {w,n}};
@@ -66,7 +66,7 @@ B.next=()=>{const S=(ES.cached('stats').find(x=>x.id==='days'))||{};const D=S.d|
  return out.sort((a,b)=>b.have/b.want-a.have/a.want).slice(0,3)};
 /* drawn badge: the tier sets the shape (pin, medal, ribbon medal, wax seal) and metal; the glyph says what it's for */
 let n=0;B.svg=(type,size=96,locked=false)=>{const t=B.TYPES[type];if(!t)return'';const tier=t[1],[hi,lo]=TIERS[tier].metal;const id='bg'+(n++);const g=ES.esc(t[4]);
- if(B.ART.includes(type))return `<img src="badges/${type}.png" alt="" width="${size}" height="${size}" style="${locked?'filter:grayscale(1) brightness(.45);opacity:.55':''}">`;
+ if(B.ART.includes(type))return `<img src="badges/${type}.webp" alt="" width="${size}" height="${size}" style="${locked?'filter:grayscale(1) brightness(.45);opacity:.55':''}">`;
  const grad=`<defs><radialGradient id="${id}" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="${hi}"/><stop offset="1" stop-color="${lo}"/></radialGradient></defs>`;
  let body='';
  if(tier==='common')body=`<circle cx="50" cy="50" r="30" fill="url(#${id})" stroke="${lo}" stroke-width="2"/><circle cx="50" cy="50" r="24" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1"/>`;
