@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Writers’ Circle · Ella's Studio</title>
+<title>The Guild · Ella's Studio</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="theme.css">
 <script>try{var t=JSON.parse(localStorage.getItem('es2:pref:theme')||'null');if(t&&typeof t==='object')for(var k in t)if(/^[hs][wg]$/.test(k))document.documentElement.style.setProperty('--'+k,+t[k])}catch(e){}</script>
@@ -240,7 +240,7 @@ body.night .nsub::after{background:hsl(calc(var(--hw) + 4.0) calc(17.3% * var(--
 @media(max-width:600px){.nbhead,.filters{padding-inline:16px}.nb{padding:16px 16px 48px}.paper{padding:28px 20px 44px}.nbhead h1{font-size:36px}.mkproj{margin-left:0}}
 body{padding-top:env(safe-area-inset-top)}
 
-/* ---------- Writers' Circle ---------- */
+/* ---------- The Guild ---------- */
 .wing{padding:28px 56px 60px;max-width:1100px}
 .wcard{background:hsl(calc(var(--hw) + -1.5) calc(22.4% * var(--sw)) 9.6%);border:1px solid var(--line);border-radius:12px;padding:22px 24px;margin-bottom:18px}
 .wcard h2{font:400 24px "IM Fell English",serif;margin:0 0 6px}
@@ -303,7 +303,7 @@ dialog.wd input[type=text],dialog.wd input[type=email]{width:100%;background:hsl
   <a href="index.html"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V10l8-6 8 6v11h-5v-6h-6v6z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>Home</a>
   <a href="notebook.html"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l1.6 8.4L22 12l-8.4 1.6L12 22l-1.6-8.4L2 12l8.4-1.6z" fill="currentColor"/><path d="M12 7l.8 4.2L17 12l-4.2.8L12 17l-.8-4.2L7 12l4.2-.8z" fill="#1a1112" opacity=".35"/></svg>Notebook</a>
   <a href="journal.html"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h11a2 2 0 012 2v16H8a2 2 0 01-2-2z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 17.5A2 2 0 018 16h11" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 7h6M10 10h4" stroke="currentColor" stroke-width="1.3"/></svg>Journal</a>
-  <a href="wing.html" class="on"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18c3-1 5-4 6-8l2-6c1 3 1 6-1 9M20 18c-3-1-5-4-6-8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M3 21h18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Writers’ Circle</a>
+  <a href="wing.html" class="on"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18c3-1 5-4 6-8l2-6c1 3 1 6-1 9M20 18c-3-1-5-4-6-8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M3 21h18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>The Guild</a>
   <div class="lab" style="margin-top:30px">&nbsp;</div>
   <a href="settings.html"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Settings</a>
  </nav>
@@ -311,7 +311,7 @@ dialog.wd input[type=text],dialog.wd input[type=email]{width:100%;background:hsl
 
 <main>
  <div class="nbhead">
-  <div><div class="kick">Challenges and collaborations with fellow writers</div><h1>The Writers’ Circle</h1></div>
+  <div><div class="kick">Challenges and collaborations with fellow writers</div><h1>The Guild</h1></div>
   <div class="acts2"><button class="btn ghost" id="newGame"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>New game</button></div>
  </div>
  <div class="wing" id="wing"></div>
@@ -335,7 +335,7 @@ dialog.wd input[type=text],dialog.wd input[type=email]{width:100%;background:hsl
 <script src="drive.js" charset="utf-8"></script>
 <script>
 {
-/* The Writers' Circle: writing games with friends, played through shared Google Drive files (WING-PROTOCOL.md) */
+/* The The Guild: writing games with friends, played through shared Google Drive files (WING-PROTOCOL.md) */
 const D=ES.drive,E=ES.esc,$=id=>document.getElementById(id),W=$('wing');
 const P=ES.prefs;let ME=null;let busy=false;
 /* other players' files we have seen: fileId -> {owner,mod,doc}; my own game docs live in ES 'wing' (keyed by game id) */
@@ -363,7 +363,7 @@ function state(g){const ps=g.def.players.map(p=>p.email);const i=ps.indexOf(ME.e
  return {k:'done',t:'Finished. Read the stories!',turn:false}}
 /* ---------- Google ---------- */
 const ready=()=>D&&D.configured()&&D.wingOn()&&D.valid();
-function signInCard(){const on=D&&D.wingOn();return `<div class="wcard"><h2>${on?'One quick step':'Join the Circle'}</h2><p>${on?'Google asks you to sign in again about once an hour, so the Circle can check for new moves.':'The Circle uses your Google Drive to pass loglines and stories between you and your friends. Sign in once, and allow it to see files your friends share with you.'}</p><button class="btn ghost" id="gsi">Continue with Google</button><p class="wmsg" id="gsiMsg"></p></div>`}
+function signInCard(){const on=D&&D.wingOn();return `<div class="wcard"><h2>${on?'One quick step':'Join the Guild'}</h2><p>${on?'Google asks you to sign in again about once an hour, so the Guild can check for new moves.':'The Guild uses your Google Drive to pass loglines and stories between you and your friends. Sign in once, and allow it to see files your friends share with you.'}</p><button class="btn ghost" id="gsi">Continue with Google</button><p class="wmsg" id="gsiMsg"></p></div>`}
 const STUCK='Google’s sign-in window didn’t open. If you opened this link inside another app (like Claude or Messages), open it in Safari instead, or from the studio’s Home Screen icon, and try again.';
 function wireSignIn(){const b=$('gsi');if(!b)return;b.onclick=()=>{b.textContent='Opening Google…';let done=false;
  const t=setTimeout(()=>{if(!done){b.textContent='Continue with Google';$('gsiMsg').textContent=STUCK}},9000);
@@ -441,7 +441,7 @@ $('gCreate').onclick=async()=>{const others=picks.filter(e=>e!==ME.email);if(!ot
  const gid='g_'+ES.id();const rounds=document.querySelector('input[name=rounds]:checked').value;const now=new Date().toISOString();
  const game={id:gid,kind:'logline-swap',title:$('gTitle').value.trim(),host:ME.email,players:[{email:ME.email,name:myName()},...others.map(e=>({email:e,name:''}))],rounds,created:now};
  await ES.put('wing',gid,{type:'writers-wing',v:1,game,player:{email:ME.email,name:myName()},logline:null,stories:{},updated:now});$('dlg').close();
- location.hash='g='+encodeURIComponent(gid);if(await push(gid))toast('Game started. The others will see it next time they open the Circle.')};
+ location.hash='g='+encodeURIComponent(gid);if(await push(gid))toast('Game started. The others will see it next time they open the Guild.')};
 addEventListener('hashchange',draw);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){Object.keys(pushT).forEach(g=>push(g))}else refresh()});
 setInterval(()=>{if(!document.hidden&&!$('wed'))refresh()},60000);
