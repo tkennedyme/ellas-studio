@@ -4,7 +4,7 @@
 (function(){
 const B=ES.badges={};
 B.on=false;   /* build.py switches this off for grown-ups' copies: only the kids' studios earn badges */
-const TIERS={common:{name:'Common',metal:['#b87333','#7a4a22']},uncommon:{name:'Uncommon',metal:['#d9dde2','#8b929b']},rare:{name:'Rare',metal:['#e8c25a','#9a7420']},legendary:{name:'Legendary',metal:['#8c2119','#4a0d0a']}};
+const TIERS={common:{name:'Common',metal:['#b87333','#7a4a22']},uncommon:{name:'Uncommon',metal:['#d9dde2','#8b929b']},rare:{name:'Rare',metal:['#e8c25a','#9a7420']},legendary:{name:'Legendary',metal:['#f4f6f8','#7d8794']}};
 B.TIERS=TIERS;
 /* type: [family, tier, name, how to earn it, glyph] */
 B.TYPES={
@@ -71,8 +71,8 @@ let n=0;B.svg=(type,size=96,locked=false)=>{const t=B.TYPES[type];if(!t)return''
  let body='';
  if(tier==='common')body=`<circle cx="50" cy="50" r="30" fill="url(#${id})" stroke="${lo}" stroke-width="2"/><circle cx="50" cy="50" r="24" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1"/>`;
  else if(tier==='uncommon')body=`<circle cx="50" cy="50" r="38" fill="url(#${id})" stroke="${lo}" stroke-width="2"/>${Array.from({length:24},(_,i)=>{const a=i*15*Math.PI/180;return `<line x1="${50+34*Math.cos(a)}" y1="${50+34*Math.sin(a)}" x2="${50+38*Math.cos(a)}" y2="${50+38*Math.sin(a)}" stroke="${lo}" stroke-width="1.2"/>`}).join('')}<circle cx="50" cy="50" r="29" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="1"/>`;
- else if(tier==='rare')body=`<path d="M34 4h12l6 30h-12zM66 4H54l-6 30h12z" fill="#7a1a14" stroke="#3a0b08" stroke-width="1"/><path d="M40 4h4l6 30h-4zM60 4h-4l-6 30h4z" fill="#e8c25a" opacity=".7"/><circle cx="50" cy="60" r="34" fill="url(#${id})" stroke="${lo}" stroke-width="2"/><circle cx="50" cy="60" r="27" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="1.2"/>`;
- else body=`<path d="${Array.from({length:18},(_,i)=>{const a=i*20*Math.PI/180,r=i%2?40:44;return (i?'L':'M')+(50+r*Math.cos(a)).toFixed(1)+' '+(50+r*Math.sin(a)).toFixed(1)}).join('')}Z" fill="url(#${id})" stroke="${lo}" stroke-width="1.5"/><circle cx="50" cy="50" r="30" fill="none" stroke="#e8c25a" stroke-width="2"/><circle cx="50" cy="50" r="25" fill="none" stroke="#e8c25a" stroke-width=".8" opacity=".7"/>`;
+ else if(tier==='rare')body=`<path d="M34 4h12l6 30h-12zM66 4H54l-6 30h12z" fill="#2f4a5a" stroke="#1b2b35" stroke-width="1"/><path d="M40 4h4l6 30h-4zM60 4h-4l-6 30h4z" fill="#e8c25a" opacity=".7"/><circle cx="50" cy="60" r="34" fill="url(#${id})" stroke="${lo}" stroke-width="2"/><circle cx="50" cy="60" r="27" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="1.2"/>`;
+ else body=`<path d="${Array.from({length:18},(_,i)=>{const a=i*20*Math.PI/180,r=i%2?40:44;return (i?'L':'M')+(50+r*Math.cos(a)).toFixed(1)+' '+(50+r*Math.sin(a)).toFixed(1)}).join('')}Z" fill="url(#${id})" stroke="${lo}" stroke-width="1.5"/><circle cx="50" cy="50" r="30" fill="none" stroke="#6f8fa6" stroke-width="2"/><circle cx="50" cy="50" r="25" fill="none" stroke="#a48fc0" stroke-width=".8" opacity=".7"/>`;
  const cy=tier==='rare'?60:50,fs=tier==='common'?24:30;
  return `<svg viewBox="0 0 100 100" width="${size}" height="${size}" aria-hidden="true" style="${locked?'filter:grayscale(1) brightness(.5);opacity:.5':''}">${grad}${body}<text x="50" y="${cy+fs*.36}" text-anchor="middle" font-size="${fs}">${g}</text></svg>`};
 /* a moment for a new badge: shown over the page, tap to close */
