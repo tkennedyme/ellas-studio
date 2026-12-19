@@ -20,7 +20,7 @@ G.saveMine=async(gid,fn)=>{const cur=G.mine()[gid];const doc=clone(cur);fn(doc);
 
 /* everything shared with me, grouped by game; only files whose Drive owner matches the player are trusted */
 G.all=()=>{const A={};const add=(doc,own)=>{if(!doc||doc.type!=='writers-wing'||!doc.game||!doc.player)return;const g=A[doc.game.id]=A[doc.game.id]||{id:doc.game.id,def:null,docs:{}};
-  const em=(doc.player.email||'').toLowerCase();if(!own&&g.docs[em]&&g.docs[em]._mine)return;g.docs[em]=own?{...doc,_mine:true}:doc;if(!g.def||em===(doc.game.host||'').toLowerCase())g.def=doc.game};
+  const em=(doc.player.email||'').toLowerCase();const cur=g.docs[em];if(!own&&cur&&(cur._mine||(cur.updated||'')>=(doc.updated||'')))return;g.docs[em]=own?{...doc,_mine:true}:doc;if(!g.def||em===(doc.game.host||'').toLowerCase())g.def=doc.game};
  for(const v of Object.values(SEEN))if(v.doc&&v.owner&&v.owner===(v.doc.player&&v.doc.player.email||'').toLowerCase())add(v.doc,false);
  for(const d of Object.values(G.mine()))add(d,true);return Object.values(A)};
 G.other=g=>{const ME=G.ME;const p=g.def.players.find(x=>x.email!==ME.email);return p?p.email:null};
