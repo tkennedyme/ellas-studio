@@ -364,7 +364,11 @@ function state(g){const ps=g.def.players.map(p=>p.email);const i=ps.indexOf(ME.e
 /* ---------- Google ---------- */
 const ready=()=>D&&D.configured()&&D.wingOn()&&D.valid();
 function signInCard(){const on=D&&D.wingOn();return `<div class="wcard"><h2>${on?'One quick step':'Open the Wing'}</h2><p>${on?'Google asks you to sign in again about once an hour, so the Wing can check for new moves.':'The Wing uses your Google Drive to pass loglines and stories between you and your friends. Sign in once, and allow it to see files your friends share with you.'}</p><button class="btn ghost" id="gsi">Continue with Google</button><p class="wmsg" id="gsiMsg"></p></div>`}
-function wireSignIn(){const b=$('gsi');if(!b)return;b.onclick=()=>{b.textContent='Opening Google…';D.wingSignIn().then(async()=>{await refresh(true)},e=>{b.textContent='Continue with Google';$('gsiMsg').textContent=(e&&e.message)||'Google sign-in didn’t finish.'})}}
+const STUCK='Google’s sign-in window didn’t open. If you opened this link inside another app (like Claude or Messages), open it in Safari instead, or from the studio’s Home Screen icon, and try again.';
+function wireSignIn(){const b=$('gsi');if(!b)return;b.onclick=()=>{b.textContent='Opening Google…';let done=false;
+ const t=setTimeout(()=>{if(!done){b.textContent='Continue with Google';$('gsiMsg').textContent=STUCK}},9000);
+ let p;try{p=D.wingSignIn()}catch(e){p=Promise.reject(e)}
+ p.then(async()=>{done=true;clearTimeout(t);$('gsiMsg').textContent='';await refresh(true)},e=>{done=true;clearTimeout(t);b.textContent='Continue with Google';$('gsiMsg').textContent=(e&&/blocked|didn’t open|failed/i.test(e.message))?STUCK:((e&&e.message)||'Google sign-in didn’t finish.')})}}
 async function refresh(force){if(!ready()){draw();return}if(busy)return;busy=true;
  try{ME=await D.me();const L=await D.wing.list();const keep={};
   for(const f of L){const old=SEEN[f.id];if(old&&old.mod===f.mod&&!force){keep[f.id]=old;continue}
@@ -431,7 +435,7 @@ function drawPlayers(){const L=[...new Set([...(ES.settings.shareWith||[]),...pi
 $('gPlayers').addEventListener('change',e=>{const v=e.target.value;picks=e.target.checked?[...new Set([...picks,v])]:picks.filter(x=>x!==v)});
 $('gAddBtn').onclick=()=>{const v=$('gAdd').value.trim().toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){$('gMsg').textContent='That doesn’t look like an email address.';return}picks=[...new Set([...picks,v])];$('gAdd').value='';$('gMsg').textContent='';drawPlayers()};
 $('gAdd').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('gAddBtn').click()}});
-$('newGame').onclick=()=>{if(!ready()){toast('Connect Google first, using the button below.');draw();return}picks=[];$('gTitle').value='';$('gMsg').textContent='';drawPlayers();$('dlg').showModal()};
+$('newGame').onclick=()=>{if(!ready()||!ME){draw();const c=$('gsi');if(c){c.scrollIntoView({block:'center',behavior:'smooth'});$('gsiMsg').textContent='Sign in with Google first. Then you can start a game.'}else toast('Still connecting to Google. Try again in a moment.');return}picks=[];$('gTitle').value='';$('gMsg').textContent='';drawPlayers();$('dlg').showModal()};
 $('gCancel').onclick=()=>$('dlg').close();
 $('gCreate').onclick=async()=>{const others=picks.filter(e=>e!==ME.email);if(!others.length){$('gMsg').textContent='Choose at least one person to play with.';return}
  const gid='g_'+ES.id();const rounds=document.querySelector('input[name=rounds]:checked').value;const now=new Date().toISOString();
