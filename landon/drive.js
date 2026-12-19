@@ -5,7 +5,7 @@
 (function(){
 const D=window.ES.drive={};
 const CLIENT_ID=(window.ES_CONFIG&&ES_CONFIG.googleClientId)||'';
-const SCOPE='https://www.googleapis.com/auth/drive.file';
+const SCOPE='https://www.googleapis.com/auth/drive.file',READ='https://www.googleapis.com/auth/drive.readonly';
 const P=ES.prefs;let token=null,exp=0,tc=null,busy=false,timer=null;
 try{const t=JSON.parse(localStorage.getItem('ls2:drivetok')||'null');if(t&&t.exp>Date.now()){token=t.token;exp=t.exp}}catch(e){}
 const keepTok=()=>{try{localStorage.setItem('ls2:drivetok',JSON.stringify(token?{token,exp}:null))}catch(e){}};
@@ -13,16 +13,33 @@ D.configured=()=>!!CLIENT_ID;
 D.connected=()=>!!P.get('drive:on');
 D.status=()=>({on:D.connected(),last:P.get('drive:last'),err:P.get('drive:err'),valid:token&&Date.now()<exp-60000});
 function loadGIS(){return new Promise((res,rej)=>{if(window.google&&google.accounts&&google.accounts.oauth2)return res();const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=()=>res();s.onerror=()=>rej(new Error('Couldn’t reach Google. Are you online?'));document.head.appendChild(s)})}
-function ask(prompt){return new Promise(async(res,rej)=>{try{await loadGIS()}catch(e){return rej(e)}
- tc=google.accounts.oauth2.initTokenClient({client_id:CLIENT_ID,scope:SCOPE,callback:r=>{if(r.error)return rej(new Error(r.error_description||r.error));token=r.access_token;exp=Date.now()+(r.expires_in||3600)*1000;keepTok();P.set('drive:on',true);P.set('drive:err',null);res()},error_callback:e=>rej(new Error(e&&e.type==='popup_closed'?'Sign-in was closed before it finished.':(e&&e.type==='popup_failed_to_open'?'The Google sign-in window was blocked. Tap the button again.':'Google sign-in didn’t finish.')))});
+function ask(prompt,wing){return new Promise(async(res,rej)=>{try{await loadGIS()}catch(e){return rej(e)}
+ const want=wing||P.get('drive:wing');
+ tc=google.accounts.oauth2.initTokenClient({client_id:CLIENT_ID,scope:want?SCOPE+' '+READ:SCOPE,include_granted_scopes:true,callback:r=>{if(r.error)return rej(new Error(r.error_description||r.error));if(want&&r.scope&&!r.scope.includes('drive.readonly'))return rej(new Error('The Wing needs permission to see files your friends share with you. Please tap again and tick that box.'));if(want)P.set('drive:wing',true);token=r.access_token;exp=Date.now()+(r.expires_in||3600)*1000;keepTok();P.set('drive:on',true);P.set('drive:err',null);res()},error_callback:e=>rej(new Error(e&&e.type==='popup_closed'?'Sign-in was closed before it finished.':(e&&e.type==='popup_failed_to_open'?'The Google sign-in window was blocked. Tap the button again.':'Google sign-in didn’t finish.')))});
  tc.requestAccessToken({prompt})})}
 /* must be called from a tap */
 D.connect=async()=>{if(!CLIENT_ID)throw new Error('Google Drive isn’t set up yet.');await ask('consent');await D.backup(true)};
-D.disconnect=()=>{try{token&&google.accounts.oauth2.revoke(token)}catch(e){}token=null;exp=0;keepTok();['drive:on','drive:folder','drive:files','drive:last','drive:err'].forEach(k=>P.set(k,null));D.onstatus&&D.onstatus()};
+D.disconnect=()=>{try{token&&google.accounts.oauth2.revoke(token)}catch(e){}token=null;exp=0;keepTok();['drive:on','drive:wing','drive:folder','drive:files','drive:last','drive:err'].forEach(k=>P.set(k,null));D.onstatus&&D.onstatus()};
 /* the sign-in window must open straight from a tap, so pages load Google's script ahead of time */
 D.valid=()=>!!(token&&Date.now()<exp-60000);
 D.preload=()=>{if(CLIENT_ID)loadGIS().catch(()=>{})};
 D.signIn=()=>ask(D.connected()?'':'consent');
+/* ---------- Writers' Wing: game files shared between players (see WING-PROTOCOL.md) ---------- */
+D.wingOn=()=>!!P.get('drive:wing');
+D.wingSignIn=()=>ask(D.wingOn()?'':'consent',true);
+D.me=async()=>{let m=P.get('drive:me');if(m&&m.email)return m;const r=await api('/drive/v3/about?fields=user(emailAddress,displayName)');m={email:(r.user.emailAddress||'').toLowerCase(),name:r.user.displayName||''};P.set('drive:me',m);return m};
+D.wing={
+ list:async()=>{const out=[];let pt='';do{const r=await api('/drive/v3/files?pageSize=200&fields=nextPageToken,files(id,modifiedTime,owners(emailAddress))&q='+encodeURIComponent("properties has { key='writersWing' and value='1' } and trashed = false")+(pt?'&pageToken='+pt:''));out.push(...(r.files||[]));pt=r.nextPageToken||''}while(pt);return out.map(f=>({id:f.id,mod:f.modifiedTime,owner:((f.owners&&f.owners[0]&&f.owners[0].emailAddress)||'').toLowerCase()}))},
+ read:async id=>{const r=await fetch('https://www.googleapis.com/drive/v3/files/'+id+'?alt=media',{headers:{Authorization:'Bearer '+token}});if(r.status===401){token=null;exp=0;keepTok();throw new Error('expired')}if(!r.ok)throw new Error('Drive said '+r.status);return r.json()},
+ create:async(doc,others)=>{const dir=await folder();const b='ww'+Math.random().toString(36).slice(2);
+  const meta={name:'Writers Wing · '+doc.game.id+' · '+doc.player.email+'.json',parents:[dir],mimeType:'application/json',properties:{writersWing:'1',wwGame:doc.game.id,wwPlayer:doc.player.email}};
+  const body=new Blob([`--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n`,JSON.stringify(meta),`\r\n--${b}\r\nContent-Type: application/json\r\n\r\n`,JSON.stringify(doc),`\r\n--${b}--`]);
+  const f=await api('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+b},body});
+  await D.wing.shareTo(f.id,others);return f.id},
+ shareTo:async(id,others)=>{const have=new Set(((await api('/drive/v3/files/'+id+'/permissions?fields=permissions(emailAddress)')).permissions||[]).map(p=>(p.emailAddress||'').toLowerCase()));
+  for(const e of others||[]){const em=(e||'').toLowerCase();if(!em||have.has(em))continue;await api('/drive/v3/files/'+id+'/permissions?sendNotificationEmail=false',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'user',role:'reader',emailAddress:em})})}},
+ save:async(id,doc)=>api('https://www.googleapis.com/upload/drive/v3/files/'+id+'?uploadType=media',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(doc)})
+};
 D.renew=async()=>{if(!D.connected()||!CLIENT_ID)return false;if(token&&Date.now()<exp-60000)return true;await ask('');return true};
 async function api(path,opt={},retry=true){const r=await fetch(path.startsWith('http')?path:'https://www.googleapis.com'+path,{...opt,headers:{Authorization:'Bearer '+token,...(opt.headers||{})}});
  if(r.status===401){token=null;exp=0;keepTok();throw new Error('expired')}if(!r.ok){const t=await r.text();throw new Error('Drive said '+r.status+': '+t.slice(0,140))}return r.status===204?null:r.json()}
