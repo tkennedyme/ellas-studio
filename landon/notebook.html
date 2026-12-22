@@ -239,15 +239,6 @@ body.night .nsub::after{background:hsl(calc(var(--hw) + 4.0) calc(17.3% * var(--
 }
 @media(max-width:600px){.nbhead,.filters{padding-inline:16px}.nb{padding:16px 16px 48px}.paper{padding:28px 20px 44px}.nbhead h1{font-size:36px}.mkproj{margin-left:0}}
 body{padding-top:env(safe-area-inset-top)}
-@media(max-width:900px){.app{grid-template-rows:auto minmax(0,1fr)}}
-/* full-size touch targets without making the bar taller */
-.tb{position:relative}.tb::after{content:"";position:absolute;inset:-4px -1px}
-.nb{grid-template-columns:300px minmax(0,1fr)}
-.list{padding-left:8px}
-.belongs{font-size:16px}.belongs select{height:42px}.mkproj .btn{min-height:42px}
-.nc .meta,.nbhead .kick{font-size:15px}.monthlbl{font-size:15px;color:var(--muted)}
-@media(min-width:901px){.edbar::before{content:"";order:3;flex-basis:100%;height:0}.edbar .fmt{order:1}#nightBtn{order:2;margin-left:auto}#delBtn{order:2}.belongs{order:4;flex:1}.belongs select{flex:1}.mkproj{order:5}}
-@media(max-width:900px){.nb{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -313,7 +304,7 @@ const ned=document.getElementById('ned'),ttl=document.getElementById('ntitle');
 const fmtDay=d=>new Date(d+'T12:00:00').toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'});
 const monthOf=d=>new Date(d+'T12:00:00').toLocaleDateString(undefined,{month:'long',year:'numeric'});
 const col=k=>(ES.H[k]||ES.H.crimson);
-function tagPill(n){if(!n.tag||!projects[n.tag])return '';const p=projects[n.tag];const t=p.title||'Untitled';return `<span class="tagp" style="background:color-mix(in srgb,${col(p.colour)[0]} 45%,hsl(calc(var(--hw) + -1.0) calc(22.2% * var(--sw)) 10.6%))"><span class="e" style="background:${col(p.colour)[0]}">${E(p.emoji||'🪶')}</span>${E(t.length>22?t.slice(0,20)+'…':t)}</span>`}
+function tagPill(n){if(!n.tag||!projects[n.tag])return '<span class="tagp free">No home yet</span>';const p=projects[n.tag];const t=p.title||'Untitled';return `<span class="tagp" style="background:color-mix(in srgb,${col(p.colour)[0]} 45%,hsl(calc(var(--hw) + -1.0) calc(22.2% * var(--sw)) 10.6%))"><span class="e" style="background:${col(p.colour)[0]}">${E(p.emoji||'🪶')}</span>${E(t.length>22?t.slice(0,20)+'…':t)}</span>`}
 function visible(){let a=notes.filter(n=>n.kind===MODE);if(MODE==='idea'&&filt)a=a.filter(n=>n.tag===filt);
  return a.sort((x,y)=>MODE==='journal'?((y.date||'').localeCompare(x.date||'')||(y.updated||'').localeCompare(x.updated||'')):(y.updated||'').localeCompare(x.updated||''))}
 function list(){const show=visible();let lastM='';const el=document.getElementById('list');
