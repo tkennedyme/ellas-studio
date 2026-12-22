@@ -221,6 +221,44 @@ nav a:active,.r:active,summary:active{background-color:rgba(122,82,150,.16);box-
 @media(prefers-reduced-motion:reduce){#splash img,#splash h1{animation:none;opacity:1}#splash .rule{animation:none;width:220px}#splash.go,#splash.go .sw{animation:spOut .4s linear forwards}}
 body{padding-top:env(safe-area-inset-top)}
 .resume[hidden],#splash[hidden]{display:none!important}
+@media(max-width:900px){.app{grid-template-rows:auto minmax(0,1fr)}}
+/* ---------- Home for iPad: goals beside "pick up where you left off", projects as books ---------- */
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.banner{min-height:0;padding-block:30px 38px}
+.body{padding-top:30px}
+.topgrid{display:flex;flex-direction:column;gap:18px;margin:0 0 36px}
+.topgrid .resume{margin:0;padding:22px 26px}.topgrid .resume[hidden]{display:none}
+.wk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 32px;padding:20px 26px;border:1px solid var(--line);border-radius:8px;background:linear-gradient(180deg,hsl(calc(var(--hw) + -0.6) calc(23.6% * var(--sw)) 10.8%),hsl(calc(var(--hw) + -1.5) calc(25.6% * var(--sw)) 8.4%))}
+.wk .rk{margin:0;grid-column:1/-1}
+.wk .goals{grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:22px 32px;padding:0}
+.wk .goals:last-child,.wk .goals:has(+[hidden]){grid-column:1/-1}
+.g h5{font-size:16px;margin-bottom:7px;color:var(--text)}.g p{font-size:16px}.g p:last-child{margin-top:7px!important}
+.pips{gap:0;justify-content:space-between;max-width:270px}.pip{font-size:15px;color:var(--muted)}.pip i{width:20px;height:20px}
+.meter{height:7px;border-radius:4px;max-width:none}
+.nextb{display:flex;align-items:center;gap:14px;align-self:stretch;padding-left:28px;max-width:290px;border-left:1px solid var(--line);color:var(--text);text-decoration:none;font-size:18px;line-height:1.2}
+.nextb[hidden]{display:none}.nextb small{display:block;font-size:15px;color:var(--muted)}.nextb .nn{display:block;font-size:16px;color:var(--muted);margin-top:3px}
+.sec .catbar{margin:0;gap:14px;flex-wrap:nowrap;flex:none}.sec .catbar select{min-width:0;max-width:210px;height:46px}.sec .catbar .lk{min-height:44px;white-space:nowrap}
+.sec{gap:16px}.sec .rule{min-width:24px}
+.grid{gap:28px 26px}
+.pc,.new{aspect-ratio:2/3}
+.pc:not(.new){border:0;border-radius:3px 9px 9px 3px;padding:26px 18px 22px 32px;justify-content:flex-start;
+ background:linear-gradient(90deg,rgba(0,0,0,.45) 0,rgba(255,255,255,.1) 5px,rgba(0,0,0,.28) 13px,rgba(0,0,0,.42) 15px,rgba(255,255,255,.07) 17px,transparent 30px),radial-gradient(ellipse 90% 60% at 60% 10%,rgba(255,235,200,.13),transparent 70%),linear-gradient(160deg,color-mix(in srgb,var(--m) 78%,#000),color-mix(in srgb,var(--m) 46%,#0c0708));
+ box-shadow:3px 3px 0 -1px #cdbb98,4px 4px 0 -1px #7d6c50,0 16px 26px rgba(0,0,0,.55)}
+.pc:not(.new)::before{display:none}
+.pc:not(.new)::after{content:"";position:absolute;inset:11px 11px 11px 25px;border:1px solid hsl(var(--hg) calc(55% * var(--sg)) 62% / .5);border-radius:4px;pointer-events:none}
+.pc:not(.new):active{box-shadow:3px 3px 0 -1px #cdbb98,4px 4px 0 -1px #7d6c50,0 0 22px rgba(150,100,190,.5)}
+.pc .emb{width:72px;height:72px;font-size:36px;margin-top:6px}
+.pc h3{font:400 23px/1.14 "IM Fell English",serif;min-height:0;margin:14px 0 4px;color:#f7ecd8}
+.pc .ct{font-size:15px;letter-spacing:.04em;color:#ecd9ae}
+.pc .ft{margin-top:auto;padding-top:8px;font-size:16px;line-height:1.25;color:#eee3cf}
+.pcm{width:44px;height:44px;top:14px;right:14px;z-index:1;background:none;font-size:22px}
+.note{font-size:15px;color:var(--muted)}
+.fold{margin-top:48px}summary .c,.r span{font-size:16px}
+.btn.plain{color:var(--text);text-shadow:none}.btn.plain::before{background:none;box-shadow:inset 0 0 0 1px hsl(calc(var(--hw) + 4.0) calc(19.4% * var(--sw)) 30%)}
+.cols button{min-width:0}
+@media(hover:hover){.pc:not(.new):hover{box-shadow:3px 3px 0 -1px #cdbb98,4px 4px 0 -1px #7d6c50,0 0 22px rgba(150,100,190,.45),0 18px 28px rgba(0,0,0,.5)}}
+@media(max-width:900px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 24px}.pc{min-height:0;aspect-ratio:3/4}}
+@media(max-width:700px){.wk{grid-template-columns:minmax(0,1fr)}.nextb{border-left:0;padding-left:0}.sec{flex-wrap:wrap}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.pc h3{font-size:19px}}
 </style>
 </head>
 <body>
@@ -279,23 +317,25 @@ el.addEventListener('click',go);document.addEventListener('keydown',go,{once:tru
  </section>
 
  <div class="body">
+  <div class="topgrid" id="topgrid">
   <section class="resume" id="resume" aria-label="Pick up where you left off" hidden>
    <div class="cont"><div class="rk">Pick up where you left off</div><span id="rsLine"></span>
     <em id="rsQuote"></em></div>
    <button class="btn" id="rsGo"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 2.5C14 4 9.5 8.5 7 15.5c3.2-.6 6-2.2 8.2-4.6-1.7.1-3 .5-4.3 1.2 2.6-2 4-4.2 5.2-6.4.9-1.1 2.5-2.3 4.9-3.2z" fill="currentColor"/><path d="M7 15.5 3.5 21.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Continue writing</button>
   </section>
-  <div class="catbar" id="catbar"><label for="catSel">Show</label><select id="catSel"></select><button class="lk" id="catMng" type="button">Make or change categories</button></div>
-  <div class="sec"><h2>Writing now</h2><span class="rule"></span><span class="sortnote" id="sortnote" hidden>Arranged by you · <button id="sortReset">Most recent first</button></span><button class="btn ghost" id="add">+ New project</button></div>
+  <section class="wk" aria-labelledby="goalH">
+   <h2 class="rk" id="goalH">Your goals</h2>
+   <div class="goals" id="goalsBox"></div>
+   <a class="nextb" id="nextb" href="trophy.html" hidden></a>
+  </section>
+  </div>
+  <div class="sec"><h2>Writing now</h2><span class="rule"></span><span class="sortnote" id="sortnote" hidden>Arranged by you · <button id="sortReset">Most recent first</button></span><div class="catbar" id="catbar"><label for="catSel" class="vh">Show</label><select id="catSel"></select><button class="lk" id="catMng" type="button">Categories</button></div><button class="btn ghost" id="add">+ New project</button></div>
   <div class="grid" id="now"></div>
 
   <div class="fold">
    <details><summary><i class="chev"></i><span class="s">Resting</span><span class="c" id="restC"></span></summary><div class="rows" id="rest"></div></details>
    <details><summary><i class="chev"></i><span class="lau"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 21C6 19 3.5 14 4.5 7M13 21c5-2 7.5-7 6.5-14" stroke="currentColor" stroke-width="1.3" fill="none" stroke-linecap="round"/><g fill="currentColor"><path d="M7.2 18.6c-2.6.2-4.2-1-4.8-2.6 2.2-.4 3.9.4 4.8 2.6z"/><path d="M5.3 14.8C3 14.3 1.9 12.8 1.8 11.1c2.1.2 3.3 1.5 3.5 3.7z"/><path d="M4.7 10.6C2.8 9.5 2.3 7.8 2.7 6.2c1.8.8 2.5 2.4 2 4.4z"/><path d="M16.8 18.6c2.6.2 4.2-1 4.8-2.6-2.2-.4-3.9.4-4.8 2.6z"/><path d="M18.7 14.8c2.3-.5 3.4-2 3.5-3.7-2.1.2-3.3 1.5-3.5 3.7z"/><path d="M19.3 10.6c1.9-1.1 2.4-2.8 2-4.4-1.8.8-2.5 2.4-2 4.4z"/></g></svg></span><span class="s">Finished works</span><span class="c" id="doneC"></span></summary><div class="rows" id="done"></div></details>
   </div>
-  <section class="week">
-   <div class="sec"><h2 id="goalH">Your goals</h2><span class="rule"></span></div>
-   <div class="goals" id="goalsBox"></div>
-  </section>
   <p class="note" id="sync"></p>
  </div>
 </main>
@@ -312,7 +352,7 @@ el.addEventListener('click',go);document.addEventListener('keydown',go,{once:tru
  <div class="emos" id="emos"></div>
  <div class="cols" id="cols"></div>
  <label class="cl" for="nCat" id="nCatL">Category</label><select id="nCat"></select>
- <div class="acts"><button type="button" class="btn ghost" id="cancel">Cancel</button><button class="btn">Begin</button></div>
+ <div class="acts"><button type="button" class="btn plain" id="cancel">Cancel</button><button class="btn">Begin</button></div>
 </form></dialog>
 
 <dialog id="catDlg"><form class="dlg" method="dialog" id="catF">
@@ -327,7 +367,7 @@ el.addEventListener('click',go);document.addEventListener('keydown',go,{once:tru
  <select id="pickSel"></select>
  <p class="cathint" style="margin-top:10px">Or make a new one:</p>
  <div class="catadd"><input id="pickNew" placeholder="A new category" autocomplete="off"></div>
- <div class="acts"><button class="btn ghost" type="button" id="pickCancel">Cancel</button><button class="btn" type="button" id="pickSave">Save</button></div>
+ <div class="acts"><button class="btn plain" type="button" id="pickCancel">Cancel</button><button class="btn" type="button" id="pickSave">Save</button></div>
 </form></dialog>
 
 <script src="config.js" charset="utf-8"></script>
@@ -336,7 +376,7 @@ el.addEventListener('click',go);document.addEventListener('keydown',go,{once:tru
 <script src="badges.js" charset="utf-8"></script>
 <script>
 {
-const H={crimson:['#6a1814','#8c2119'],green:['#22432c','#305c3c'],navy:['#173158','#1f4378'],ochre:['#9c6d16','#c08a26']};
+const H=ES.H;
 const shield=(k,id)=>{const [a]=H[k];return `<g filter="url(#carve)"><g filter="url(#worn)"><use href="#sh" fill="${a}" stroke="url(#burn)" stroke-width="7"/><path d="M24 38h52M24 52h52" stroke="url(#burn)" stroke-width="4.5"/><circle cx="50" cy="76" r="7.5" fill="url(#burn)"/></g></g>`};
 const crest=()=>{const P='hsl(calc(var(--hg) + 1.0) calc(13.7% * var(--sg)) 70.0%)';return `<defs><clipPath id="cq"><use href="#sh"/></clipPath>
  <filter id="aged" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="6" result="g"/><feColorMatrix in="g" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -.6 1.1" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in" result="s"/><feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="s" in2="n" scale="2.6" xChannelSelector="R" yChannelSelector="G"/></filter>
@@ -401,7 +441,7 @@ const CUR=()=>{const v=ES.prefs.get('home:cat')||'all';return v==='all'||v==='no
 function fillCatSelect(sel,noneLabel,val){sel.innerHTML=(noneLabel?`<option value="">${E(noneLabel)}</option>`:'')+CATS().map(c=>`<option value="${E(c.id)}">${E(c.name)}</option>`).join('');sel.value=val||''}
 function drawCatBar(){const sel=document.getElementById('catSel');const n=id=>ALL.filter(p=>id==='none'?!catName(p.cat):p.cat===id).length;
  sel.innerHTML=`<option value="all">All projects (${ALL.length})</option>`+CATS().map(c=>`<option value="${E(c.id)}">${E(c.name)} (${n(c.id)})</option>`).join('')+(CATS().length?`<option value="none">Not in a category (${n('none')})</option>`:'');
- sel.value=CUR();sel.hidden=document.querySelector('label[for=catSel]').hidden=!CATS().length;document.getElementById('catMng').textContent=CATS().length?'Make or change categories':'Sort your projects into categories'}
+ sel.value=CUR();sel.hidden=document.querySelector('label[for=catSel]').hidden=!CATS().length;document.getElementById('catMng').textContent=CATS().length?'Edit categories':'Add categories'}
 document.getElementById('catSel').onchange=e=>{ES.prefs.set('home:cat',e.target.value);draw(ALL)};
 async function saveCats(list){await ES.saveSettings({cats:list});drawCatBar();draw(ALL)}
 const catDlg=document.getElementById('catDlg');
@@ -425,7 +465,7 @@ document.getElementById('pickSave').onclick=async()=>{const p=ALL.find(x=>x.id==
 function draw(P){
  ALL=P;drawCatBar();const cf=CUR();if(cf!=='all')P=P.filter(p=>cf==='none'?!catName(p.cat):p.cat===cf);P=P.slice().sort((a,b)=>((b.opened||b.updated||'')).localeCompare(a.opened||a.updated||''));
  const W=deskSort(P.filter(p=>p.status==='writing')),Rs=P.filter(p=>p.status==='resting'),D=P.filter(p=>p.status==='finished');
- document.getElementById('now').innerHTML=W.length?W.map(p=>`<a class="pc" draggable="true" data-id="${E(p.id)}" href="project.html#${E(p.id)}" style="--m:${col(p.colour)[1]}"><button class="pcm" data-id="${E(p.id)}" aria-label="Move this project">⋯</button><span class="emb">${E(p.emoji||'🪶')}</span><h3>${E(p.title||'Untitled')}</h3>${cf==='all'&&catName(p.cat)?`<span class="ct">${E(catName(p.cat))}</span>`:''}</a>`).join('')
+ document.getElementById('now').innerHTML=W.length?W.map(p=>`<a class="pc" draggable="true" data-id="${E(p.id)}" href="project.html#${E(p.id)}" style="--m:${col(p.colour)[1]}"><button class="pcm" data-id="${E(p.id)}" aria-label="Move this project">⋯</button><span class="emb">${E(p.emoji||'🪶')}</span><h3>${E(p.title||'Untitled')}</h3>${cf==='all'&&catName(p.cat)?`<span class="ct">${E(catName(p.cat))}</span>`:''}<span class="ft">${(p.words||0).toLocaleString()} ${p.words===1?'word':'words'}<br>${E(ES.when(p.updated||p.created))}</span></a>`).join('')
   :(cf!=='all'?`<div class="empty"><b>Nothing on the desk in this category</b>Choose “All projects” above to see everything.</div>`:`<div class="empty"><b>${P.length?'Nothing on the desk':'Your desk is clear'}</b>Start something new, or bring in a story from Word with + New project.</div>`);
  const row=(p,fin)=>{const kind=p.kind==='short'?'Short piece':'Story';const w=(p.words||0).toLocaleString()+' words';
   const when=fin?('finished '+new Date(p.finished||p.updated).toLocaleDateString(undefined,{month:'long',year:'numeric'})+(p.finishedAge!=null?' · age '+p.finishedAge:'')):('resting since '+new Date(p.updated).toLocaleDateString(undefined,{month:'long'}));
@@ -460,7 +500,11 @@ async function week(S){S=S||{};const d=S.d||{},mins=S.m||{};const G=ES.goals();c
     tail=left<=0?' · target reached':(wk<=0?' · was due '+when:` · by ${when}, about ${Math.ceil(left/Math.max(1,wk)/50)*50>0?(Math.ceil(left/Math.max(1,wk)/50)*50).toLocaleString():left.toLocaleString()} a week`)}
    else tail=left<=0?' · target reached':' · '+left.toLocaleString()+' to go';
    meter('p',ES.esc((p.emoji?p.emoji+' ':'')+(p.title||'Untitled')),w,p.target,`${w.toLocaleString()} <span>of ${p.target.toLocaleString()}${tail}</span>`)}}
- box.innerHTML=out.length?out.join(''):'<p class="none">No goals switched on. <a href="settings.html">Choose some in Settings</a> if you’d like them.</p>'}
+ box.innerHTML=out.length?out.join(''):'<p class="none">No goals switched on. <a href="settings.html">Choose some in Settings</a> if you’d like them.</p>';
+ nextBadge()}
+/* the badge she is closest to, linked to the Trophy Case */
+function nextBadge(){const B=ES.badges,el=document.getElementById('nextb');const n=B&&B.on?B.next()[0]:null;if(!n){el.hidden=true;return}
+ el.hidden=false;el.innerHTML=`${B.svg(n.type,72)}<span><small>Next badge</small>${ES.esc(B.TYPES[n.type][2])}<span class="nn">${n.have.toLocaleString()} of ${n.want.toLocaleString()} ${ES.esc(n.unit)}</span></span>`}
 hello();
 function bk(){const el=document.getElementById('sync');const D=ES.drive;if(!D||!D.configured()){el.textContent='';return}const st=D.status();el.innerHTML='';
  if(!st.on){el.innerHTML='Your writing is saved on this iPad. <a href="settings.html" style="color:hsl(calc(var(--hg) + 1.0) calc(55.2% * var(--sg)) 65.9%)">Turn on Google Drive backup</a>';return}

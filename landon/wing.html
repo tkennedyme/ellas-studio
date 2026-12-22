@@ -320,6 +320,11 @@ h2.sec{font:400 26px "IM Fell English",serif;margin:30px 0 12px}
 .sharetog{display:flex;gap:10px;align-items:center;margin-top:14px;font-size:15px;color:var(--muted)}
 dialog.wd select{width:100%;background:hsl(calc(var(--hw) + -3.5) calc(25.0% * var(--sw)) 6.3%);border:1px solid var(--line);border-radius:8px;padding:10px 12px;color:var(--text);font:17px "EB Garamond",serif}
 .cacts{display:flex;gap:10px;flex-wrap:wrap}
+@media(max-width:900px){.app{grid-template-rows:auto minmax(0,1fr)}}
+/* five activities: three, then two, with no hole */
+.choices{grid-template-columns:repeat(6,minmax(0,1fr))}.choice{grid-column:span 2;display:flex;flex-direction:column;justify-content:flex-start}.choice:nth-child(n+4){grid-column:span 3}
+.choice .ck{font-size:15px;letter-spacing:.06em}
+@media(max-width:700px){.choice,.choice:nth-child(n+4){grid-column:1/-1}}
 </style>
 </head>
 <body>

@@ -204,6 +204,20 @@ body.short .chap .num{display:none}
 }
 @media(max-width:600px){.pb{min-height:120px;flex-wrap:wrap}.tname{font-size:24px}.page{padding:36px 22px 50px}.scroll{padding:16px 8px 140px}#doc{font-size:18px}.fmt{margin:0 2px;padding:0 4px}.bar{padding:8px 8px}}
 body{padding-top:env(safe-area-inset-top)}
+/* full-size touch targets without making the bar taller */
+.tb{position:relative}.tb::after{content:"";position:absolute;inset:-4px -1px}
+/* chapter tools: finger-size, on their own line under the open chapter */
+#chapters li{padding:11px 10px}.cw{font-size:15px}.rk,.rk small{font-size:15px}
+#chapters li:hover .cact{display:none}#chapters li:hover .cw,#chapters li.on .cw{display:inline}
+#chapters li.on{flex-wrap:wrap}#chapters li.on::before{top:22px}
+#chapters li.on .cact{display:flex;flex-basis:100%;gap:4px;padding-left:24px}
+.cact button{width:44px;height:40px;font-size:18px;border-radius:7px}
+.cact button[data-a=del]{margin-left:auto}
+.railfoot button{min-height:44px}
+/* the writing buttons sit under the page instead of over her words */
+.newch{position:static;flex:none;padding:9px 18px 11px;background:hsl(calc(var(--hw) + -4.6) calc(24.1% * var(--sw)) 5.7%);border-top:1px solid var(--line)}
+.newch button{min-height:44px;padding:8px 22px;box-shadow:none}.newch button.alt{padding:8px 18px}
+.wc{bottom:16px;font-size:16px}.scroll{padding-bottom:90px}
 </style>
 </head>
 <body>
