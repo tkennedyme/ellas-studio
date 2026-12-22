@@ -222,9 +222,24 @@ nav a:active,.r:active,summary:active{background-color:rgba(122,82,150,.16);box-
 body{padding-top:env(safe-area-inset-top)}
 .resume[hidden],#splash[hidden]{display:none!important}
 @media(max-width:900px){.app{grid-template-rows:auto minmax(0,1fr)}}
-/* small print: larger and lighter */
-.g h5{font-size:15px}.g p{font-size:16px}.pip{font-size:15px;color:var(--muted)}.pip i{width:16px;height:16px}
-.note{font-size:15px;color:var(--muted)}summary .c,.r span{font-size:15px}.pc .ct{font-size:15px}
+/* ---------- Home for iPad ---------- */
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.banner{min-height:0;padding-block:30px 38px}
+.body{padding-top:30px}
+.topgrid{display:flex;flex-direction:column;gap:18px;margin:0 0 36px}
+.topgrid .resume{margin:0;padding:22px 26px}.topgrid .resume[hidden]{display:none}
+.g h5{font-size:16px;margin-bottom:7px;color:var(--text)}.g p{font-size:16px}.g p:last-child{margin-top:7px!important}
+.pips{gap:0;justify-content:space-between;max-width:270px}.pip{font-size:15px;color:var(--muted)}.pip i{width:20px;height:20px}
+.meter{height:7px;border-radius:4px;max-width:none}
+.sec .catbar{margin:0;gap:14px;flex-wrap:nowrap;flex:none}.sec .catbar select{min-width:0;max-width:210px;height:46px}.sec .catbar .lk{min-height:44px;white-space:nowrap}
+.sec{gap:16px}.sec .rule{min-width:24px}
+.pcm{width:44px;height:44px;top:4px;right:4px;z-index:1;background:none;font-size:22px}
+.note{font-size:15px;color:var(--muted)}
+.fold{margin-top:48px}summary .c,.r span{font-size:16px}
+.btn.plain{color:var(--text);text-shadow:none}.btn.plain::before{background:none;box-shadow:inset 0 0 0 1px hsl(calc(var(--hw) + 4.0) calc(19.4% * var(--sw)) 30%)}
+.cols button{min-width:0}
+@media(max-width:700px){.sec{flex-wrap:wrap}}
+.grid .pc,.grid .new{aspect-ratio:5/6}@media(max-width:900px){.grid .pc,.grid .new{aspect-ratio:auto}}
 </style>
 </head>
 <body>
@@ -283,13 +298,14 @@ el.addEventListener('click',go);document.addEventListener('keydown',go,{once:tru
  </section>
 
  <div class="body">
+  <div class="topgrid" id="topgrid">
   <section class="resume" id="resume" aria-label="Pick up where you left off" hidden>
    <div class="cont"><div class="rk">Pick up where you left off</div><span id="rsLine"></span>
     <em id="rsQuote"></em></div>
    <button class="btn" id="rsGo"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 2.5C14 4 9.5 8.5 7 15.5c3.2-.6 6-2.2 8.2-4.6-1.7.1-3 .5-4.3 1.2 2.6-2 4-4.2 5.2-6.4.9-1.1 2.5-2.3 4.9-3.2z" fill="currentColor"/><path d="M7 15.5 3.5 21.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Continue writing</button>
   </section>
-  <div class="catbar" id="catbar"><label for="catSel">Show</label><select id="catSel"></select><button class="lk" id="catMng" type="button">Make or change categories</button></div>
-  <div class="sec"><h2>Writing now</h2><span class="rule"></span><span class="sortnote" id="sortnote" hidden>Arranged by you · <button id="sortReset">Most recent first</button></span><button class="btn ghost" id="add">+ New project</button></div>
+  </div>
+  <div class="sec"><h2>Writing now</h2><span class="rule"></span><span class="sortnote" id="sortnote" hidden>Arranged by you · <button id="sortReset">Most recent first</button></span><div class="catbar" id="catbar"><label for="catSel" class="vh">Show</label><select id="catSel"></select><button class="lk" id="catMng" type="button">Categories</button></div><button class="btn ghost" id="add">+ New project</button></div>
   <div class="grid" id="now"></div>
 
   <div class="fold">
@@ -316,7 +332,7 @@ el.addEventListener('click',go);document.addEventListener('keydown',go,{once:tru
  <div class="emos" id="emos"></div>
  <div class="cols" id="cols"></div>
  <label class="cl" for="nCat" id="nCatL">Category</label><select id="nCat"></select>
- <div class="acts"><button type="button" class="btn ghost" id="cancel">Cancel</button><button class="btn">Begin</button></div>
+ <div class="acts"><button type="button" class="btn plain" id="cancel">Cancel</button><button class="btn">Begin</button></div>
 </form></dialog>
 
 <dialog id="catDlg"><form class="dlg" method="dialog" id="catF">
@@ -331,7 +347,7 @@ el.addEventListener('click',go);document.addEventListener('keydown',go,{once:tru
  <select id="pickSel"></select>
  <p class="cathint" style="margin-top:10px">Or make a new one:</p>
  <div class="catadd"><input id="pickNew" placeholder="A new category" autocomplete="off"></div>
- <div class="acts"><button class="btn ghost" type="button" id="pickCancel">Cancel</button><button class="btn" type="button" id="pickSave">Save</button></div>
+ <div class="acts"><button class="btn plain" type="button" id="pickCancel">Cancel</button><button class="btn" type="button" id="pickSave">Save</button></div>
 </form></dialog>
 
 <script src="config.js" charset="utf-8"></script>
@@ -340,7 +356,7 @@ el.addEventListener('click',go);document.addEventListener('keydown',go,{once:tru
 <script src="badges.js" charset="utf-8"></script>
 <script>
 {
-const H={crimson:['#6a1814','#8c2119'],green:['#22432c','#305c3c'],navy:['#173158','#1f4378'],ochre:['#9c6d16','#c08a26']};
+const H=ES.H;
 const shield=(k,id)=>{const [a]=H[k];return `<g filter="url(#carve)"><g filter="url(#worn)"><use href="#sh" fill="${a}" stroke="url(#burn)" stroke-width="7"/><path d="M24 38h52M24 52h52" stroke="url(#burn)" stroke-width="4.5"/><circle cx="50" cy="76" r="7.5" fill="url(#burn)"/></g></g>`};
 const crest=()=>{const P='hsl(calc(var(--hg) + 1.0) calc(13.7% * var(--sg)) 70.0%)';return `<defs><clipPath id="cq"><use href="#sh"/></clipPath>
  <filter id="aged" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="6" result="g"/><feColorMatrix in="g" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -.6 1.1" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in" result="s"/><feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="s" in2="n" scale="2.6" xChannelSelector="R" yChannelSelector="G"/></filter>
@@ -405,7 +421,7 @@ const CUR=()=>{const v=ES.prefs.get('home:cat')||'all';return v==='all'||v==='no
 function fillCatSelect(sel,noneLabel,val){sel.innerHTML=(noneLabel?`<option value="">${E(noneLabel)}</option>`:'')+CATS().map(c=>`<option value="${E(c.id)}">${E(c.name)}</option>`).join('');sel.value=val||''}
 function drawCatBar(){const sel=document.getElementById('catSel');const n=id=>ALL.filter(p=>id==='none'?!catName(p.cat):p.cat===id).length;
  sel.innerHTML=`<option value="all">All projects (${ALL.length})</option>`+CATS().map(c=>`<option value="${E(c.id)}">${E(c.name)} (${n(c.id)})</option>`).join('')+(CATS().length?`<option value="none">Not in a category (${n('none')})</option>`:'');
- sel.value=CUR();sel.hidden=document.querySelector('label[for=catSel]').hidden=!CATS().length;document.getElementById('catMng').textContent=CATS().length?'Make or change categories':'Sort your projects into categories'}
+ sel.value=CUR();sel.hidden=document.querySelector('label[for=catSel]').hidden=!CATS().length;document.getElementById('catMng').textContent=CATS().length?'Edit categories':'Add categories'}
 document.getElementById('catSel').onchange=e=>{ES.prefs.set('home:cat',e.target.value);draw(ALL)};
 async function saveCats(list){await ES.saveSettings({cats:list});drawCatBar();draw(ALL)}
 const catDlg=document.getElementById('catDlg');
@@ -464,7 +480,7 @@ async function week(S){S=S||{};const d=S.d||{},mins=S.m||{};const G=ES.goals();c
     tail=left<=0?' · target reached':(wk<=0?' · was due '+when:` · by ${when}, about ${Math.ceil(left/Math.max(1,wk)/50)*50>0?(Math.ceil(left/Math.max(1,wk)/50)*50).toLocaleString():left.toLocaleString()} a week`)}
    else tail=left<=0?' · target reached':' · '+left.toLocaleString()+' to go';
    meter('p',ES.esc((p.emoji?p.emoji+' ':'')+(p.title||'Untitled')),w,p.target,`${w.toLocaleString()} <span>of ${p.target.toLocaleString()}${tail}</span>`)}}
- box.innerHTML=out.length?out.join(''):'<p class="none">No goals switched on. <a href="settings.html">Choose some in Settings</a> if you’d like them.</p>'}
+ box.innerHTML=out.length?out.join(''):'<p class="none">No goals switched on. <a href="settings.html">Choose some in Settings</a> if you’d like them.</p>';}
 hello();
 function bk(){const el=document.getElementById('sync');const D=ES.drive;if(!D||!D.configured()){el.textContent='';return}const st=D.status();el.innerHTML='';
  if(!st.on){el.innerHTML='Your writing is saved on this iPad. <a href="settings.html" style="color:hsl(calc(var(--hg) + 1.0) calc(55.2% * var(--sg)) 65.9%)">Turn on Google Drive backup</a>';return}
