@@ -240,6 +240,14 @@ body.night .nsub::after{background:hsl(calc(var(--hw) + 4.0) calc(17.3% * var(--
 }
 @media(max-width:600px){.nbhead,.filters{padding-inline:16px}.nb{padding:16px 16px 48px}.paper{padding:28px 20px 44px}.nbhead h1{font-size:36px}.mkproj{margin-left:0}}
 body{padding-top:env(safe-area-inset-top)}
+@media(max-width:900px){.app{grid-template-rows:auto minmax(0,1fr)}}
+/* full-size touch targets without making the bar taller */
+.tb{position:relative}.tb::after{content:"";position:absolute;inset:-4px -1px}
+.nb{grid-template-columns:300px minmax(0,1fr)}
+.list{padding-left:8px}
+.belongs{font-size:16px}.belongs select{height:42px}.mkproj .btn{min-height:42px}
+.nc .meta,.nbhead .kick{font-size:15px}.monthlbl{font-size:15px;color:var(--muted)}
+@media(max-width:900px){.nb{grid-template-columns:1fr}}
 </style>
 </head>
 <body>

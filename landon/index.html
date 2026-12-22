@@ -221,6 +221,10 @@ nav a:active,.r:active,summary:active{background-color:rgba(122,82,150,.16);box-
 @media(prefers-reduced-motion:reduce){#splash img,#splash h1{animation:none;opacity:1}#splash .rule{animation:none;width:220px}#splash.go,#splash.go .sw{animation:spOut .4s linear forwards}}
 body{padding-top:env(safe-area-inset-top)}
 .resume[hidden],#splash[hidden]{display:none!important}
+@media(max-width:900px){.app{grid-template-rows:auto minmax(0,1fr)}}
+/* small print: larger and lighter */
+.g h5{font-size:15px}.g p{font-size:16px}.pip{font-size:15px;color:var(--muted)}.pip i{width:16px;height:16px}
+.note{font-size:15px;color:var(--muted)}summary .c,.r span{font-size:15px}.pc .ct{font-size:15px}
 </style>
 </head>
 <body>
