@@ -222,7 +222,7 @@ nav a:active,.r:active,summary:active{background-color:rgba(122,82,150,.16);box-
 body{padding-top:env(safe-area-inset-top)}
 .resume[hidden],#splash[hidden]{display:none!important}
 @media(max-width:900px){.app{grid-template-rows:auto minmax(0,1fr)}}
-/* ---------- Home for iPad: goals beside "pick up where you left off", projects as books ---------- */
+/* ---------- Home for iPad: goals beside "pick up where you left off", one row above everything ---------- */
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .banner{min-height:0;padding-block:30px 38px}
 .body{padding-top:30px}
@@ -236,25 +236,13 @@ body{padding-top:env(safe-area-inset-top)}
 .meter{height:7px;border-radius:4px;max-width:none}
 .sec .catbar{margin:0;gap:14px;flex-wrap:nowrap;flex:none}.sec .catbar select{min-width:0;max-width:210px;height:46px}.sec .catbar .lk{min-height:44px;white-space:nowrap}
 .sec{gap:16px}.sec .rule{min-width:24px}
-.grid{gap:28px 26px}
-.pc,.new{aspect-ratio:3/4}
-.pc:not(.new){border:0;border-radius:3px 9px 9px 3px;padding:24px 18px 24px 32px;justify-content:center;
- background:linear-gradient(90deg,rgba(0,0,0,.45) 0,rgba(255,255,255,.1) 5px,rgba(0,0,0,.28) 13px,rgba(0,0,0,.42) 15px,rgba(255,255,255,.07) 17px,transparent 30px),radial-gradient(ellipse 90% 60% at 60% 10%,rgba(255,235,200,.13),transparent 70%),linear-gradient(160deg,color-mix(in srgb,var(--m) 78%,#000),color-mix(in srgb,var(--m) 46%,#0c0708));
- box-shadow:3px 3px 0 -1px #cdbb98,4px 4px 0 -1px #7d6c50,0 16px 26px rgba(0,0,0,.55)}
-.pc:not(.new)::before{display:none}
-.pc:not(.new)::after{content:"";position:absolute;inset:11px 11px 11px 25px;border:1px solid hsl(var(--hg) calc(55% * var(--sg)) 62% / .5);border-radius:4px;pointer-events:none}
-.pc:not(.new):active{box-shadow:3px 3px 0 -1px #cdbb98,4px 4px 0 -1px #7d6c50,0 0 22px rgba(150,100,190,.5)}
-.pc .emb{width:72px;height:72px;font-size:36px;margin-top:0}
-.pc h3{font:400 23px/1.14 "IM Fell English",serif;min-height:0;margin:14px 0 4px;color:#f7ecd8}
-.pc .ct{font-size:15px;letter-spacing:.04em;color:#ecd9ae}
-.pcm{width:44px;height:44px;top:14px;right:14px;z-index:1;background:none;font-size:22px}
+.pcm{width:44px;height:44px;top:4px;right:4px;z-index:1;background:none;font-size:22px}
 .note{font-size:15px;color:var(--muted)}
 .fold{margin-top:48px}summary .c,.r span{font-size:16px}
 .btn.plain{color:var(--text);text-shadow:none}.btn.plain::before{background:none;box-shadow:inset 0 0 0 1px hsl(calc(var(--hw) + 4.0) calc(19.4% * var(--sw)) 30%)}
 .cols button{min-width:0}
-@media(hover:hover){.pc:not(.new):hover{box-shadow:3px 3px 0 -1px #cdbb98,4px 4px 0 -1px #7d6c50,0 0 22px rgba(150,100,190,.45),0 18px 28px rgba(0,0,0,.5)}}
-@media(max-width:900px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 24px}.pc{min-height:0;aspect-ratio:3/4}}
-@media(max-width:700px){.wk{grid-template-columns:minmax(0,1fr)}.sec{flex-wrap:wrap}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.pc h3{font-size:19px}}
+@media(max-width:700px){.wk{grid-template-columns:minmax(0,1fr)}.sec{flex-wrap:wrap}}
+.grid .pc,.grid .new{aspect-ratio:5/6}@media(max-width:900px){.grid .pc,.grid .new{aspect-ratio:auto}}
 </style>
 </head>
 <body>
@@ -314,14 +302,14 @@ el.addEventListener('click',go);document.addEventListener('keydown',go,{once:tru
 
  <div class="body">
   <div class="topgrid" id="topgrid">
+  <section class="wk" aria-labelledby="goalH">
+   <h2 class="vh" id="goalH">Your goals</h2>
+   <div class="goals" id="goalsBox"></div>
+  </section>
   <section class="resume" id="resume" aria-label="Pick up where you left off" hidden>
    <div class="cont"><div class="rk">Pick up where you left off</div><span id="rsLine"></span>
     <em id="rsQuote"></em></div>
    <button class="btn" id="rsGo"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 2.5C14 4 9.5 8.5 7 15.5c3.2-.6 6-2.2 8.2-4.6-1.7.1-3 .5-4.3 1.2 2.6-2 4-4.2 5.2-6.4.9-1.1 2.5-2.3 4.9-3.2z" fill="currentColor"/><path d="M7 15.5 3.5 21.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Continue writing</button>
-  </section>
-  <section class="wk" aria-labelledby="goalH">
-   <h2 class="rk" id="goalH">Your goals</h2>
-   <div class="goals" id="goalsBox"></div>
   </section>
   </div>
   <div class="sec"><h2>Writing now</h2><span class="rule"></span><span class="sortnote" id="sortnote" hidden>Arranged by you · <button id="sortReset">Most recent first</button></span><div class="catbar" id="catbar"><label for="catSel" class="vh">Show</label><select id="catSel"></select><button class="lk" id="catMng" type="button">Categories</button></div><button class="btn ghost" id="add">+ New project</button></div>
