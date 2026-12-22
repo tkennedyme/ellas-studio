@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Guild · Ella's Studio</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="theme.css">
+<script>try{var t=JSON.parse(localStorage.getItem('pv2:pref:theme')||'null');if(t&&typeof t==='object')for(var k in t)if(/^[hs][wg]$/.test(k))document.documentElement.style.setProperty('--'+k,+t[k])}catch(e){}</script>
+<meta name="theme-color" content="#191112">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ella's Studio">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: hushed and grown-up; the student portal of an old, well-endowed academy. Restraint over decoration.
+   IDEA: BRL's layout (sidebar, sheened banner with a metal edge, roomy grid) rebuilt in old stone and polished brass.
+   PICTURE: the banner: worn limestone in low light, a cast enamel crest, a brushed brass rule beneath.
+   COLOR and TYPE: charcoal stone ground, parchment text, brass accent; house colors deep and muted, only on enamel badges. Cormorant Garamond headings, Inter small text, as in BRL.
+   LAYOUT: sidebar left; banner with one "continue" action; Writing now grid; Resting and Finished folded into quiet rows; stats a single line. */
+:root{color-scheme:dark;--bg:hsl(calc(var(--hw) + -3.5) calc(19.0% * var(--sw)) 8.2%);--side:hsl(calc(var(--hw) + -4.6) calc(24.1% * var(--sw)) 5.7%);--card:hsl(calc(var(--hw) + -0.6) calc(22.0% * var(--sw)) 11.6%);--line:hsl(calc(var(--hw) + 4.0) calc(20.4% * var(--sw)) 19.2%);--text:#f0e6d6;--muted:hsl(calc(var(--hg) + -11.9) calc(16.9% * var(--sg)) 64.1%);--plum:#4a2a63;--plum2:#7a5296;--wine:hsl(var(--hw) calc(56.7% * var(--sw)) 23.5%);--wine2:hsl(calc(var(--hw) + 1.1) calc(49.7% * var(--sw)) 32.7%);
+ --brass:hsl(var(--hg) calc(39.8% * var(--sg)) 53.7%);--brass2:hsl(calc(var(--hg) + -0.7) calc(38.1% * var(--sg)) 35.5%);--hi:hsl(calc(var(--hg) + 4.0) calc(57.3% * var(--sg)) 77.1%)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.55 "EB Garamond",Georgia,serif;overflow-x:clip}
+.app{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}
+h1,h2,.serif{font-family:"IM Fell English",Georgia,serif;font-weight:400}
+h3{font-family:"EB Garamond",Georgia,serif;font-weight:600}
+
+/* sidebar */
+aside{background:linear-gradient(180deg,hsl(calc(var(--hw) + -1.5) calc(26.8% * var(--sw)) 8.0% / .93),hsl(calc(var(--hw) + -4.6) calc(24.1% * var(--sw)) 5.7% / .95)),linear-gradient(hsl(calc(var(--hw) + -2.2) calc(63.9% * var(--sw)) 23.9% / .12),hsl(calc(var(--hw) + -2.2) calc(63.9% * var(--sw)) 23.9% / .12)),hsl(calc(var(--hw) + -4.6) calc(24.1% * var(--sw)) 5.7%) url(stone.jpg) center/cover;border-right:1px solid hsl(calc(var(--hw) + 4.0) calc(22.7% * var(--sw)) 14.7%);padding:30px 22px}
+.brand{display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;padding:18px 0 30px;border-bottom:1px solid hsl(calc(var(--hw) + 4.0) calc(22.7% * var(--sw)) 14.7%)}
+.brand svg,.brand img{width:96px;height:auto;flex:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.6))}
+.brand b{font:400 22px/1.1 "IM Fell English SC",serif;letter-spacing:.02em}
+/* week */
+.week{margin-top:64px}
+.goals{display:grid;grid-template-columns:repeat(2,minmax(0,280px));gap:56px;padding:4px 2px}
+.g h5{margin:0 0 10px;font:500 13px "EB Garamond",serif;color:var(--muted)}
+.pips{display:flex;gap:8px}
+.pip{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11px;color:hsl(calc(var(--hg) + -16.8) calc(12.1% * var(--sg)) 43.7%)}
+.pip i{width:14px;height:14px;border-radius:50%;border:1px solid hsl(calc(var(--hg) + -9.0) calc(28.6% * var(--sg)) 27.5%);display:block}
+.pip.on i{background:hsl(var(--hg) calc(39.8% * var(--sg)) 53.7%);border-color:hsl(calc(var(--hg) + 1.2) calc(48.1% * var(--sg)) 59.2%)}
+.pip.today i{border-color:var(--plum2)}
+.meter{height:4px;border-radius:2px;background:hsl(calc(var(--hw) + 13.0) calc(24.4% * var(--sw)) 16.1%);overflow:hidden;max-width:220px;margin:6px 0 9px}
+.meter i{display:block;height:100%;background:hsl(var(--hg) calc(39.8% * var(--sg)) 53.7%)}
+.g p{margin:0;font-size:14px;color:hsl(calc(var(--hg) + -6.1) calc(23.7% * var(--sg)) 74.3%)}
+.g p span{color:var(--muted)}
+@media(max-width:700px){.goals{grid-template-columns:1fr;gap:28px}}
+nav{margin-top:36px}
+nav a{display:flex;align-items:center;min-height:46px;padding:0 14px;border-radius:8px;color:#d9d0c0;text-decoration:none;font-size:16px}
+nav a{gap:12px}nav a.on{background:hsl(var(--hw) calc(38.7% * var(--sw)) 14.7%);color:var(--text);position:relative}
+nav a.on::before{content:"";position:absolute;left:-4px;top:50%;width:9px;height:9px;transform:translateY(-50%) rotate(45deg);background:linear-gradient(135deg,hsl(calc(var(--hg) + 4.8) calc(78.0% * var(--sg)) 78.6%),hsl(calc(var(--hg) + -1.8) calc(46.0% * var(--sg)) 49.4%) 55%,hsl(calc(var(--hg) + -3.7) calc(58.4% * var(--sg)) 30.2%));box-shadow:0 0 0 1px hsl(calc(var(--hg) + -7.6) calc(56.8% * var(--sg)) 14.5%)}
+.ico{width:19px;height:19px;flex:none;color:hsl(var(--hg) calc(50.7% * var(--sg)) 57.1%);opacity:.9}
+.btn .ico{color:hsl(calc(var(--hg) + -7.2) calc(68.0% * var(--sg)) 9.8%);margin-right:9px;opacity:.85;width:20px;height:20px}.btn.ghost .ico{color:hsl(calc(var(--hg) + 3.8) calc(72.7% * var(--sg)) 78.4%)}
+.lau .ico{width:24px;height:24px}.lw .ico{width:16px;height:16px;vertical-align:-3px;margin-right:6px}.lw{font-style:normal}
+.lab{margin:26px 14px 6px;font-size:13px;color:var(--brass);letter-spacing:.04em}
+.dot{width:10px;height:10px;border-radius:50%;margin-right:12px;flex:none;box-shadow:0 0 0 1.5px var(--m)}
+
+/* banner */
+.banner{position:relative;overflow:hidden;padding:44px 56px 46px;min-height:200px;background:hsl(calc(var(--hg) + -15.0) calc(10.6% * var(--sg)) 9.2%) url(shelf-flip.jpg) right 28%/cover}
+.banner .wall{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.banner .shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(hsl(calc(var(--hw) + -2.2) calc(63.9% * var(--sw)) 23.9% / .13),hsl(calc(var(--hw) + -2.2) calc(63.9% * var(--sw)) 23.9% / .13)),linear-gradient(90deg,hsl(calc(var(--hw) + -4.6) calc(33.3% * var(--sw)) 4.1% / .78),hsl(calc(var(--hw) + -4.6) calc(33.3% * var(--sw)) 4.1% / .45) 45%,hsl(calc(var(--hw) + -4.6) calc(33.3% * var(--sw)) 4.1% / .15) 75%,hsl(calc(var(--hw) + -4.6) calc(33.3% * var(--sw)) 4.1% / .3))}
+.banner .stone{position:absolute;inset:0;width:100%;height:100%;opacity:.55;mix-blend-mode:soft-light;pointer-events:none}
+.banner .blocks{position:absolute;inset:0;width:100%;height:100%;opacity:.22;pointer-events:none}
+.banner::after{content:"";position:absolute;left:0;right:0;bottom:0;height:10px;
+ background:linear-gradient(180deg,var(--wine2),var(--wine) 55%,transparent 55%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='60'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.09' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .3 0 0 0 0 .1 0 0 0 .8 -.38'/%3E%3C/filter%3E%3Crect width='120' height='60' filter='url(%23n)'/%3E%3C/svg%3E") 0 0/120px 60px,linear-gradient(90deg,hsl(calc(var(--hg) + -4.3) calc(55.9% * var(--sg)) 26.7%),hsl(var(--hg) calc(50.7% * var(--sg)) 57.1%) 25%,hsl(calc(var(--hg) + 3.1) calc(68.9% * var(--sg)) 76.1%) 45%,hsl(calc(var(--hg) + -1.8) calc(46.0% * var(--sg)) 49.4%) 60%,hsl(calc(var(--hg) + -4.3) calc(55.9% * var(--sg)) 26.7%))}
+.banner .stud{position:absolute;left:50%;bottom:-3px;width:14px;height:14px;transform:translateX(-50%) rotate(45deg);z-index:2;background:linear-gradient(135deg,hsl(calc(var(--hg) + 4.8) calc(78.0% * var(--sg)) 78.6%),hsl(calc(var(--hg) + -1.8) calc(46.0% * var(--sg)) 49.4%) 50%,hsl(calc(var(--hg) + -3.7) calc(58.4% * var(--sg)) 30.2%));box-shadow:0 0 0 1px hsl(calc(var(--hg) + -5.7) calc(57.4% * var(--sg)) 18.4%),0 2px 4px rgba(0,0,0,.6)}
+.bwrap{position:relative;display:flex;gap:40px;align-items:center}
+.greet{flex:1}
+.kick{font:400 15px "IM Fell English SC",serif;color:#b99ad0;letter-spacing:.05em}
+.banner h1{font-size:clamp(38px,4.6vw,54px);line-height:1.02;margin:8px 0 18px;text-wrap:balance}
+.cont{font-size:16px;color:hsl(calc(var(--hg) + -0.6) calc(20.7% * var(--sg)) 76.3%);max-width:52ch}
+.resume{display:flex;align-items:center;gap:32px;justify-content:space-between;padding:26px 30px;margin:0 0 56px;border:1px solid var(--line);border-radius:8px;background:linear-gradient(180deg,hsl(calc(var(--hw) + -0.6) calc(23.6% * var(--sw)) 10.8%),hsl(calc(var(--hw) + -1.5) calc(25.6% * var(--sw)) 8.4%))}
+.resume .btn{margin:0;flex:none}
+.resume b{font-weight:400;color:var(--text)}
+.rk{font:400 15px "IM Fell English SC",serif;color:var(--brass);margin-bottom:6px}
+@media(max-width:700px){.resume{flex-direction:column;align-items:flex-start}}
+.cont em{font:italic 400 18px/1.4 "EB Garamond",serif;color:var(--text);display:block;margin-top:8px}
+.cont em::first-letter{float:left;font:400 50px/.82 "IM Fell English",serif;font-style:normal;color:hsl(calc(var(--hg) + 0.6) calc(55.4% * var(--sg)) 60.4%);margin:6px 8px 0 0;text-shadow:0 1px 0 hsl(calc(var(--hg) + -5.7) calc(57.4% * var(--sg)) 18.4%)}
+.btn{position:relative;isolation:isolate;display:inline-flex;align-items:center;min-height:50px;padding:0 26px;cursor:pointer;font:500 18px "EB Garamond",serif;
+ color:hsl(calc(var(--hg) + -7.2) calc(45.9% * var(--sg)) 7.3%);border:0;background:none;text-shadow:0 1px 0 rgba(255,235,190,.3);margin-top:22px}
+.btn::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:7px;
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='40'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.5' numOctaves='2' seed='9'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .92 0 0 0 0 .7 0 0 0 1.2 -.6'/%3E%3C/filter%3E%3Crect width='80' height='40' filter='url(%23m)'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='60'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.09' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .3 0 0 0 0 .1 0 0 0 .8 -.38'/%3E%3C/filter%3E%3Crect width='120' height='60' filter='url(%23n)'/%3E%3C/svg%3E"),linear-gradient(170deg,hsl(calc(var(--hg) + 1.4) calc(55.9% * var(--sg)) 63.5%),hsl(var(--hg) calc(46.7% * var(--sg)) 47.1%) 42%,hsl(calc(var(--hg) + -1.2) calc(48.9% * var(--sg)) 36.9%) 68%,hsl(calc(var(--hg) + 0.6) calc(46.0% * var(--sg)) 53.5%));background-size:80px 40px,120px 60px,auto;
+ box-shadow:inset 0 1px 0 rgba(255,240,200,.35),inset 0 -2px 4px hsl(calc(var(--hg) + -9.0) calc(60.0% * var(--sg)) 9.8% / .35),inset 0 0 0 1px hsl(calc(var(--hg) + -5.7) calc(60.0% * var(--sg)) 14.7% / .55),0 4px 12px rgba(0,0,0,.45)}
+.btn:active::before{filter:brightness(.92)}
+.btn.ghost{color:hsl(calc(var(--hg) + 3.8) calc(72.7% * var(--sg)) 78.4%);text-shadow:0 1px 0 rgba(0,0,0,.4)}
+.btn.ghost::before{background:linear-gradient(170deg,hsl(calc(var(--hw) + 1.3) calc(46.8% * var(--sw)) 36.9%),hsl(var(--hw) calc(54.7% * var(--sw)) 26.9%) 45%,hsl(var(--hw) calc(58.0% * var(--sw)) 19.6%) 72%,hsl(calc(var(--hw) + 1.0) calc(48.8% * var(--sw)) 32.2%));
+ box-shadow:inset 0 1px 0 hsl(calc(var(--hw) + 22.5) calc(100.0% * var(--sw)) 87.3% / .2),inset 0 -2px 4px hsl(calc(var(--hw) + 4.0) calc(60.0% * var(--sw)) 4.9% / .4),inset 0 0 0 1px hsl(calc(var(--hg) + 1.2) calc(48.1% * var(--sg)) 59.2% / .45),0 4px 10px rgba(0,0,0,.4)}
+button:focus-visible,a:focus-visible,.pc:focus-visible{outline:2px solid var(--plum2);outline-offset:3px}
+.win{width:150px;height:auto;opacity:.92;flex:none;margin:-14px 110px -18px 0;filter:drop-shadow(0 8px 14px rgba(0,0,0,.55))}
+.banner .moon{position:absolute;right:0;top:0;bottom:0;width:46%;pointer-events:none;background:radial-gradient(ellipse 30% 80% at 86% 45%,hsl(calc(var(--hg) + -4.7) calc(100.0% * var(--sg)) 79.4% / .07),transparent 70%)}
+.quiet{position:relative;margin-top:26px;font-size:14px;color:var(--muted)}
+
+/* main */
+main{min-width:0}
+.body{padding:44px 56px 72px;max-width:1080px}
+.sec{display:flex;align-items:center;gap:18px;margin:0 0 22px}
+.sec h2{font-size:28px;margin:0;white-space:nowrap}
+.sec .rule{position:relative;flex:1;height:1px;background:linear-gradient(90deg,var(--plum2),var(--line) 60%)}
+.sec .rule::after{content:"";position:absolute;left:0;top:-4px;width:9px;height:9px;transform:rotate(45deg);background:linear-gradient(135deg,hsl(calc(var(--hg) + 4.8) calc(78.0% * var(--sg)) 78.6%),hsl(calc(var(--hg) + -1.8) calc(46.0% * var(--sg)) 49.4%) 55%,hsl(calc(var(--hg) + -3.7) calc(58.4% * var(--sg)) 30.2%));box-shadow:0 0 0 1px hsl(calc(var(--hg) + -7.6) calc(56.8% * var(--sg)) 14.5%)}
+.sec .btn{margin:0;min-height:46px;padding:0 20px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px}
+.pc{color:inherit;text-decoration:none;display:flex;position:relative;background:linear-gradient(180deg,color-mix(in srgb,var(--m) 40%,hsl(calc(var(--hw) + -3.5) calc(19.0% * var(--sw)) 8.2%)),color-mix(in srgb,var(--m) 26%,hsl(calc(var(--hw) + -3.5) calc(19.0% * var(--sw)) 8.2%)));border:1px solid color-mix(in srgb,var(--m) 55%,hsl(calc(var(--hw) + -3.5) calc(19.0% * var(--sw)) 8.2%));border-radius:6px;padding:20px 14px;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;cursor:pointer;aspect-ratio:1/1;box-shadow:0 10px 24px rgba(0,0,0,.35)}
+.pc::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(255,240,210,.08),transparent 70%)}
+.pc svg{width:48px;height:56px;filter:drop-shadow(0 6px 8px rgba(0,0,0,.6))}
+.emb{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-size:30px;line-height:1;flex:none;
+ background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--m) 55%,hsl(calc(var(--hw) + 4.0) calc(25.0% * var(--sw)) 6.3%)),color-mix(in srgb,var(--m) 25%,hsl(calc(var(--hw) + 4.0) calc(21.7% * var(--sw)) 4.5%)));
+ box-shadow:inset 0 3px 10px rgba(0,0,0,.45);filter:saturate(.85)}
+.emb.sm{width:38px;height:38px;font-size:18px;box-shadow:inset 0 2px 5px rgba(0,0,0,.45)}
+.emos{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:0 0 14px;max-height:260px;overflow-y:auto;padding:2px 6px 2px 2px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.eg{grid-column:1/-1;font:400 14px "IM Fell English SC",serif;color:var(--brass);margin:10px 0 0}
+.emoIn{grid-column:1/-1;font:17px "EB Garamond",serif;padding:12px;border:1px solid var(--line);border-radius:8px;background:hsl(calc(var(--hw) + -3.5) calc(25.0% * var(--sw)) 6.3%);color:var(--text);margin-bottom:8px}
+.emos button{height:50px;border-radius:8px;border:1px solid var(--line);background:hsl(calc(var(--hw) + -3.5) calc(25.0% * var(--sw)) 6.3%);font-size:24px;cursor:pointer}
+.emos button[aria-pressed=true]{border-color:var(--brass);box-shadow:inset 0 0 0 1px var(--brass)}
+.pc h3{font-size:21px;line-height:1.12;margin:14px 0 6px;text-wrap:balance;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;min-height:3.36em}
+.pc .meta{font-size:15px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.pc .foot{margin-top:auto;padding-top:14px;border-top:1px solid var(--line);width:100%;font-size:15px;color:#d9d0c0}
+.new{border-style:dashed;border-color:hsl(calc(var(--hg) + -3.0) calc(15.6% * var(--sg)) 25.1%);background:transparent;box-shadow:none;justify-content:center;color:var(--brass)}
+.new::before{display:none}
+.new .plus{font:500 54px/1 "EB Garamond",serif}
+.fold{margin-top:64px;border-top:1px solid var(--line)}
+details{border-bottom:1px solid var(--line)}
+summary{list-style:none;display:flex;align-items:center;gap:14px;min-height:64px;cursor:pointer}
+summary::-webkit-details-marker{display:none}
+summary .s{font:400 23px "IM Fell English",serif}
+summary .c{margin-left:auto;font-size:14px;color:var(--muted)}
+summary .chev{width:12px;height:12px;border-right:2px solid var(--brass);border-bottom:2px solid var(--brass);transform:rotate(-45deg);transition:transform .2s}
+details[open] .chev{transform:rotate(45deg)}
+.rows{padding:0 0 18px}
+.r{display:flex;align-items:center;gap:16px;min-height:58px;padding:6px 4px;border-top:1px solid hsl(calc(var(--hw) + 4.0) calc(19.5% * var(--sw)) 15.1%)}
+.r svg{width:26px;height:31px;flex:none}
+.r b{font:600 20px "EB Garamond",serif}
+.r span{margin-left:auto;font-size:14px;color:var(--muted);white-space:nowrap}
+.note{margin-top:30px;font-size:13px;color:hsl(calc(var(--hg) + -15.4) calc(11.8% * var(--sg)) 46.7%)}
+
+dialog{border:1px solid var(--line);padding:0;border-radius:10px;background:hsl(calc(var(--hw) + -1.0) calc(22.2% * var(--sw)) 10.6%);color:var(--text);width:min(500px,92vw);box-shadow:0 30px 80px rgba(0,0,0,.7)}
+dialog::backdrop{background:rgba(0,0,0,.65)}
+.dlg{padding:28px}.dlg h2{font-size:30px;margin:0 0 16px}
+.dlg input{width:100%;font:17px "EB Garamond",serif;padding:14px;border:1px solid var(--line);border-radius:8px;background:hsl(calc(var(--hw) + -3.5) calc(25.0% * var(--sw)) 6.3%);color:var(--text)}
+.types{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+.chip{min-height:70px;border-radius:8px;border:1px solid var(--line);background:hsl(calc(var(--hw) + -3.5) calc(25.0% * var(--sw)) 6.3%);color:var(--text);font:600 21px "EB Garamond",serif;cursor:pointer}
+.chip small{display:block;font:400 13px "EB Garamond",serif;color:var(--muted)}
+.chip[aria-pressed=true]{border-color:var(--brass);box-shadow:inset 0 0 0 1px var(--brass)}
+.cols{display:flex;gap:10px;margin-bottom:20px}
+.cols button{flex:1;height:56px;border-radius:8px;border:1px solid var(--line);background:hsl(calc(var(--hw) + -3.5) calc(25.0% * var(--sw)) 6.3%);cursor:pointer;display:grid;place-items:center}
+.cols button svg{width:28px;height:33px}
+.cols button[aria-pressed=true]{border-color:var(--brass);box-shadow:inset 0 0 0 1px var(--brass)}
+.acts{display:flex;gap:12px;justify-content:flex-end}.acts .btn{margin:0}
+
+nav a,.pc,.r,summary{transition:box-shadow .2s,background-color .2s,transform .2s}
+nav a:active,.r:active,summary:active{background-color:rgba(122,82,150,.16);box-shadow:0 0 14px rgba(150,100,190,.28)}
+.pc:active{box-shadow:0 0 0 1px rgba(170,120,210,.55),0 0 22px rgba(150,100,190,.4),0 10px 24px rgba(0,0,0,.35)}
+@media(hover:hover){nav a:hover,.r:hover,summary:hover{background-color:rgba(122,82,150,.16);box-shadow:0 0 14px rgba(150,100,190,.28)}
+ .pc:hover{transform:translateY(-2px);box-shadow:0 0 0 1px rgba(170,120,210,.55),0 0 22px rgba(150,100,190,.4),0 10px 24px rgba(0,0,0,.35)}}
+/* portrait iPad: sidebar becomes a top bar */
+@media(max-width:900px){.app{grid-template-columns:1fr}
+ aside{display:flex;align-items:center;gap:24px;padding:14px 32px;border-right:0;border-bottom:1px solid hsl(calc(var(--hw) + 4.0) calc(22.7% * var(--sw)) 14.7%);position:sticky;top:0;z-index:5}
+ .brand{flex-direction:row;padding:0;border:0;gap:12px;text-align:left}.brand svg,.brand img{width:46px}.brand b{font-size:20px}
+ nav{margin:0 0 0 auto;display:flex;gap:4px;align-items:center}nav .lab{display:none}nav a{min-height:44px;padding:0 12px}
+ nav a.on::before{left:50%;top:auto;bottom:-4px;transform:translateX(-50%) rotate(45deg)} nav .ico{display:none}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}.pc{aspect-ratio:auto;min-height:220px}
+ .banner,.body{padding-inline:32px}.win{width:120px;margin-right:90px}}
+@media(max-width:600px){aside{flex-wrap:wrap;padding:12px 16px}nav{margin:0;width:100%;overflow-x:auto}.banner,.body{padding-inline:16px}.bwrap{flex-direction:column-reverse;align-items:flex-start;gap:16px}.win{display:none}.grid{gap:14px}.pc{padding:14px 10px}.pc h3{font-size:20px}}
+@media(prefers-reduced-motion:reduce){summary .chev,nav a,.pc,.r,summary{transition:none}.pc:hover{transform:none}}
+
+.nbhead{padding:40px 56px 0;display:flex;align-items:flex-end;gap:20px;flex-wrap:wrap}
+.nbhead h1{font-size:44px;margin:2px 0 0;line-height:1.05}
+.nbhead .acts2{margin-left:auto;display:flex;gap:12px}
+.nbhead .btn{margin:0;min-height:46px;padding:0 20px}
+.btn.quiet{color:var(--text)}
+.btn.quiet::before{background:hsl(calc(var(--hw) + -0.6) calc(22.0% * var(--sw)) 11.6% / .9);border:1px solid hsl(calc(var(--hw) + 4.0) calc(19.4% * var(--sw)) 24.3%);box-shadow:none}
+.filters{display:flex;align-items:center;gap:8px;padding:22px 56px 0;flex-wrap:wrap}
+.filters .lbl{font:13px "IM Fell English SC",serif;letter-spacing:.12em;color:var(--brass);margin-right:6px}
+.chip{min-height:0;height:34px;border:1px solid hsl(calc(var(--hw) + 4.0) calc(19.2% * var(--sw)) 20.4%);background:transparent;color:hsl(calc(var(--hg) + -2.6) calc(30.3% * var(--sg)) 78.6%);border-radius:999px;padding:5px 14px;font:15.5px "EB Garamond",serif;cursor:pointer;display:inline-flex;gap:7px;align-items:center;transition:box-shadow .2s,background .2s}
+.chip:hover{box-shadow:0 0 14px rgba(150,100,190,.28);background:rgba(122,82,150,.12)}
+.chip.on{background:hsl(calc(var(--hw) + -2.2) calc(33.3% * var(--sw)) 17.1%);border-color:hsl(calc(var(--hw) + 2.1) calc(35.6% * var(--sw)) 35.3%);color:#f5e6cf}
+.chip .dot{width:9px;height:9px;border-radius:50%}
+.sepv{width:1px;height:22px;background:hsl(calc(var(--hw) + 4.0) calc(18.4% * var(--sw)) 19.2%);margin:0 8px}
+.nb{display:grid;grid-template-columns:330px minmax(0,1fr);gap:28px;padding:22px 56px 64px;align-items:start}
+.list{display:flex;flex-direction:column;gap:10px;max-height:calc(100vh - 210px);overflow-y:auto;padding:4px 6px 4px 2px;position:sticky;top:20px}
+.nc{flex:none;background:hsl(calc(var(--hw) + -1.0) calc(22.2% * var(--sw)) 10.6%);border:1px solid hsl(var(--hw) calc(19.1% * var(--sw)) 17.5%);border-radius:9px;padding:13px 15px 12px;cursor:pointer;text-align:left;color:inherit;font:inherit;transition:box-shadow .2s,background .2s;position:relative}
+.nc:hover{box-shadow:0 0 14px rgba(150,100,190,.28);background:hsl(var(--hw) calc(22.6% * var(--sw)) 12.2%)}
+.nc.on{background:hsl(calc(var(--hw) + -2.0) calc(27.8% * var(--sw)) 14.1%);border-color:hsl(calc(var(--hw) + 0.7) calc(34.2% * var(--sw)) 31.0%)}
+.nc.on::before{content:"";position:absolute;left:-5px;top:20px;width:8px;height:8px;transform:rotate(45deg);background:linear-gradient(135deg,hsl(calc(var(--hg) + 5.8) calc(74.8% * var(--sg)) 78.2%),hsl(calc(var(--hg) + -1.0) calc(44.1% * var(--sg)) 43.5%))}
+.nc h3{font:19px/1.25 "IM Fell English",serif;margin:0 0 3px;font-weight:400}
+.nc p{margin:0;color:var(--muted);font-size:15px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.nc .meta{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13.5px;color:hsl(calc(var(--hg) + -11.0) calc(12.9% * var(--sg)) 54.5%)}
+.tagp{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:1px 9px 1px 4px;font-size:13.5px;color:#e8dcc8}
+.tagp .e{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:11px}
+.tagp.free{padding-left:9px;border:1px dashed hsl(calc(var(--hw) + 4.0) calc(16.9% * var(--sw)) 30.2%);color:hsl(calc(var(--hg) + -6.6) calc(25.5% * var(--sg)) 71.6%)}
+.tagp.jr{padding-left:9px;background:#2a2433;color:#d5c6e3}
+.nc .meta .when{margin-left:auto}
+.monthlbl{font:13px "IM Fell English SC",serif;letter-spacing:.12em;color:hsl(calc(var(--hg) + -9.9) calc(13.9% * var(--sg)) 49.2%);margin:10px 4px 0}
+.ed{background:hsl(calc(var(--hw) + -1.5) calc(22.4% * var(--sw)) 9.6%);border:1px solid hsl(var(--hw) calc(19.1% * var(--sw)) 17.5%);border-radius:12px;overflow:hidden;box-shadow:0 16px 40px rgba(0,0,0,.35)}
+.edbar{display:flex;align-items:center;gap:6px;padding:10px 14px;border-bottom:1px solid hsl(calc(var(--hw) + 4.0) calc(19.5% * var(--sw)) 15.1%);flex-wrap:wrap}
+.tb{min-width:36px;height:36px;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:0 9px;color:hsl(calc(var(--hg) + -2.6) calc(30.3% * var(--sg)) 78.6%);background:none;border:0;cursor:pointer;font:16px "EB Garamond",serif;transition:background .15s,box-shadow .15s}
+.tb:hover{background:hsl(var(--hw) calc(21.7% * var(--sw)) 13.5%);box-shadow:0 0 14px rgba(122,82,150,.3)}
+.tb.on{background:hsl(calc(var(--hw) + -2.9) calc(28.9% * var(--sw)) 17.6%);color:hsl(calc(var(--hg) + 1.7) calc(64.3% * var(--sg)) 72.5%)}
+.tb svg{width:18px;height:18px}
+.fmt{display:flex;gap:2px;padding-right:8px;margin-right:4px;border-right:1px solid hsl(calc(var(--hw) + 13.0) calc(24.4% * var(--sw)) 16.1%)}
+.fmt .tb{font:600 17px "Literata",serif;width:36px;padding:0}
+.fmt .i{font-style:italic;font-weight:400}.fmt .u{text-decoration:underline;font-weight:400}
+.belongs{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--muted)}
+.belongs select{background:hsl(calc(var(--hw) + -3.5) calc(22.2% * var(--sw)) 7.1%);color:var(--text);border:1px solid hsl(calc(var(--hw) + 4.0) calc(19.4% * var(--sw)) 24.3%);border-radius:7px;padding:5px 8px;font:15.5px "EB Garamond",serif}
+.mkproj{margin-left:auto}
+.mkproj .btn{min-height:38px;padding:0 16px;font-size:16px;margin:0}
+.paper{background:#f4ecdc;color:hsl(calc(var(--hw) + 25.4) calc(20.0% * var(--sw)) 13.7%);padding:54px 72px 70px;min-height:62vh;background-image:radial-gradient(ellipse at 50% 40%,transparent 60%,hsl(calc(var(--hg) + -4.7) calc(41.2% * var(--sg)) 33.3% / .08))}
+body.night .paper{background:hsl(calc(var(--hw) + -2.0) calc(17.2% * var(--sw)) 11.4%);color:#e9dfcf;background-image:none}
+.ntitle{font:30px/1.2 "IM Fell English",serif;outline:none;margin:0 0 4px;color:inherit}
+.ntitle:empty::before{content:attr(data-ph);opacity:.4}
+.nsub{font:14px "IM Fell English SC",serif;letter-spacing:.14em;color:hsl(calc(var(--hg) + -7.2) calc(14.0% * var(--sg)) 47.5%);margin-bottom:26px;display:flex;gap:10px;align-items:center}
+.nsub::after{content:"";flex:1;height:1px;background:hsl(var(--hg) calc(32.7% * var(--sg)) 77.8%)}
+body.night .nsub::after{background:hsl(calc(var(--hw) + 4.0) calc(17.3% * var(--sw)) 20.4%)}
+#ned{outline:none;font:18px/1.875 "Literata",Georgia,serif;caret-color:hsl(calc(var(--hw) + 1.1) calc(49.7% * var(--sw)) 32.7%);min-height:40vh}
+#ned p{margin:0;text-indent:.5in}
+#ned p.list{text-indent:0;padding-left:1.4em;position:relative}#ned p.list::before{content:"✦";position:absolute;left:0;color:hsl(calc(var(--hg) + -1.7) calc(36.6% * var(--sg)) 48.2%);font-size:.7em;top:.35em}
+#ned:empty::before{content:attr(data-ph);color:hsl(calc(var(--hg) + -7.2) calc(14.0% * var(--sg)) 47.5%);opacity:.7;font-style:italic}
+.edfoot{display:flex;justify-content:space-between;align-items:center;padding:10px 18px;font-size:14px;color:var(--muted);border-top:1px solid hsl(calc(var(--hw) + 4.0) calc(19.5% * var(--sw)) 15.1%)}
+.toast{position:fixed;left:50%;bottom:34px;transform:translateX(-50%) translateY(20px);background:hsl(var(--hw) calc(21.7% * var(--sw)) 13.5%);border:1px solid hsl(calc(var(--hw) + 4.0) calc(21.3% * var(--sw)) 23.9%);padding:10px 18px;border-radius:999px;font-size:15.5px;opacity:0;transition:.25s;z-index:20;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.back{display:none}
+.fltxt{color:var(--muted);font-size:16px;margin-right:8px}.fltxt b{color:var(--text);font-weight:500}
+.nlempty{color:var(--muted);padding:14px 6px;font-size:16px}
+.ed.none .paper,.ed.none .edbar,.ed.none .edfoot{visibility:hidden}
+.ed.none{background:transparent;border-style:dashed;box-shadow:none}
+.toast.act{pointer-events:auto;display:flex;gap:14px;align-items:center}.toast button{background:none;border:0;color:hsl(calc(var(--hg) + 1.7) calc(64.3% * var(--sg)) 72.5%);font:inherit;cursor:pointer}
+.acts2{flex-wrap:wrap}
+
+@media(max-width:900px){
+ .nbhead,.filters{padding-inline:32px}.nb{padding:20px 32px 56px;grid-template-columns:1fr}
+ .list{position:static;max-height:none}
+ .nb.open .list{display:none}.nb:not(.open) .ed{display:none}
+ .back{display:inline-flex}
+ .paper{padding:40px 44px 56px}
+}
+@media(max-width:600px){.nbhead,.filters{padding-inline:16px}.nb{padding:16px 16px 48px}.paper{padding:28px 20px 44px}.nbhead h1{font-size:36px}.mkproj{margin-left:0}}
+body{padding-top:env(safe-area-inset-top)}
+
+/* ---------- The Guild ---------- */
+.wing{padding:28px 56px 60px;max-width:1100px}
+.wcard{background:hsl(calc(var(--hw) + -1.5) calc(22.4% * var(--sw)) 9.6%);border:1px solid var(--line);border-radius:12px;padding:22px 24px;margin-bottom:18px}
+.wcard h2{font:400 24px "IM Fell English",serif;margin:0 0 6px}
+.wcard p{margin:0 0 12px;color:var(--muted);font-size:16px;line-height:1.5}
+.wcard .btn{margin:0;min-height:44px;padding:0 20px}
+.games{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.game{display:block;text-decoration:none;color:var(--text);background:hsl(calc(var(--hw) + -1.5) calc(22.4% * var(--sw)) 9.6%);border:1px solid var(--line);border-radius:12px;padding:18px 20px;transition:box-shadow .2s,border-color .2s}
+.game:hover{border-color:hsl(var(--hg) calc(30% * var(--sg)) 40%);box-shadow:0 0 18px rgba(150,100,190,.22)}
+.game .gk{font:13px "IM Fell English SC",serif;letter-spacing:.1em;color:var(--brass)}
+.game h3{font:400 22px "IM Fell English",serif;margin:4px 0 6px}
+.game .gp{font-size:15px;color:var(--muted)}
+.game .gs{margin-top:12px;font-size:16px}.game .gs.turn{color:var(--hi)}.game .gs.turn::before{content:"✦ ";color:var(--brass)}
+.gv h2{font:400 34px "IM Fell English",serif;margin:0}
+.gv .who{color:var(--muted);margin:4px 0 22px}
+.gv .back{background:none;border:0;color:var(--brass);font:inherit;cursor:pointer;padding:0;margin-bottom:14px}
+.ll{font:italic 20px/1.5 "Literata",Georgia,serif;color:var(--hi);border-left:2px solid var(--brass);padding:4px 0 4px 18px;margin:8px 0 18px}
+.ll small{display:block;font:13px "IM Fell English SC",serif;font-style:normal;letter-spacing:.1em;color:var(--brass);margin-bottom:4px}
+textarea.wl{width:100%;min-height:110px;background:hsl(calc(var(--hw) + -3.5) calc(25.0% * var(--sw)) 6.3%);border:1px solid var(--line);border-radius:10px;color:var(--text);font:19px/1.5 "Literata",Georgia,serif;padding:14px 16px;resize:vertical}
+.hint{font-size:15px;color:var(--muted);margin:8px 0 14px}
+.steps2{list-style:none;margin:0 0 20px;padding:0;font-size:16px;color:var(--muted);line-height:1.7}
+.steps2 li::before{display:inline-block;width:1.6em;content:"○"}
+.steps2 li.done{color:var(--brass)}.steps2 li.done::before{content:"✓"}.steps2 li.now{color:var(--hi)}.steps2 li.now::before{content:"→"}
+.wed-wrap{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.wed-wrap .edbar{display:flex;gap:6px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.wed-wrap .paper{min-height:50vh}
+#wtitle{font:30px/1.2 "IM Fell English",serif;outline:none;margin:0 0 20px}#wtitle:empty::before{content:attr(data-ph);opacity:.4}
+#wed{outline:none;font:18px/1.875 "Literata",Georgia,serif;min-height:36vh}
+#wed p{margin:0;text-indent:.5in}#wed p.brk{text-indent:0;text-align:center;letter-spacing:.6em;margin:1.2em 0}
+#wed:empty::before{content:attr(data-ph);opacity:.55;font-style:italic}
+.wfoot{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 18px;border-top:1px solid var(--line);font-size:14px;color:var(--muted);flex-wrap:wrap}
+.wfoot .btn{margin:0;min-height:42px;padding:0 18px}
+.pair{margin:0 0 34px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.story{background:#f4ecdc;color:hsl(calc(var(--hw) + 25.4) calc(20.0% * var(--sw)) 13.7%);border-radius:6px;padding:28px 30px;box-shadow:0 10px 26px rgba(0,0,0,.4)}
+.story .by{font:13px "IM Fell English SC",serif;letter-spacing:.12em;color:#8a7a68;margin-bottom:6px}
+.story h4{font:400 24px "IM Fell English",serif;margin:0 0 14px}
+.story .tx{font:16px/1.75 "Literata",Georgia,serif}.story .tx p{margin:0;text-indent:2em}.story .tx p.brk{text-indent:0;text-align:center;letter-spacing:.6em;margin:1em 0}
+.story .keep{margin-top:16px;background:none;border:1px solid #c9b48e;border-radius:999px;padding:6px 14px;color:#5a4a36;font:14px "EB Garamond",serif;cursor:pointer}
+.sealed{color:var(--muted);font-style:italic;padding:18px 20px;border:1px dashed var(--line);border-radius:10px}
+dialog.wd{background:hsl(var(--hw) calc(21.7% * var(--sw)) 11%);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:26px 28px;width:min(520px,92vw)}
+dialog.wd::backdrop{background:rgba(8,4,5,.6)}
+dialog.wd h2{font:400 28px "IM Fell English",serif;margin:0 0 16px}
+dialog.wd label.l{display:block;font:14px "IM Fell English SC",serif;letter-spacing:.1em;color:var(--brass);margin:14px 0 6px}
+dialog.wd input[type=text],dialog.wd input[type=email]{width:100%;background:hsl(calc(var(--hw) + -3.5) calc(25.0% * var(--sw)) 6.3%);border:1px solid var(--line);border-radius:8px;padding:10px 12px;color:var(--text);font:17px "EB Garamond",serif}
+.pl{display:flex;flex-direction:column;gap:6px}.pl label{display:flex;gap:10px;align-items:center;font-size:17px}
+.addp{display:flex;gap:8px;margin-top:6px}.addp input{flex:1}
+.rr{display:flex;gap:10px;flex-wrap:wrap}.rr label{flex:1;min-width:180px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;font-size:16px}.rr label small{display:block;color:var(--muted);font-size:14px}
+.rr input{margin-right:6px}
+.dacts{display:flex;justify-content:flex-end;gap:10px;margin-top:22px}.dacts .btn{margin:0;min-height:44px;padding:0 20px}
+.wmsg{color:#e8a39a;font-size:15px;margin-top:10px}
+/* Same Story, Twice */
+.prompt{font:italic 21px/1.5 "Literata",Georgia,serif;color:var(--hi);border-left:2px solid var(--brass);padding:4px 0 4px 18px;margin:8px 0 18px}
+.prompt small{display:block;font:13px "IM Fell English SC",serif;font-style:normal;letter-spacing:.1em;color:var(--brass);margin-bottom:4px}
+.cnt{font:600 15px "EB Garamond",serif}.cnt.near{color:var(--brass)}.cnt.over{color:#e8a39a}
+.prev{border:1px dashed var(--line);border-radius:10px;padding:14px 18px;margin:0 0 16px;max-height:34vh;overflow:auto;font:16px/1.7 "Literata",Georgia,serif;color:var(--muted)}
+.prev p{margin:0;text-indent:2em}.prev summary{cursor:pointer;font:15px "IM Fell English SC",serif;letter-spacing:.08em;color:var(--brass)}
+.tw{margin:0 0 30px}.tw h3.who{font:400 24px "IM Fell English",serif;margin:0 0 10px}
+.tw .ratio{color:var(--muted);font-style:italic;margin:-4px 0 12px}
+.vsel{font:15px "EB Garamond",serif;padding:4px 8px;border-radius:6px;border:1px solid #c9b48e;background:#fbf5e8;color:#5a4a36;margin:0 0 10px}
+.story .rev{margin-top:14px;background:none;border:1px solid #c9b48e;border-radius:8px;padding:6px 14px;color:#5a4a36;font:14px "EB Garamond",serif;cursor:pointer;margin-right:8px}
+@media(max-width:900px){.wing{padding:24px 32px 50px}}
+@media(max-width:600px){.wing{padding:16px 16px 40px}.wed-wrap .paper{padding:28px 20px 40px}}
+
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin:0 0 30px}
+.choice{text-align:left;cursor:pointer;color:var(--text);font:inherit;background:hsl(calc(var(--hw) + -1.5) calc(22.4% * var(--sw)) 9.6%);border:1px solid var(--line);border-radius:14px;padding:20px 22px;transition:box-shadow .2s,border-color .2s}
+.choice:hover,.choice:focus-visible{border-color:hsl(var(--hg) calc(30% * var(--sg)) 40%);box-shadow:0 0 18px rgba(150,100,190,.22);outline:none}
+.choice .ck{font:13px "IM Fell English SC",serif;letter-spacing:.1em;color:var(--brass)}
+.choice h3{font:400 25px "IM Fell English",serif;margin:4px 0 6px}
+.choice p{margin:0;color:var(--muted);font-size:16px;line-height:1.45}
+h2.sec{font:400 26px "IM Fell English",serif;margin:30px 0 12px}
+.empty{color:var(--muted);font-style:italic;margin:0 0 10px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.scard{background:hsl(calc(var(--hw) + -1.5) calc(22.4% * var(--sw)) 9.6%);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+.scard h3{font:400 22px "IM Fell English",serif;margin:0 0 12px}.scard h3 small{font:14px "EB Garamond",serif;color:var(--muted);margin-left:8px}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 10px}
+.nums div{display:flex;flex-direction:column}.nums b{font:400 26px "IM Fell English",serif;color:var(--hi)}.nums span{font-size:14px;color:var(--muted)}
+.sharetog{display:flex;gap:10px;align-items:center;margin-top:14px;font-size:15px;color:var(--muted)}
+dialog.wd select{width:100%;background:hsl(calc(var(--hw) + -3.5) calc(25.0% * var(--sw)) 6.3%);border:1px solid var(--line);border-radius:8px;padding:10px 12px;color:var(--text);font:17px "EB Garamond",serif}
+.cacts{display:flex;gap:10px;flex-wrap:wrap}
+@media(max-width:900px){.app{grid-template-rows:auto minmax(0,1fr)}}
+/* five activities: three, then two, with no hole */
+.choices{grid-template-columns:repeat(6,minmax(0,1fr))}.choice{grid-column:span 2;display:flex;flex-direction:column;justify-content:flex-start}.choice:nth-child(n+4){grid-column:span 3}
+.choice .ck{font-size:15px;letter-spacing:.06em}
+@media(max-width:700px){.choice,.choice:nth-child(n+4){grid-column:1/-1}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+ <div class="brand"><img src="crest.png" alt="Ella's Studio crest" class="crestimg"><b>Ella's Studio</b></div>
+ <nav>
+  <a href="index.html"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V10l8-6 8 6v11h-5v-6h-6v6z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>Home</a>
+  <a href="notebook.html"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l1.6 8.4L22 12l-8.4 1.6L12 22l-1.6-8.4L2 12l8.4-1.6z" fill="currentColor"/><path d="M12 7l.8 4.2L17 12l-4.2.8L12 17l-.8-4.2L7 12l4.2-.8z" fill="#1a1112" opacity=".35"/></svg>Notebook</a>
+  <a href="journal.html"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h11a2 2 0 012 2v16H8a2 2 0 01-2-2z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 17.5A2 2 0 018 16h11" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 7h6M10 10h4" stroke="currentColor" stroke-width="1.3"/></svg>Journal</a>
+  <a href="wing.html" class="on"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18c3-1 5-4 6-8l2-6c1 3 1 6-1 9M20 18c-3-1-5-4-6-8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M3 21h18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>The Guild</a>
+  <a href="trophy.html"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8v5a4 4 0 01-8 0zM8 5H5a3 3 0 003 4M16 5h3a3 3 0 01-3 4M12 12v4M9 20h6M10 16h4v4h-4z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>Trophy Case</a>
+  <div class="lab" style="margin-top:30px">&nbsp;</div>
+  <a href="settings.html"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Settings</a>
+ </nav>
+</aside>
+
+<main>
+ <div class="nbhead">
+  <div><div class="kick">Challenges and collaborations with fellow writers</div><h1>The Guild</h1></div>
+ </div>
+ <div class="wing" id="wing"></div>
+</main>
+<div class="toast" id="toast"></div>
+</div>
+<dialog class="wd" id="dlg"><form method="dialog">
+ <h2>A new logline swap</h2>
+ <p class="hint" style="margin-top:-6px">You each send a logline (a story idea in a sentence or two). Then you each write a short story from the other’s.</p>
+ <label class="l" for="gTitle">Name this game <span style="opacity:.6">(optional)</span></label><input type="text" id="gTitle" placeholder="December swap" autocomplete="off">
+ <label class="l">Who are you playing with?</label><div class="pl" id="gPlayers"></div>
+ <div class="addp" id="gAddRow"><input type="email" id="gAdd" placeholder="Add someone by email" autocomplete="off"><button type="button" class="btn quiet" id="gAddBtn" style="min-height:42px;padding:0 16px;margin:0">Add</button></div>
+ <label class="l">How many stories?</label>
+ <div class="rr"><label><input type="radio" name="rounds" value="one">One swap<small>You each write one story, from the other’s logline.</small></label><label><input type="radio" name="rounds" value="full" checked>Both ways<small>Then switch, so you each write a story for both loglines.</small></label></div>
+ <p class="wmsg" id="gMsg"></p>
+ <div class="dacts"><button type="button" class="btn quiet" id="gCancel">Cancel</button><button type="button" class="btn ghost" id="gCreate">Start the game</button></div>
+</form></dialog>
+<dialog class="wd" id="cdlg"><form method="dialog">
+ <h2>Write together</h2>
+ <p class="hint" style="margin-top:-6px">Your friend gets their own copy of the project. Whatever either of you writes shows up for the other, and anything replaced is kept in Earlier versions.</p>
+ <label class="l" for="cProj">Which project?</label><select id="cProj"></select>
+ <label class="l">Who are you writing with?</label><div class="pl" id="cPlayers"></div>
+ <div class="addp" id="cAddRow"><input type="email" id="cAdd" placeholder="Add someone by email" autocomplete="off"><button type="button" class="btn quiet" id="cAddBtn" style="min-height:42px;padding:0 16px;margin:0">Add</button></div>
+ <p class="wmsg" id="cMsg"></p>
+ <div class="dacts"><button type="button" class="btn quiet" id="cCancel">Cancel</button><button type="button" class="btn ghost" id="cCreate">Send the invitation</button></div>
+</form></dialog>
+
+<dialog class="wd" id="tdlg"><form method="dialog">
+ <h2>Same Story, Twice</h2>
+ <p class="hint" style="margin-top:-6px">Write one story in 500 words or fewer. Then tell the same story again in 1,000 words or fewer. Titles don’t count. Finishing earns the Twice-Told Seal.</p>
+ <label class="l" for="tPrompt">The prompt</label><textarea class="wl" id="tPrompt" style="min-height:90px" placeholder="A dragon who is afraid of fire…"></textarea>
+ <button type="button" class="btn quiet" id="tDeck" style="min-height:40px;padding:0 16px;margin:8px 0 0">Give me a prompt</button>
+ <label class="l">Who’s writing?</label><label style="display:flex;gap:10px;align-items:center;font-size:17px;margin-bottom:6px"><input type="radio" name="tPlayers" value="" checked> Just me</label><div class="pl" id="tPlayers"></div>
+ <div class="addp" id="tAddRow"><input type="email" id="tAdd" placeholder="Add someone by email" autocomplete="off"><button type="button" class="btn quiet" id="tAddBtn" style="min-height:42px;padding:0 16px;margin:0">Add</button></div>
+ <p class="wmsg" id="tMsg"></p>
+ <div class="dacts"><button type="button" class="btn quiet" id="tCancel">Cancel</button><button type="button" class="btn ghost" id="tCreate">Begin</button></div>
+</form></dialog>
+<dialog class="wd" id="kdlg"><form method="dialog">
+ <h2>A logline challenge</h2>
+ <p class="hint" style="margin-top:-6px">Pick a story you wrote from a logline. Friends you invite write their own story from the same logline, and then you can read each other’s.</p>
+ <label class="l" for="kProj">Which story?</label><select id="kProj"></select>
+ <label class="l" for="kLl">The logline</label><textarea class="wl" id="kLl" placeholder="One or two sentences: who it’s about, what they want, and what stands in the way."></textarea>
+ <p class="wmsg" id="kMsg"></p>
+ <div class="dacts"><button type="button" class="btn quiet" id="kCancel">Cancel</button><button type="button" class="btn ghost" id="kCreate">Make the challenge</button></div>
+</form></dialog>
+<dialog class="wd" id="idlg"><form method="dialog">
+ <h2>Invite someone</h2>
+ <p class="hint" style="margin-top:-6px" id="iWhat"></p>
+ <label class="l">Who?</label><div class="pl" id="iPlayers"></div>
+ <div class="addp" id="iAddRow"><input type="email" id="iAdd" placeholder="Add someone by email" autocomplete="off"><button type="button" class="btn quiet" id="iAddBtn" style="min-height:42px;padding:0 16px;margin:0">Add</button></div>
+ <p class="wmsg" id="iMsg"></p>
+ <div class="dacts"><button type="button" class="btn quiet" id="iCancel">Cancel</button><button type="button" class="btn ghost" id="iSend">Send the invitation</button></div>
+</form></dialog>
+
+<script src="config.js" charset="utf-8"></script>
+<script src="studio.js" charset="utf-8"></script>
+<script src="drive.js" charset="utf-8"></script>
+<script src="guild.js" charset="utf-8"></script>
+<script src="badges.js" charset="utf-8"></script>
+<script src="sample.js" charset="utf-8"></script>
+<script>
+{
+/* The Guild page: logline swaps, shared projects and writing stats (guild.js does the Drive side) */
+const D=ES.drive,G=ES.guild,E=ES.esc,$=id=>document.getElementById(id),W=$('wing');
+let ME=null;
+function toast(t){const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),t.length>60?7000:2600)}
+const ready=G.ready,nameOf=G.nameOf,mine=G.mine,push=G.push,saveMine=G.saveMine;
+/* ---------- logline swap rules ---------- */
+/* either player can end a "both ways" game after the first swap (stopAfter:1 in their file) */
+const R=g=>{const st=Object.values(g.docs).map(d=>d.stopAfter).filter(Boolean);return st.length?Math.min(...st):(g.def.rounds==='one'?1:g.def.players.length)};
+const target=(g,i,r)=>g.def.players[(i+r)%g.def.players.length].email;
+function state(g){const ps=g.def.players.map(p=>p.email);const i=ps.indexOf(ME.email);const me=g.docs[ME.email];
+ if(!me)return {k:'join',t:'You’re invited. Tap to join.',turn:true};
+ if(g.def.kind==='challenge'){const host=g.def.host,o=G.other(g);
+  if(ME.email!==host){const st=(me.stories||{})[host];return st&&st.done?{k:'done',t:'Finished. Read both stories!'}:{k:'story',t:'Your turn: write a story from '+nameOf(g,host)+'’s logline',turn:true,from:host}}
+  const od=g.docs[o],st=od&&(od.stories||{})[host];if(!od)return {k:'wait',t:'Waiting for '+nameOf(g,o)+' to join'};return st&&st.done?{k:'done',t:'Finished. Read both stories!'}:{k:'wait',t:nameOf(g,o)+' is writing'}}
+ if(!me.logline||!me.logline.text)return {k:'logline',t:'Your turn: send your logline',turn:true};
+ for(let r=1;r<=R(g);r++){const t=target(g,i,r);const st=(me.stories||{})[t];if(st&&st.done)continue;
+  const td=g.docs[t];if(!td||!td.logline||!td.logline.text)return {k:'wait',t:'Waiting for '+nameOf(g,t)+'’s logline',r};
+  return {k:'story',t:'Your turn: write a story from '+(t===ME.email?'your own':nameOf(g,t)+'’s')+' logline',turn:true,r,from:t}}
+ const left=[];ps.forEach((p,k)=>{const d=g.docs[p];for(let r=1;r<=R(g);r++){const t=target(g,k,r);if(!(d&&d.stories&&d.stories[t]&&d.stories[t].done)){left.push(p);break}}});
+ if(left.length)return {k:'wait',t:'Waiting for '+left.map(p=>nameOf(g,p)).join(' and ')+' to finish'};
+ return {k:'done',t:'Finished. Read the stories!',turn:false}}
+function cstate(g){const o=G.other(g);const me=g.docs[ME.email],od=g.docs[o],p=G.projectFor(g.id);
+ if(!me)return {k:'invite',t:nameOf(g,o)+' invited you. Tap to join.',turn:true};
+ if(me.left)return {k:'left',t:'You stopped writing together'};
+ if(od&&od.left)return {k:'gone',t:nameOf(g,o)+' stopped sharing. Your copy is still yours.'};
+ if(!p)return {k:'lost',t:'This project isn’t on this device'};
+ if(!od)return {k:'wait',t:'Waiting for '+nameOf(g,o)+' to join'};
+ const last=Object.values(od.chapters||{}).filter(c=>c.by===o).map(c=>c.at||'').sort().pop();
+ return {k:'on',t:'Writing with '+nameOf(g,o)+(last?' · their last change '+ES.when(last).toLowerCase():'')}}
+/* ---------- Google ---------- */
+function signInCard(){const on=D&&D.wingOn();return `<div class="wcard"><h2>${on?'One quick step':'Join the Guild'}</h2><p>${on?'Google asks you to sign in again about once an hour, so the Guild can check for new moves.':'The Guild uses your Google Drive to pass loglines, stories and shared projects between you and your friends. Sign in once, and allow it to see files your friends share with you.'}</p><button class="btn ghost" id="gsi">Continue with Google</button><p class="wmsg" id="gsiMsg"></p></div>`}
+const NOTSENT='Saved here, but not sent yet: Google needs you to sign in again. Tap Continue with Google at the top and it goes right away.';
+const STUCK='Google’s sign-in window didn’t open. If you opened this link inside another app (like Claude or Messages), open it in Safari instead, or from the studio’s Home Screen icon, and try again.';
+function wireSignIn(){const b=$('gsi');if(!b)return;b.onclick=()=>{b.textContent='Opening Google…';let done=false;
+ const t=setTimeout(()=>{if(!done){b.textContent='Continue with Google';$('gsiMsg').textContent=STUCK}},9000);
+ let p;try{p=D.wingSignIn()}catch(e){p=Promise.reject(e)}
+ p.then(async()=>{done=true;clearTimeout(t);$('gsiMsg').textContent='';await refresh(true)},e=>{done=true;clearTimeout(t);b.textContent='Continue with Google';$('gsiMsg').textContent=(e&&/blocked|didn’t open|failed/i.test(e.message))?STUCK:((e&&e.message)||'Google sign-in didn’t finish.')})}}
+async function refresh(force){if(!ready()){draw();return}
+ try{await G.refresh(force);ME=G.ME;if(await G.pushUnsent())toast('Your saved moves were sent.');await G.syncAll();await G.syncChallenges();await G.pushStats();ES.badges.checkAndShow()}catch(e){if(e.message!=='expired')toast('Couldn’t reach Google Drive just now.')}if(typing())return;draw()}
+/* never redraw under her fingers: while a text box on the page is in use, updates wait */
+function typing(){const a=document.activeElement;return !!(a&&W.contains(a)&&(a.tagName==='TEXTAREA'||a.tagName==='INPUT'||a.isContentEditable))}
+/* ---------- home ---------- */
+const statNums=s=>`<div class="nums"><div><b>${(s.today||0).toLocaleString()}</b><span>words today</span></div><div><b>${(s.week||0).toLocaleString()}</b><span>words this week</span></div><div><b>${s.days||0}</b><span>days written this week</span></div><div><b>${s.streak||0}</b><span>day streak</span></div><div><b>${(s.minutes||0).toLocaleString()}</b><span>minutes this week</span></div><div><b>${(s.total||0).toLocaleString()}</b><span>words in all</span></div><div><b>${s.writing||0}</b><span>projects going</span></div><div><b>${s.finished||0}</b><span>finished works</span></div></div>`;
+function draw(){ME=G.ME;const h=(location.hash||'').replace(/^#/,'');if(h.startsWith('g=')&&ME)return drawGame(decodeURIComponent(h.slice(2)));
+ let html='';if(!ready())html+=signInCard();
+ html+=`<div class="choices"><button class="choice" id="cSwap"><span class="ck">A writing game</span><h3>Logline swap</h3><p>Trade story ideas in a sentence or two, then each write a short story from the other’s.</p></button>
+  <button class="choice" id="cChal"><span class="ck">A challenge</span><h3>Logline challenge</h3><p>Share a logline and the story you wrote from it. Invite friends to write their own.</p></button>
+  <button class="choice" id="cTwice"><span class="ck">The big one</span><h3>Same Story, Twice</h3><p>Tell one story in 500 words, then again in 1,000. Alone or with a friend.</p></button>
+  <button class="choice" id="cCollab"><span class="ck">A shared project</span><h3>Write together</h3><p>Invite a friend into one of your projects, so you can both write in it.</p></button>
+  <button class="choice" id="cStats"><span class="ck">Your progress</span><h3>Writing stats</h3><p>Your numbers this week, and your friends’ when they share theirs.</p></button></div>`;
+ if(ME){const S=G.games('logline-swap'),C=G.games('collab');
+  html+='<h2 class="sec">Logline swaps</h2>'+(S.length?'<div class="games">'+S.map(g=>{const s=state(g);return `<a class="game" href="#g=${encodeURIComponent(g.id)}"><div class="gk">Logline swap</div><h3>${E(g.def.title||'A logline swap')}</h3><div class="gp">You · ${E(nameOf(g,G.other(g)))}</div><div class="gs${s.turn?' turn':''}">${E(s.t)}</div></a>`}).join('')+'</div>':'<p class="empty">No games yet.</p>');
+  const K=G.challenges(),KG=G.games('challenge');const theirs=KG.filter(g=>g.def.host!==ME.email);
+  html+='<h2 class="sec">Challenges</h2>'+(K.length||theirs.length?'<div class="games">'+K.map(c=>{const p=ES.cached('projects').find(x=>x.id===c.pid);const inv=KG.filter(g=>g.def.challenge===c.id);
+    return `<div class="game"><div class="gk">Your challenge</div><h3>${E(p?p.title:'A challenge')}</h3><div class="ll" style="font-size:17px;margin:6px 0 10px">${E(c.logline)}</div>${inv.map(g=>`<a class="gs" style="display:block;color:inherit" href="#g=${encodeURIComponent(g.id)}">${E(nameOf(g,G.other(g)))} · ${E(state(g).t)}</a>`).join('')||'<div class="gp">No one invited yet.</div>'}<div class="cacts" style="margin-top:12px"><button class="btn quiet kinv" data-c="${E(c.id)}" style="min-height:40px;padding:0 16px;margin:0">Invite someone</button></div></div>`}).join('')+
+   theirs.map(g=>{const s=state(g);return `<a class="game" href="#g=${encodeURIComponent(g.id)}"><div class="gk">${E(nameOf(g,g.def.host))}’s challenge</div><h3>${E(g.def.title||'A challenge')}</h3><div class="gs${s.turn?' turn':''}">${E(s.t)}</div></a>`}).join('')+'</div>':'<p class="empty">No challenges yet. Turn one of your stories into a challenge with the button above.</p>');
+  const T=G.games('twice');
+  html+='<h2 class="sec">Same Story, Twice</h2>'+(T.length?'<div class="games">'+T.map(g=>{const s=twState(g);const o=G.other(g);return `<a class="game" href="#g=${encodeURIComponent(g.id)}"><div class="gk">Same Story, Twice</div><h3>${E(g.def.title||'Same Story, Twice')}</h3><div class="gp">${o?'You · '+E(nameOf(g,o)):'Just you'}</div><div class="gs${s.turn?' turn':''}">${E(s.t)}</div></a>`}).join('')+'</div>':'<p class="empty">Not started yet. It earns the Twice-Told Seal.</p>');
+  html+='<h2 class="sec">Shared projects</h2>'+(C.length?'<div class="games">'+C.map(g=>{const s=cstate(g);const p=G.projectFor(g.id);const href=p&&s.k!=='invite'?'project.html#'+p.id:'#g='+encodeURIComponent(g.id);const t=(p&&p.title)||g.def.title||'A shared project';return `<a class="game" href="${href}"><div class="gk">Writing together</div><h3>${E(t)}</h3><div class="gp">You · ${E(nameOf(g,G.other(g)))}</div><div class="gs${s.turn?' turn':''}">${E(s.t)}</div></a>`}).join('')+'</div>':'<p class="empty">Nothing shared yet.</p>')}
+ html+='<h2 class="sec" id="statsSec">Writing stats</h2><div class="stats"><div class="scard"><h3>You</h3>'+statNums(G.myStats())+(ME?`<label class="sharetog"><input type="checkbox" id="shareStats" ${G.statsOn()?'checked':''}> Share my stats with the people I write with</label>`:'')+'</div>'+
+  (ME?G.friendsStats().map(f=>`<div class="scard"><h3>${E(f.name)}<small>updated ${E(ES.when(f.updated).toLowerCase())}</small></h3>${statNums(f.stats)}${f.trophies&&Object.keys(f.trophies).length?`<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:14px" title="${E(f.name)}’s Trophy Case">${Object.entries(f.trophies).map(([t,n])=>`<span style="display:inline-flex;align-items:center;font-size:14px;color:var(--muted)">${ES.badges.svg(t,34)}${n>1?'×'+n:''}</span>`).join('')}</div>`:''}</div>`).join(''):'')+'</div>';
+ W.innerHTML=html;wireSignIn();
+ $('cSwap').onclick=openSwap;$('cTwice').onclick=openTwice;$('cChal').onclick=()=>openChal();W.querySelectorAll('.kinv').forEach(b=>b.onclick=()=>openInvite(b.dataset.c));$('cCollab').onclick=()=>openCollab();$('cStats').onclick=()=>$('statsSec').scrollIntoView({behavior:'smooth',block:'start'});
+ const ss=$('shareStats');if(ss)ss.onchange=async()=>{ES.prefs.set('guild:stats',ss.checked);if(ss.checked){await G.pushStats();toast('Your stats are shared.')}else toast('Your stats stay private from now on.')};
+ if(h.startsWith('challenge=')){const pid=decodeURIComponent(h.slice(10));history.replaceState(null,'',location.pathname);openChal(pid)}
+ if(h.startsWith('collab=')){const pid=decodeURIComponent(h.slice(7));history.replaceState(null,'',location.pathname);openCollab(pid)}}
+/* ---------- one game or shared project ---------- */
+function drawGame(gid){const g=G.games().find(x=>x.id===gid);if(!g){W.innerHTML='<button class="back" id="bk">← The Guild</button><div class="wcard"><p>This isn’t here yet. It appears once it’s been shared with you.</p></div>';$('bk').onclick=()=>{location.hash=''};return}
+ if(g.def.kind==='collab')return drawCollab(g);
+ if(g.def.kind==='twice')return drawTwice(g);
+ const s=state(g);const ps=g.def.players;const i=ps.findIndex(p=>p.email===ME.email);
+ let html=`<div class="gv"><button class="back" id="bk">← The Guild</button><h2>${E(g.def.title||'A logline swap')}</h2><div class="who">You · ${E(nameOf(g,G.other(g)))} · ${g.def.kind==='challenge'?'a logline challenge':(g.def.rounds==='one'?'one swap':'both ways')}</div>`;
+ if(!ready())html+=signInCard();
+ const me=g.docs[ME.email];
+ if(me&&g.def.kind!=='challenge'){const pills=['Send your logline'];for(let r=1;r<=R(g);r++){const t=target(g,i,r);pills.push('Write a story from '+(t===ME.email?'your own logline':nameOf(g,t)+'’s logline'))}
+  const at=s.k==='logline'?0:(s.r||R(g)+1);html+='<ol class="steps2" aria-label="Progress">'+pills.map((p,k)=>`<li class="${k<at||s.k==='done'?'done':(k===at&&s.turn?'now':'')}">${E(p)}</li>`).join('')+'</ol>'}
+ if(s.k==='join')html+=`<div class="wcard"><h2>${E(nameOf(g,g.def.host))} ${g.def.kind==='challenge'?' challenged you':' invited you'}</h2><p>${g.def.kind==='challenge'?'They wrote a story from a logline. Now you write yours from the same logline, and then you can read both.':'You each send a logline, then write a short story from the other’s.'}</p><button class="btn ghost" id="join">Join the game</button></div>`;
+ if(s.k==='logline')html+=`<div class="wcard"><h2>Your logline</h2><p>One or two sentences: who it’s about, what they want, and what stands in the way.</p><textarea class="wl" id="ll" placeholder="When a quiet girl finds a door in the library that only opens at midnight, she must…">${E(ES.prefs.get('ll:'+g.id)||'')}</textarea><p class="hint">The other writer won’t see it until they’ve sent theirs.</p><button class="btn ghost" id="sendLl">Send my logline</button></div>`;
+ if(s.k==='story'){const t=s.from;const st=(me.stories||{})[t]||{};const ll=g.docs[t].logline.text;
+  html+=`<div class="ll"><small>${t===ME.email?'Your own logline':E(nameOf(g,t))+'’s logline'}</small>${E(ll)}</div>
+  <div class="wed-wrap"><div class="edbar"><div class="fmt"><button class="tb b" data-cmd="bold" title="Bold">B</button><button class="tb i" data-cmd="italic" title="Italic">I</button><button class="tb u" data-cmd="underline" title="Underline">U</button><button class="tb" id="brk" title="Scene break">⁂</button></div></div>
+  <div class="paper"><div id="wtitle" contenteditable="true" spellcheck="true" data-ph="Title">${E(st.title||'')}</div><div id="wed" contenteditable="true" spellcheck="true" data-ph="Begin your story…">${ES.clean(st.html||'')}</div></div>
+  <div class="wfoot"><span id="wst">${st.html?'Saved':'Your story saves as you write.'}</span><span id="wwc"></span><button class="btn ghost" id="fin">I’m finished</button></div></div>`;
+  if(s.r>1)html+=`<p class="hint">Want to read ${E(nameOf(g,G.other(g)))}’s story first? <button class="btn quiet" id="stopNow" style="min-height:36px;padding:0 14px;margin:0 0 0 8px">Skip this one and read the stories</button></p>`}
+ if(s.k==='wait')html+=`<div class="wcard"><h2>Waiting</h2><p>${E(s.t)}. ${ready()?'You’ll see it here as soon as it arrives.':'Tap Continue with Google above so the Guild can check for it.'}</p></div>`;
+ if(me&&(me.logline||g.def.kind==='challenge')){const all=s.k==='done';const groups=ps.map(p=>p.email).filter(em=>g.docs[em]&&g.docs[em].logline&&(all||em===ME.email||(me.stories&&me.stories[em]&&me.stories[em].done)));
+  if(groups.length)html+='<h3 style="font:400 26px \'IM Fell English\',serif;margin:30px 0 12px">'+(all?'The stories':'So far')+'</h3>';
+  for(const owner of groups){const writers=ps.map(p=>p.email).filter(w=>{const d=g.docs[w];return d&&d.stories&&d.stories[owner]&&d.stories[owner].done});
+   const mineDone=me.stories&&me.stories[owner]&&me.stories[owner].done;
+   html+=`<div class="pair"><div class="ll"><small>${owner===ME.email?'Your logline':E(nameOf(g,owner))+'’s logline'}</small>${E(g.docs[owner].logline.text)}</div><div class="cols">`+
+    writers.map(w=>{const st=g.docs[w].stories[owner];const see=all||mineDone||w===ME.email;return see?`<div class="story"><div class="by">${w===ME.email?'Your story':'by '+E(nameOf(g,w))} · ${(st.words||0).toLocaleString()} words</div><h4>${E(st.title||'Untitled')}</h4><div class="tx">${ES.clean(st.html||'')}</div>${w===ME.email&&!(g.def.kind==='challenge'&&w===g.def.host)?`<button class="keep" data-o="${E(owner)}">Keep it in my studio</button>`:''}</div>`:`<div class="sealed">${E(nameOf(g,w))} has finished a story. It opens when you finish yours.</div>`}).join('')+'</div></div>'}}
+ if(me){const at=G.sentAt(g.id);html+=`<p class="hint" id="sendSt">${at?'✓ Everything you’ve written here has been sent ('+ES.when(at).toLowerCase()+' '+new Date(at).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})+').':'Not sent yet. <button class="btn quiet" id="sendNow" style="min-height:36px;padding:0 14px;margin:0 0 0 8px">Send now</button>'}</p>`}
+ html+='</div>';W.innerHTML=html;wireSignIn();$('bk').onclick=()=>{location.hash=''};
+ const sp=$('stopNow');if(sp)sp.onclick=async()=>{if(sp.dataset.sure!=='1'){sp.dataset.sure='1';sp.textContent='Tap again: this ends the game for both of you';return}await saveMine(g.id,d=>{d.stopAfter=1});scrollTo(0,0);draw();const ok=await push(g.id);toast(ok?'The stories are open.':NOTSENT)};
+ const sn=$('sendNow');if(sn)sn.onclick=async()=>{sn.disabled=true;sn.textContent='Sending…';try{if(!G.ME)G.ME=ME=await D.me()}catch(e){}const ok=await push(g.id);if(ok){toast('Sent.');draw()}else{sn.disabled=false;sn.textContent='Send now';$('sendSt').insertAdjacentHTML('beforeend','<br><span class="wmsg">Google said: '+E(G.lastErr||'unknown problem')+'</span>')}};
+ const j=$('join');if(j)j.onclick=async()=>{if(!ready()){toast('Connect Google first.');return}const host=g.docs[(g.def.host||'').toLowerCase()];await G.pin(g.def.host);
+  await ES.put('wing',g.id,G.newDoc((host&&host.game)||g.def,{logline:null,stories:{}}));await push(g.id);draw()};
+ const llb=$('ll');if(llb)llb.addEventListener('input',()=>ES.prefs.set('ll:'+g.id,llb.value));
+ const sl=$('sendLl');if(sl)sl.onclick=async()=>{const t=$('ll').value.trim();if(t.length<8){toast('Write a sentence or two first.');return}ES.prefs.set('ll:'+g.id,null);await saveMine(g.id,d=>{d.logline={text:t,at:new Date().toISOString()}});draw();{const sent=await push(g.id);toast(sent?'Logline sent.':NOTSENT);if(!sent)draw()}};
+ W.querySelectorAll('.keep').forEach(b=>b.onclick=async()=>{const st=me.stories[b.dataset.o];await ES.newProject({title:st.title||'A logline story',kind:'short',emoji:'✒️',chapters:[{title:'',html:st.html}]});b.textContent='Kept ✓';b.disabled=true;toast('It’s on your shelf at Home.')});
+ if(s.k==='story')wireEditor(g,s.from)}
+function drawCollab(g){const s=cstate(g);const o=G.other(g);const hd=g.docs[g.def.host];const p=G.projectFor(g.id);const t=(p&&p.title)||(hd&&hd.project&&hd.project.title)||g.def.title||'A shared project';
+ let html=`<div class="gv"><button class="back" id="bk">← The Guild</button><h2>${E(t)}</h2><div class="who">Writing together · You · ${E(nameOf(g,o))}</div>`;
+ if(!ready())html+=signInCard();
+ if(s.k==='invite')html+=`<div class="wcard"><h2>${E(nameOf(g,o))} invited you to write this together</h2><p>You’ll get your own copy on your shelf at Home. Whatever either of you writes shows up for the other, and anything replaced is kept in Earlier versions.</p><button class="btn ghost" id="cjoin">Join and open it</button><p class="wmsg" id="cjMsg"></p></div>`;
+ else{html+=`<div class="wcard"><h2>${E(s.t)}</h2><p>${s.k==='on'||s.k==='wait'?'Changes go back and forth about once a minute while the project is open. If you both change the same chapter at once, the newest change wins and the other is kept in Earlier versions.':''}</p><div class="cacts">${p?`<a class="btn ghost" href="project.html#${E(p.id)}">Open the project</a>`:''}${s.k==='on'||s.k==='wait'?'<button class="btn quiet" id="cleave">Stop writing together</button>':''}</div></div>`}
+ html+='</div>';W.innerHTML=html;wireSignIn();$('bk').onclick=()=>{location.hash=''};
+ const cj=$('cjoin');if(cj)cj.onclick=async()=>{if(!ready()){toast('Connect Google first.');return}cj.disabled=true;try{const pid=await G.joinCollab(g.id);location.href='project.html#'+pid}catch(e){cj.disabled=false;$('cjMsg').textContent=e.message}};
+ const cl=$('cleave');if(cl)cl.onclick=async()=>{if(cl.dataset.sure!=='1'){cl.dataset.sure='1';cl.textContent='Tap again to stop. Your copy stays yours.';return}await G.leaveCollab(g.id);toast('Stopped. The project stays on your shelf.');draw()}}
+function wireEditor(g,from){const wed=$('wed'),wt=$('wtitle');let t;const wc=()=>{$('wwc').textContent=ES.words(ES.textOf(wed.innerHTML)).toLocaleString()+' words'};wc();
+ const save=()=>{clearTimeout(t);$('wst').textContent='Saving…';t=setTimeout(async()=>{await saveMine(g.id,d=>{d.stories=d.stories||{};const prev=d.stories[from]||{};d.stories[from]={...prev,title:wt.textContent.trim(),html:ES.clean(wed.innerHTML),words:ES.words(ES.textOf(wed.innerHTML)),done:false,at:new Date().toISOString()}});$('wst').textContent='Saved';G.pushSoon(g.id)},800)};
+ wed.addEventListener('input',()=>{if(!wed.firstElementChild||wed.firstChild.nodeType===3)document.execCommand('formatBlock',false,'p');wc();save()});wt.addEventListener('input',save);
+ wt.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();wed.focus()}});
+ wed.addEventListener('paste',e=>{e.preventDefault();const tx=(e.clipboardData||window.clipboardData).getData('text/plain');document.execCommand('insertHTML',false,tx.split(/\n+/).filter(x=>x.trim()).map(x=>'<p>'+E(x)+'</p>').join(''))});
+ document.querySelectorAll('[data-cmd]').forEach(b=>{b.onmousedown=e=>e.preventDefault();b.onclick=()=>document.execCommand(b.dataset.cmd)});
+ $('brk').onmousedown=e=>e.preventDefault();$('brk').onclick=()=>{document.execCommand('insertHTML',false,'<p class="brk">⁂</p><p><br></p>');save()};
+ $('fin').onclick=async()=>{const w=ES.words(ES.textOf(wed.innerHTML));if(w<20){toast('Write a little more first.');return}clearTimeout(t);
+  await saveMine(g.id,d=>{d.stories=d.stories||{};d.stories[from]={title:wt.textContent.trim(),html:ES.clean(wed.innerHTML),words:w,done:true,at:new Date().toISOString()}});
+  ES.logWords(w);scrollTo(0,0);draw();{const sent=await push(g.id);toast(sent?'Finished and sent.':NOTSENT);if(!sent)draw()}}}
+/* ---------- choosing a person (always exactly one) ---------- */
+const isEmail=v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+function people(added){const out={};const pt=G.partners();for(const [e,n] of Object.entries(pt))out[e]=n+' ('+e+')';
+ if(!G.kidOnly){for(const e of ES.settings.shareWith||[])out[e]=out[e]||e;for(const e of added)out[e]=out[e]||e}
+ delete out[ME.email];return out}
+function drawPeople(box,added,pick){const L=people(added);const ks=Object.keys(L);
+ $(box).innerHTML=ks.length?ks.map(e=>`<label><input type="radio" name="${box}" value="${E(e)}" ${pick===e?'checked':''}> ${E(L[e])}</label>`).join(''):`<span class="hint" style="margin:0">${G.kidOnly?'When Ella invites you to a game or a project, you can invite her back from here.':'Add the person you’d like to write with.'}</span>`}
+const picked=box=>{const r=document.querySelector(`input[name=${box}]:checked`);return r?r.value:null};
+function needSignIn(){if(ready()&&ME)return false;draw();const c=$('gsi');if(c){c.scrollIntoView({block:'center',behavior:'smooth'});$('gsiMsg').textContent='Sign in with Google first. Then you can invite someone.'}else toast('Still connecting to Google. Try again in a moment.');return true}
+function wireAdd(inp,btn,msg,box,added){$(btn).onclick=()=>{const v=$(inp).value.trim().toLowerCase();if(!isEmail(v)){$(msg).textContent='That doesn’t look like an email address.';return}if(v===ME.email){$(msg).textContent='That’s you!';return}added.push(v);$(inp).value='';$(msg).textContent='';drawPeople(box,added,v)};
+ $(inp).onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$(btn).click()}}}
+let gAdded=[],cAdded=[];
+function openSwap(){if(needSignIn())return;gAdded=[];$('gTitle').value='';$('gMsg').textContent='';$('gAddRow').hidden=G.kidOnly;drawPeople('gPlayers',gAdded,null);$('dlg').showModal()}
+wireAdd('gAdd','gAddBtn','gMsg','gPlayers',gAdded);
+$('gCancel').onclick=()=>$('dlg').close();
+$('gCreate').onclick=async()=>{const who=picked('gPlayers');if(!who){$('gMsg').textContent='Choose who you’re playing with.';return}
+ const gid='g_'+ES.id();const rounds=document.querySelector('input[name=rounds]:checked').value;const now=new Date().toISOString();const nm=G.partners()[who]||'';
+ const game={id:gid,kind:'logline-swap',title:$('gTitle').value.trim(),host:ME.email,players:[{email:ME.email,name:G.myName()},{email:who,name:nm}],rounds,created:now};
+ await ES.put('wing',gid,G.newDoc(game,{logline:null,stories:{}}));$('dlg').close();
+ location.hash='g='+encodeURIComponent(gid);if(await push(gid))toast('Game started. They’ll see it next time they open the Guild.')};
+function openCollab(pid){if(needSignIn())return;cAdded=[];$('cMsg').textContent='';$('cAddRow').hidden=G.kidOnly;
+ const Ps=ES.cached('projects').filter(p=>!p.collab&&p.status!=='finished').sort((a,b)=>(b.updated||'').localeCompare(a.updated||''));
+ $('cProj').innerHTML=Ps.length?Ps.map(p=>`<option value="${E(p.id)}" ${p.id===pid?'selected':''}>${E((p.emoji||'')+' '+p.title)}</option>`).join(''):'<option value="">No projects to share yet</option>';
+ drawPeople('cPlayers',cAdded,null);$('cdlg').showModal()}
+wireAdd('cAdd','cAddBtn','cMsg','cPlayers',cAdded);
+$('cCancel').onclick=()=>$('cdlg').close();
+$('cCreate').onclick=async()=>{const pid=$('cProj').value,who=picked('cPlayers');if(!pid){$('cMsg').textContent='Start a project at Home first.';return}if(!who){$('cMsg').textContent='Choose who you’re writing with.';return}
+ const b=$('cCreate');b.disabled=true;try{const gid=await G.startCollab(pid,who,(G.partners()[who]||'').split(' ')[0]);$('cdlg').close();location.hash='g='+encodeURIComponent(gid);toast('Invitation sent. They’ll see it next time they open the Guild.')}catch(e){$('cMsg').textContent=e.message||'That didn’t work. Try again.'}b.disabled=false};
+/* ---------- Same Story, Twice ---------- */
+const DECK=['A dragon who is afraid of fire has to light the beacon that saves her village.','A girl finds a letter addressed to her, postmarked fifty years before she was born.','The last bookshop in the city has one customer left, and he never buys anything.','A spy is sent to a school for spies, but the hardest test is making a real friend.','Two sisters find a map in the attic that leads somewhere that isn’t on any other map.','A boy can hear what houses are thinking. The new house on his street is afraid.','A detective cat has one night to find out who stole the moon from the night sky.','The museum’s statues come alive at midnight, and one of them wants to leave for good.','A girl swaps lives with her reflection for a day, and the reflection doesn’t want to swap back.','A lighthouse keeper receives a message in a bottle that answers a question she never said out loud.','On the first day of winter, everyone in town wakes up with someone else’s memories.','A young witch fails her broom test and has to find another way to fly.','A boy inherits a clock that runs backwards, and every time it chimes, he loses a day.','The new girl at school says she’s from the future. Nobody believes her until the fire drill.','A knight and a dragon are forced to share a cottage during the worst storm in a hundred years.','A girl discovers that the stray dog she has been feeding is actually a prince under a curse.','The library has a rule: never open the book with the red ribbon. Someone just did.','A ghost is tired of haunting and wants a job instead.','Every year one child is chosen to visit the island. This year it’s you, and nobody has ever come back to say what’s there.','A robot gardener has to keep one rose alive after the rest of the world has forgotten flowers.'];
+const LIM={short:[300,500],long:[750,1000]};
+const twDone=(d,w)=>!!(d&&d[w]&&d[w].done);
+const twLatest=(d,w)=>{const r=(d&&d[w]&&d[w].revs)||[];return r[r.length-1]||{}};
+function twState(g){const me=g.docs[ME.email],o=G.other(g),od=o&&g.docs[o];
+ if(!me)return {k:'join',t:nameOf(g,g.def.host)+' invited you. Tap to join.',turn:true};
+ if(!twDone(me,'short'))return {k:'short',t:'Your turn: the 500-word telling',turn:true};
+ if(!twDone(me,'long'))return {k:'long',t:'Your turn: the 1,000-word telling',turn:true};
+ if(!o)return {k:'done',t:'Finished. Both tellings are in.'};
+ if(!twDone(od,'long'))return {k:'wait',t:'Waiting for '+nameOf(g,o)+' to finish'};
+ return {k:'done',t:'Finished. Read all four tellings!'}}
+const twWords=html=>ES.words(ES.textOf(html||''));
+function storyCard(d,w,mine,g){const t=d[w]||{};const revs=(t.revs||[]).filter((r,i)=>!(r.draft&&i===t.revs.length-1));if(!revs.length)return '';const k=(mine?'me':'o')+w;const i=Math.min(SEL[k]??revs.length-1,revs.length-1);const r=revs[i];
+ return `<div class="story"><div class="by">${w==='short'?'The 500-word telling':'The 1,000-word telling'} · ${(r.words||0).toLocaleString()} words</div>${revs.length>1?`<select class="vsel" data-k="${k}">${revs.map((x,j)=>`<option value="${j}" ${j===i?'selected':''}>${j?'Revision '+j:'Original'} · ${E(ES.when(x.at))}</option>`).join('')}</select>`:''}<h4>${E(r.title||'Untitled')}</h4><div class="tx">${ES.clean(r.html||'')}</div>${mine?`<button class="rev" data-w="${w}">Revise this telling</button>${w==='long'?'<button class="rev keep2">Keep it in my studio</button>':''}`:''}</div>`}
+const SEL={};
+function drawTwice(g){const s=twState(g);const o=G.other(g);const me=g.docs[ME.email];
+ let html=`<div class="gv"><button class="back" id="bk">← The Guild</button><h2>${E(g.def.title||'Same Story, Twice')}</h2><div class="who">${o?'You · '+E(nameOf(g,o)):'Just you'} · Same Story, Twice</div>`;
+ if(!ready()&&o)html+=signInCard();
+ html+=`<div class="prompt"><small>The prompt</small>${E(g.def.prompt||'')}</div>`;
+ const editing=me&&(s.k==='short'||s.k==='long'||(me._edit&&me[me._edit]));const which=s.k==='short'||s.k==='long'?s.k:(me&&me._edit);
+ if(s.k==='join')html+=`<div class="wcard"><h2>${E(nameOf(g,g.def.host))} invited you to Same Story, Twice</h2><p>You both tell this story in 500 words or fewer, then again in 1,000. When you’re both done, you read all four.</p><button class="btn ghost" id="join">Join</button></div>`;
+ else if(editing){const L=LIM[which];const cur=twLatest(me,which);
+  html+=`<ol class="steps2" aria-label="Progress"><li class="${twDone(me,'short')?'done':'now'}">Tell it in 500 words or fewer</li><li class="${twDone(me,'long')?'done':(which==='long'?'now':'')}">Tell it again in 1,000 words or fewer</li></ol>`;
+  if(which==='long'&&!me._edit){const sh=twLatest(me,'short');html+=`<details class="prev" open><summary>Your 500-word telling, to work from</summary><h4 style="font:400 20px 'IM Fell English',serif;margin:10px 0 6px">${E(sh.title||'')}</h4>${ES.clean(sh.html||'')}</details>`}
+  if(me._edit)html+=`<p class="hint">You’re revising your ${which==='short'?'500':'1,000'}-word telling. The earlier version stays saved, and you can switch between them afterward.</p>`;
+  html+=`<div class="wed-wrap"><div class="edbar"><div class="fmt"><button class="tb b" data-cmd="bold" title="Bold">B</button><button class="tb i" data-cmd="italic" title="Italic">I</button><button class="tb u" data-cmd="underline" title="Underline">U</button><button class="tb" id="brk" title="Scene break">⁂</button></div><span class="cnt" id="twc" style="margin-left:auto"></span></div>
+  <div class="paper"><div id="wtitle" contenteditable="true" spellcheck="true" data-ph="Title">${E(cur.title||(which==='long'?twLatest(me,'short').title||'':''))}</div><div id="wed" contenteditable="true" spellcheck="true" data-ph="${which==='short'?'Tell the whole story in 500 words or fewer…':'Now tell it again, with room for more…'}">${ES.clean(cur.html||'')}</div></div>
+  <div class="wfoot"><span id="wst">Your telling saves as you write.</span><span>${L[0].toLocaleString()}–${L[1].toLocaleString()} words</span>${me._edit?'<button class="btn quiet" id="twCancel">Stop revising</button>':''}<button class="btn ghost" id="fin">${me._edit?'Save this version':'I’m finished'}</button></div></div>`}
+ if(me&&twDone(me,'short')&&!editing||s.k==='done'||s.k==='wait'){
+  if(s.k==='wait')html+=`<div class="wcard"><h2>Waiting</h2><p>${E(s.t)}. Their tellings open here when they’re done.</p></div>`;
+  const blk=(d,mine,name)=>{const a=twLatest(d,'short').words||0,b=twLatest(d,'long').words||0;return `<div class="tw"><h3 class="who">${E(name)}</h3>${a&&b&&twDone(d,'long')?`<p class="ratio">Same story, ${(b/a).toFixed(1)}× the room.</p>`:''}<div class="cols">${storyCard(d,'short',mine,g)}${twDone(d,'long')?storyCard(d,'long',mine,g):''}</div></div>`};
+  if(!editing)html+='<h3 style="font:400 26px \'IM Fell English\',serif;margin:30px 0 12px">'+(s.k==='done'?'The tellings':'So far')+'</h3>'+blk(me,true,'Yours');
+  if(o&&!editing){const od=g.docs[o];if(twDone(od,'long'))html+=s.k==='done'?blk(od,false,nameOf(g,o)+'’s'):`<div class="sealed">${E(nameOf(g,o))} has finished. Their tellings open when you finish yours.</div>`}}
+ if(me){const at=G.sentAt(g.id);if(o)html+=`<p class="hint">${at?'✓ Everything you’ve written here has been sent.':'Not sent yet. <button class="btn quiet" id="sendNow" style="min-height:36px;padding:0 14px;margin:0 0 0 8px">Send now</button>'}</p>`}
+ html+='</div>';W.innerHTML=html;wireSignIn();$('bk').onclick=()=>{location.hash=''};
+ const j=$('join');if(j)j.onclick=async()=>{if(!ready()){toast('Connect Google first.');return}await G.pin(g.def.host);await ES.put('wing',g.id,G.newDoc(g.docs[g.def.host].game||g.def,{short:null,long:null}));await push(g.id);draw()};
+ W.querySelectorAll('.vsel').forEach(x=>x.onchange=()=>{SEL[x.dataset.k]=+x.value;drawTwice(G.games('twice').find(y=>y.id===g.id))});
+ W.querySelectorAll('.rev:not(.keep2)').forEach(b=>b.onclick=async()=>{const w=b.dataset.w;await saveMine(g.id,d=>{const last=twLatest(d,w);d[w].revs.push({title:last.title,html:last.html,words:last.words,at:new Date().toISOString(),draft:true});d._edit=w});scrollTo(0,0);draw()});
+ const kp=W.querySelector('.keep2');if(kp)kp.onclick=async()=>{const r=twLatest(me,'long');await ES.newProject({title:r.title||'Same Story, Twice',kind:'short',emoji:'🪶',chapters:[{title:'',html:r.html}]});kp.textContent='Kept ✓';kp.disabled=true;toast('It’s on your shelf at Home.')};
+ const sn=$('sendNow');if(sn)sn.onclick=async()=>{sn.disabled=true;const ok=await push(g.id);toast(ok?'Sent.':NOTSENT);draw()};
+ const tc=$('twCancel');if(tc)tc.onclick=async()=>{await saveMine(g.id,d=>{const w=d._edit;const r=d[w].revs;if(r.length>1&&r[r.length-1].draft)r.pop();delete d._edit});draw()};
+ if(editing)wireTwice(g,which)}
+function wireTwice(g,which){const wed=$('wed'),wt=$('wtitle');const L=LIM[which];let t;
+ const cnt=()=>{const n=twWords(wed.innerHTML);const c=$('twc');c.textContent=n.toLocaleString()+' / '+L[1].toLocaleString()+' words';c.className='cnt'+(n>L[1]?' over':n>=L[1]*.9?' near':'');return n};cnt();
+ const put=(d,extra)=>{d[which]=d[which]||{revs:[],done:false};const r=d[which].revs;const v={title:wt.textContent.trim(),html:ES.clean(wed.innerHTML),words:twWords(wed.innerHTML),at:new Date().toISOString(),...(extra||{})};
+  if(!r.length)r.push(v);else{const last=r[r.length-1];if(!d[which].done||last.draft)r[r.length-1]={...v,draft:last.draft&&!(extra&&extra.final)};else r.push(v)}};
+ const save=()=>{clearTimeout(t);$('wst').textContent='Saving…';t=setTimeout(async()=>{await saveMine(g.id,d=>put(d));$('wst').textContent='Saved';G.pushSoon(g.id)},800)};
+ wed.addEventListener('input',()=>{if(!wed.firstElementChild||wed.firstChild.nodeType===3)document.execCommand('formatBlock',false,'p');cnt();save()});wt.addEventListener('input',save);
+ wt.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();wed.focus()}});
+ wed.addEventListener('paste',e=>{e.preventDefault();const tx=(e.clipboardData||window.clipboardData).getData('text/plain');document.execCommand('insertHTML',false,tx.split(/\n+/).filter(x=>x.trim()).map(x=>'<p>'+E(x)+'</p>').join(''))});
+ document.querySelectorAll('[data-cmd]').forEach(b=>{b.onmousedown=e=>e.preventDefault();b.onclick=()=>document.execCommand(b.dataset.cmd)});
+ $('brk').onmousedown=e=>e.preventDefault();$('brk').onclick=()=>{document.execCommand('insertHTML',false,'<p class="brk">⁂</p><p><br></p>');save()};
+ $('fin').onclick=async()=>{const n=cnt();if(n>L[1]){toast('That’s '+(n-L[1]).toLocaleString()+' words over. Trim it to '+L[1].toLocaleString()+' or fewer.');return}if(n<L[0]){toast('A little more first: at least '+L[0].toLocaleString()+' words.');return}clearTimeout(t);
+  const first=!twDone(mine()[g.id],which);await saveMine(g.id,d=>{put(d,{final:true});d[which].done=true;delete d._edit});if(first)ES.logWords(n);scrollTo(0,0);draw();const sent=await push(g.id);if(!sent)toast(NOTSENT);else toast(which==='short'?'Now tell it again in 1,000 words.':'Both tellings are in!');ES.badges.checkAndShow()}}
+let tAdded=[];
+function openTwice(){if(needSignIn())return;tAdded=[];$('tMsg').textContent='';$('tPrompt').value='';$('tAddRow').hidden=G.kidOnly;drawPeople('tPlayers',tAdded,null);document.querySelector('input[name=tPlayers][value=""]').checked=true;$('tdlg').showModal()}
+wireAdd('tAdd','tAddBtn','tMsg','tPlayers',tAdded);
+$('tDeck').onclick=()=>{$('tPrompt').value=DECK[Math.floor(Math.random()*DECK.length)]};
+$('tCancel').onclick=()=>$('tdlg').close();
+$('tCreate').onclick=async()=>{const pr=$('tPrompt').value.trim();if(pr.length<8){$('tMsg').textContent='Write a prompt, or tap Give me a prompt.';return}const who=(document.querySelector('input[name=tPlayers]:checked')||{}).value||'';
+ const gid='t_'+ES.id(),now=new Date().toISOString();const players=[{email:ME.email,name:G.myName()}];if(who)players.push({email:who,name:G.partners()[who]||''});
+ const game={id:gid,kind:'twice',title:pr.length>44?pr.slice(0,42).replace(/\s+\S*$/,'')+'…':pr,prompt:pr,host:ME.email,players,created:now};
+ await ES.put('wing',gid,G.newDoc(game,{short:null,long:null}));$('tdlg').close();location.hash='g='+encodeURIComponent(gid);if(who){const ok=await push(gid);toast(ok?'Started. They’ll see it next time they open the Guild.':NOTSENT)}};
+/* challenges */
+function openChal(pid){if(needSignIn())return;$('kMsg').textContent='';const used=new Set(G.challenges().map(c=>c.pid));
+ const Ps=ES.cached('projects').filter(p=>!p.collab&&!used.has(p.id)).sort((a,b)=>(b.updated||'').localeCompare(a.updated||''));
+ $('kProj').innerHTML=Ps.length?Ps.map(p=>`<option value="${E(p.id)}" ${p.id===pid?'selected':''}>${E((p.emoji||'')+' '+p.title)}</option>`).join(''):'<option value="">No stories to use yet</option>';
+ $('kLl').value='';$('kdlg').showModal()}
+$('kCancel').onclick=()=>$('kdlg').close();
+$('kCreate').onclick=async()=>{const pid=$('kProj').value,ll=$('kLl').value.trim();if(!pid){$('kMsg').textContent='Write a story at Home first.';return}if(ll.length<8){$('kMsg').textContent='Write the logline in a sentence or two.';return}
+ const cid=await G.newChallenge(pid,ll);$('kdlg').close();draw();openInvite(cid)};
+let iAdded=[],iFor=null;
+function openInvite(cid){if(needSignIn())return;iFor=cid;iAdded=[];$('iMsg').textContent='';$('iAddRow').hidden=G.kidOnly;const c=G.challenges().find(x=>x.id===cid);const p=c&&ES.cached('projects').find(x=>x.id===c.pid);
+ $('iWhat').textContent='They’ll write their own story from your logline for “'+((p&&p.title)||'your story')+'”. Each person you invite plays with you on their own.';
+ const already=new Set(G.games('challenge').filter(g=>g.def.challenge===cid).map(g=>G.other(g)));drawPeople('iPlayers',iAdded,null);
+ document.querySelectorAll('input[name=iPlayers]').forEach(r=>{if(already.has(r.value)){r.disabled=true;r.parentNode.style.opacity=.5}});$('idlg').showModal()}
+wireAdd('iAdd','iAddBtn','iMsg','iPlayers',iAdded);
+$('iCancel').onclick=()=>$('idlg').close();
+$('iSend').onclick=async()=>{const who=picked('iPlayers');if(!who){$('iMsg').textContent='Choose who to invite.';return}const b=$('iSend');b.disabled=true;
+ try{await G.inviteChallenge(iFor,who,(G.partners()[who]||'').split(' ')[0]);$('idlg').close();toast('Invitation sent. They’ll see it next time they open the Guild.');draw()}catch(e){$('iMsg').textContent=e.message||'That didn’t work. Try again.'}b.disabled=false};
+addEventListener('hashchange',draw);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)G.pushPending();else refresh()});
+setInterval(()=>{if(!document.hidden&&!typing()&&!document.querySelector('dialog[open]'))refresh()},60000);
+ES.ready.then(async()=>{if(ready()){try{G.ME=await D.me();ME=G.ME}catch(e){}}draw();refresh()});
+}
+</script>
+
+</body>
+</html>
