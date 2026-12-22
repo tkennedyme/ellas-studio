@@ -321,17 +321,17 @@ h2.sec{font:400 26px "IM Fell English",serif;margin:30px 0 12px}
 dialog.wd select{width:100%;background:hsl(calc(var(--hw) + -3.5) calc(25.0% * var(--sw)) 6.3%);border:1px solid var(--line);border-radius:8px;padding:10px 12px;color:var(--text);font:17px "EB Garamond",serif}
 .cacts{display:flex;gap:10px;flex-wrap:wrap}
 @media(max-width:900px){.app{grid-template-rows:auto minmax(0,1fr)}}
-/* the five activities: tiles like the projects on Home */
-.acts5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px;margin:0 0 40px}
-.act{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;aspect-ratio:4/5;padding:14px 8px;border-radius:6px;cursor:pointer;color:var(--text);font:inherit;text-align:center;
+/* the activities: tiles like the projects on Home */
+.acts5{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px;margin:0 0 40px}
+.act{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;aspect-ratio:1/1;padding:14px 8px;border-radius:6px;cursor:pointer;color:var(--text);font:inherit;text-align:center;
  background:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(255,240,210,.08),transparent 70%),linear-gradient(180deg,color-mix(in srgb,var(--m) 40%,hsl(calc(var(--hw) + -3.5) calc(19.0% * var(--sw)) 8.2%)),color-mix(in srgb,var(--m) 26%,hsl(calc(var(--hw) + -3.5) calc(19.0% * var(--sw)) 8.2%)));
  border:1px solid color-mix(in srgb,var(--m) 55%,hsl(calc(var(--hw) + -3.5) calc(19.0% * var(--sw)) 8.2%));box-shadow:0 10px 24px rgba(0,0,0,.35);transition:box-shadow .2s,transform .2s}
 .act .art{width:104px;height:104px;border-radius:50%;display:grid;place-items:center;flex:none;background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--m) 55%,hsl(calc(var(--hw) + 4.0) calc(25.0% * var(--sw)) 6.3%)),color-mix(in srgb,var(--m) 25%,hsl(calc(var(--hw) + 4.0) calc(21.7% * var(--sw)) 4.5%)));box-shadow:inset 0 3px 10px rgba(0,0,0,.45)}
 .act .art svg{width:80px;height:80px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5))}
-.act h3{margin:0;font:600 19px/1.15 "EB Garamond",serif;min-height:2.3em;display:flex;align-items:center;text-wrap:balance}
+.act h3{margin:0;font:600 19px/1.15 "EB Garamond",serif;text-wrap:balance}
 .act:active{box-shadow:0 0 0 1px rgba(170,120,210,.55),0 0 22px rgba(150,100,190,.4)}.act:focus-visible{outline:2px solid var(--brass);outline-offset:3px}
 @media(hover:hover){.act:hover{transform:translateY(-2px);box-shadow:0 0 0 1px rgba(170,120,210,.55),0 0 22px rgba(150,100,190,.4)}}
-@media(max-width:900px){.acts5{gap:14px}.act .art{width:96px;height:96px}.act .art svg{width:74px;height:74px}}
+@media(max-width:900px){.acts5{gap:20px}.act .art{width:96px;height:96px}.act .art svg{width:74px;height:74px}}
 @media(max-width:700px){.acts5{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
@@ -473,7 +473,7 @@ const ART=(()=>{const defs=`<defs><linearGradient id="gA" x1="0" y1="0" x2="1" y
 const statNums=s=>`<div class="nums"><div><b>${(s.today||0).toLocaleString()}</b><span>words today</span></div><div><b>${(s.week||0).toLocaleString()}</b><span>words this week</span></div><div><b>${s.days||0}</b><span>days written this week</span></div><div><b>${s.streak||0}</b><span>day streak</span></div><div><b>${(s.minutes||0).toLocaleString()}</b><span>minutes this week</span></div><div><b>${(s.total||0).toLocaleString()}</b><span>words in all</span></div><div><b>${s.writing||0}</b><span>projects going</span></div><div><b>${s.finished||0}</b><span>finished works</span></div></div>`;
 function draw(){ME=G.ME;const h=(location.hash||'').replace(/^#/,'');if(h.startsWith('g=')&&ME)return drawGame(decodeURIComponent(h.slice(2)));
  let html='';if(!ready())html+=signInCard();
- html+='<div class="acts5">'+[['cSwap','crimson','swap','Logline swap'],['cChal','navy','duel','Logline challenge'],['cTwice','plum','twice','Same Story, Twice'],['cCollab','green','pair','Write together'],['cStats','ochre','stats','Writing stats']].map(([id,c,art,t])=>`<button class="act" id="${id}" style="--m:${ES.H[c][1]}"><span class="art">${ART[art]}</span><h3>${t}</h3></button>`).join('')+'</div>';
+ html+='<div class="acts5">'+[['cSwap','crimson','swap','Logline swap'],['cTwice','plum','twice','Same Story, Twice'],['cCollab','green','pair','Write together'],['cStats','ochre','stats','Writing stats']].map(([id,c,art,t])=>`<button class="act" id="${id}" style="--m:${ES.H[c][1]}"><span class="art">${ART[art]}</span><h3>${t}</h3></button>`).join('')+'</div>';
  /* everything under way in one place, her turn first; an activity with nothing going takes no room */
  if(ME){const now=[],fin=[];const put=(turn,done,h)=>(done?fin:now).push([turn?0:1,h]);
   const card=(g,href,kind,title,who,s)=>put(s.turn,s.k==='done',`<a class="game" href="${href}"><div class="gk">${kind}</div><h3>${E(title)}</h3><div class="gp">${who}</div><div class="gs${s.turn?' turn':''}">${E(s.t)}</div></a>`);
@@ -490,7 +490,7 @@ function draw(){ME=G.ME;const h=(location.hash||'').replace(/^#/,'');if(h.starts
  html+='<h2 class="sec" id="statsSec">Writing stats</h2><div class="stats"><div class="scard"><h3>You</h3>'+statNums(G.myStats())+(ME?`<label class="sharetog"><input type="checkbox" id="shareStats" ${G.statsOn()?'checked':''}> Share my stats with the people I write with</label>`:'')+'</div>'+
   (ME?G.friendsStats().map(f=>`<div class="scard"><h3>${E(f.name)}<small>updated ${E(ES.when(f.updated).toLowerCase())}</small></h3>${statNums(f.stats)}${f.trophies&&Object.keys(f.trophies).length?`<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:14px" title="${E(f.name)}’s Trophy Case">${Object.entries(f.trophies).map(([t,n])=>`<span style="display:inline-flex;align-items:center;font-size:14px;color:var(--muted)">${ES.badges.svg(t,34)}${n>1?'×'+n:''}</span>`).join('')}</div>`:''}</div>`).join(''):'')+'</div>';
  W.innerHTML=html;wireSignIn();
- $('cSwap').onclick=openSwap;$('cTwice').onclick=openTwice;$('cChal').onclick=()=>openChal();W.querySelectorAll('.kinv').forEach(b=>b.onclick=()=>openInvite(b.dataset.c));$('cCollab').onclick=()=>openCollab();$('cStats').onclick=()=>$('statsSec').scrollIntoView({behavior:'smooth',block:'start'});
+ $('cSwap').onclick=openSwap;$('cTwice').onclick=openTwice;W.querySelectorAll('.kinv').forEach(b=>b.onclick=()=>openInvite(b.dataset.c));$('cCollab').onclick=()=>openCollab();$('cStats').onclick=()=>$('statsSec').scrollIntoView({behavior:'smooth',block:'start'});
  const ss=$('shareStats');if(ss)ss.onchange=async()=>{ES.prefs.set('guild:stats',ss.checked);if(ss.checked){await G.pushStats();toast('Your stats are shared.')}else toast('Your stats stay private from now on.')};
  if(h.startsWith('challenge=')){const pid=decodeURIComponent(h.slice(10));history.replaceState(null,'',location.pathname);openChal(pid)}
  if(h.startsWith('collab=')){const pid=decodeURIComponent(h.slice(7));history.replaceState(null,'',location.pathname);openCollab(pid)}}
