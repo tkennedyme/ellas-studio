@@ -88,6 +88,8 @@ The visible name is now **The Guild**. Internal keys are unchanged.
 - `kind: "twice"` (Same Story, Twice): `game.prompt` is the prompt; 1 player (solo, never on Drive) or 2. Each
   file has `short` and `long`: `{done, revs:[{title, html, words, at, draft?}]}`. `revs[0]` is the original;
   later entries are revisions (a trailing `draft:true` entry is still being edited; don't show it). Limits: short
-  300–500 words, long 750–1,000, titles not counted. The other player's tellings stay hidden until your long one
-  is done.
+  300–500 words, long 750–1,000, titles not counted. Each writer picks their
+  own order: `first: "short" | "long"` at the top of their own file (missing means short). The two players can
+  differ. A player is finished only when both `short.done` and `long.done` are true (don't test `long` alone);
+  the other player's tellings stay hidden until you have finished both of yours.
 - Stats files may carry `trophies: {<badgeType>: count}` when a kid chose to share their Trophy Case.
