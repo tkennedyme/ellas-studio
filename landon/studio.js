@@ -18,8 +18,11 @@ ES.id=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 ES.words=t=>(String(t).match(/[A-Za-z0-9À-ɏ’'\-]+/g)||[]).length;
 ES.today=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 ES.textOf=html=>{const d=document.createElement('div');d.innerHTML=html||'';d.querySelectorAll('p,div,br').forEach(n=>n.after(' '));return d.textContent.replace(/\s+/g,' ').trim()};
-/* only b/i/u/p/br survive: everything imported or pasted is cleaned */
-ES.clean=html=>{const d=document.createElement('div');d.innerHTML=html||'';const walk=n=>{[...n.childNodes].forEach(c=>{if(c.nodeType===1){walk(c);const t=c.tagName.toLowerCase();const keep={b:1,i:1,u:1,p:1,br:1,strong:'b',em:'i'}[t];if(!keep){c.replaceWith(...c.childNodes)}else{if(keep!==1){const r=document.createElement(keep);r.append(...c.childNodes);c.replaceWith(r)}else{[...c.attributes].forEach(a=>{if(!(t==='p'&&a.name==='class'&&/^(brk|list)$/.test(a.value)))c.removeAttribute(a.name)})}}}else if(c.nodeType!==3)c.remove()})};walk(d);return d.innerHTML};
+/* only b/i/u/p/br survive: everything imported or pasted is cleaned. Safari writes some bold, italic and underline
+   as a style (<span style="font-weight:bold">, or a bold style on an <i>), so those become tags instead of vanishing */
+const styleTags=(c,t)=>{if(t==='p'||t==='div'||t==='br'||!c.getAttribute('style'))return [];const s=c.style,w=s.fontWeight,o=[];
+ if(t!=='b'&&t!=='strong'&&(/^bold/.test(w)||+w>=600))o.push('b');if(t!=='i'&&t!=='em'&&/italic|oblique/.test(s.fontStyle))o.push('i');if(t!=='u'&&/underline/.test(s.textDecorationLine||s.textDecoration))o.push('u');return o};
+ES.clean=html=>{const d=document.createElement('div');d.innerHTML=html||'';const walk=n=>{[...n.childNodes].forEach(c=>{if(c.nodeType===1){walk(c);const t=c.tagName.toLowerCase();if(c.hasChildNodes())for(const x of styleTags(c,t)){const w=document.createElement(x);w.append(...c.childNodes);c.append(w)}const keep={b:1,i:1,u:1,p:1,br:1,strong:'b',em:'i'}[t];if(!keep){c.replaceWith(...c.childNodes)}else{if(keep!==1){const r=document.createElement(keep);r.append(...c.childNodes);c.replaceWith(r)}else{[...c.attributes].forEach(a=>{if(!(t==='p'&&a.name==='class'&&/^(brk|list)$/.test(a.value)))c.removeAttribute(a.name)})}}}else if(c.nodeType!==3)c.remove()})};walk(d);return d.innerHTML};
 
 /* settings + age */
 ES.ageAt=(iso,s)=>{s=s||ES.settings;if(!s||!s.birth)return null;const [by,bm,bd]=s.birth.split('-').map(Number);const d=iso?new Date(iso):new Date();let a=d.getFullYear()-by;const m=d.getMonth()+1,day=d.getDate();if(m<bm||(m===bm&&bd&&day<bd))a--;return a};
@@ -29,18 +32,34 @@ ES.settings={name:'',birth:'',goalDays:4,goalWords:4000};
    Everything lives on this device in IndexedDB (kept in memory while the app is open).
    Google Drive backup (drive.js) copies it out. */
 const MEM={};let idb=null;const DBN='landons-studio',ST='docs';
-const lsk='ls2:';const lget=k=>{try{return JSON.parse(localStorage.getItem(lsk+k)||'null')}catch(e){return null}};const lset=(k,v)=>{try{localStorage.setItem(lsk+k,JSON.stringify(v))}catch(e){}};
+const lsk='ls2:';const lget=k=>{try{return JSON.parse(localStorage.getItem(lsk+k)||'null')}catch(e){return null}};const lset=(k,v)=>{try{localStorage.setItem(lsk+k,JSON.stringify(v));return true}catch(e){return e}};
 function openIDB(){return new Promise((res,rej)=>{if(!window.indexedDB)return rej(new Error('no idb'));const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
-const tx=(mode,fn)=>new Promise((res,rej)=>{const t=idb.transaction(ST,mode);const s=t.objectStore(ST);const out=fn(s);t.oncomplete=()=>res(out&&out.result!==undefined?out.result:undefined);t.onerror=()=>rej(t.error)});
+const tx=(mode,fn)=>new Promise((res,rej)=>{const t=idb.transaction(ST,mode);const s=t.objectStore(ST);const out=fn(s);t.oncomplete=()=>res(out&&out.result!==undefined?out.result:undefined);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error||new Error('stopped'))});
 ES.online=true;ES.loaded=false;
 ES.ready=(async()=>{
- try{idb=await openIDB();await new Promise((res,rej)=>{const t=idb.transaction(ST,'readonly');const r=t.objectStore(ST).openCursor();r.onsuccess=()=>{const c=r.result;if(c){const [col,...rest]=c.key.split('/');(MEM[col]=MEM[col]||{})[rest.join('/')]=c.value;c.continue()}else res()};r.onerror=()=>rej(r.error)})}
+ try{try{idb=await openIDB()}catch(e){await new Promise(r=>setTimeout(r,400));idb=await openIDB()}await new Promise((res,rej)=>{const t=idb.transaction(ST,'readonly');const r=t.objectStore(ST).openCursor();r.onsuccess=()=>{const c=r.result;if(c){const [col,...rest]=c.key.split('/');(MEM[col]=MEM[col]||{})[rest.join('/')]=c.value;c.continue()}else res()};r.onerror=()=>rej(r.error)})}
  catch(e){idb=null;const all=lget('all')||{};Object.assign(MEM,all)}
+ await safeCopy();
  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
  if(MEM.settings&&MEM.settings.main)ES.settings={...ES.settings,...MEM.settings.main};
  try{if(ES.settings.theme&&JSON.stringify(ES.settings.theme)!==JSON.stringify(ES.prefs.get('theme')))ES.applyTheme(ES.settings.theme)}catch(e){}
  ES.loaded=true;return true})();
-const persist=(c,i,v)=>{if(idb){return tx('readwrite',s=>v===undefined?s.delete(c+'/'+i):s.put(v,c+'/'+i)).catch(e=>{ES.onerror&&ES.onerror(e)})}lset('all',MEM);return Promise.resolve()};
+/* A save the device refuses is never silent: it is kept in BAD, said in words where the page says "Saved",
+   and tried again every 5 seconds with the newest copy until it goes through. Resolves to true or false. */
+const BAD=new Map();let badT=null,badWhy='';
+const write=(c,i,v)=>idb?tx('readwrite',s=>v===undefined?s.delete(c+'/'+i):s.put(v,c+'/'+i)):new Promise((res,rej)=>{const r=lset('all',MEM);r===true?res():rej(r)});
+const persist=(c,i,v)=>write(c,i,v).then(()=>{BAD.delete(c+'/'+i);return true},e=>{BAD.set(c+'/'+i,[c,i]);badWhy=/quota/i.test((e&&e.name)+' '+(e&&e.message))?'Not saved: this iPad is out of space':'Not saved yet. Trying again…';showSaved();clearTimeout(badT);badT=setTimeout(retry,5000);return false});
+async function retry(){const L=[...BAD.values()];
+ if(idb)try{await tx('readonly',s=>s.count())}catch(e){try{idb=await openIDB()}catch(_){}} /* iPads sometimes drop the database connection: open it again */
+ for(const [c,i] of L)if(!await persist(c,i,(MEM[c]||{})[i]))return;showSaved()}
+ES.unsaved=()=>BAD.size>0;
+/* what the page says after a save; "only" when Google Drive isn't on or isn't working, so this device has the only copy */
+ES.savedText=()=>{if(BAD.size)return badWhy;const D=ES.drive;if(D&&D.configured()&&ES.dirty().any&&(!D.valid()||D.status().err))return 'Saved on this iPad only';return 'Saved'};
+const showSaved=ES.showSaved=()=>{const el=document.getElementById('saved');if(!el)return;el.textContent=ES.savedText();el.classList.toggle('bad',BAD.size>0);el.classList.toggle('only',/only$/.test(el.textContent))};
+/* one copy of everything on this device, set aside before the December 2026 changes to saving. Never changed after that. */
+async function safeCopy(){if(!idb||lget('safecopy')||!(MEM.projects||MEM.notes))return;
+ try{await Promise.race([new Promise((res,rej)=>{const r=indexedDB.open(DBN+'-safe',1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onerror=()=>rej(r.error);
+  r.onsuccess=()=>{const d=r.result,t=d.transaction(ST,'readwrite'),s=t.objectStore(ST),g=s.get('2026-12');g.onsuccess=()=>{if(!g.result)s.put({at:new Date().toISOString(),data:MEM},'2026-12')};t.oncomplete=()=>{d.close();lset('safecopy',1);res()};t.onabort=()=>{d.close();rej(t.error)}}}),new Promise(r=>setTimeout(r,3000))])}catch(e){}}
 const rows=c=>Object.entries(MEM[c]||{}).map(([id,v])=>({id,...v}));
 ES.cached=c=>ES.loaded?rows(c):[];
 ES.list=async c=>{await ES.ready;return rows(c)};
@@ -51,6 +70,10 @@ ES.put=async(c,i,data)=>{await ES.ready;const body=JSON.parse(JSON.stringify(dat
 /* a deletion leaves a small marker in 'gone' so other devices delete it too instead of bringing it back */
 ES.del=async(c,i)=>{await ES.ready;if(MEM[c])delete MEM[c][i];ES.markDirty(c,i,null);const at=new Date().toISOString();(MEM.gone=MEM.gone||{})[c+'/'+i]={at};persist('gone',c+'/'+i,{at});return persist(c,i,undefined)};
 /* kept on this device only: not backed up or synced (used for earlier versions of chapters) */
+/* earlier versions: each chapter's text is stored once and shared by every version it didn't change in.
+   Lists from before this ('history') are read as they are and carried over at the next version. */
+ES.versions=pid=>{const n=(MEM.versions||{})[pid];if(n)return n.list.map(v=>({...v,ch:v.ch.map(c=>({id:c.id,title:c.title,html:n.texts[c.k]}))}));return ((MEM.history||{})[pid]||{}).list||[]};
+ES.putVersions=(pid,list)=>{const texts=[],at=new Map();const L=list.map(v=>({...v,ch:v.ch.map(({id,title,html})=>{html=html||'';if(!at.has(html)){at.set(html,texts.length);texts.push(html)}return {id,title,k:at.get(html)}})}));return ES.putLocal('versions',pid,{list:L,texts})};
 ES.putLocal=async(c,i,data)=>{await ES.ready;(MEM[c]=MEM[c]||{})[i]=data;return persist(c,i,data)};
 /* each setting carries its own change time (_ft), so syncing two devices keeps the newest value of every setting
    instead of one device's whole settings replacing the other's */
@@ -66,12 +89,13 @@ ES.HOUSES=[['Burgundy',356,1],['Crimson',2,1.25],['Rust',16,1.1],['Amber',30,1.1
 ES.METALS=[['Gold',39,1],['Bronze',26,.85],['Copper',16,1.05],['Rose gold',8,.55],['Silver',210,.12],['Pewter',200,.05]];
 ES.themeOf=()=>({hw:220,sw:1.1,hg:26,sg:0.85,...(ES.settings.theme||{})});
 ES.applyTheme=t=>{const r=document.documentElement.style;for(const k of ['hw','sw','hg','sg'])if(t&&t[k]!=null)r.setProperty('--'+k,+t[k]);ES.prefs.set('theme',t)};
+ES.V='ls-v44'; /* same number as sw.js: how an open page knows a newer version is out */
 ES.prefs={get:k=>lget('pref:'+k),set:(k,v)=>lset('pref:'+k,v)};
 /* what changed since the last backup */
 ES.markDirty=(c,i,body)=>{if(c==='settings'&&i==='main'&&body&&body._driveOnly)return;const d=lget('dirty')||{};if(c==='projects')d['p:'+i]=1;else if(c==='chapters'){const pid=(body&&body.pid)||i.split('_')[0];d['p:'+pid]=1}else if(c==='notes'){d[(body&&body.kind)==='journal'?'journal':'notebook']=1;if(!body){d.journal=1;d.notebook=1}}d.any=1;lset('dirty',d);ES.onchange&&ES.onchange()};
 ES.dirty=()=>lget('dirty')||{};ES.clearDirty=keys=>{const d=lget('dirty')||{};(keys||Object.keys(d)).forEach(k=>delete d[k]);lset('dirty',d)};
 /* whole-studio backup file (also used to carry work over from the Claude version) */
-ES.dumpAll=()=>{const data=JSON.parse(JSON.stringify(MEM));delete data.history;return {app:'landons-studio',version:1,exported:new Date().toISOString(),data}};
+ES.dumpAll=()=>{const data=JSON.parse(JSON.stringify(MEM));delete data.history;delete data.versions;return {app:'landons-studio',version:1,exported:new Date().toISOString(),data}};
 ES.restoreAll=async(file,{replace=false}={})=>{const j=JSON.parse(typeof file==='string'?file:await file.text());if(!j||j.app!=='landons-studio'||!j.data)throw new Error('That isn’t an Landon’s Studio backup file.');let n=0;
  for(const [c,docs] of Object.entries(j.data)){if(c==='settings')continue;for(const [i,v] of Object.entries(docs||{})){const cur=(MEM[c]||{})[i];if(!replace&&cur&&cur.updated&&v.updated&&cur.updated>v.updated)continue;await ES.put(c,i,v);n++}}
  if(j.data.settings&&j.data.settings.main){const {drive,driveFiles,driveFolder,...rest}=j.data.settings.main;await ES.saveSettings(rest)}return n};
@@ -80,7 +104,7 @@ ES.restoreAll=async(file,{replace=false}={})=>{const j=JSON.parse(typeof file===
 const stamp=v=>(v&&(v._t||v.updated||v.created))||'';
 ES.mergeRemote=async j=>{if(!j||j.app!=='landons-studio'||!j.data)return 0;const R=j.data;let n=0;const quiet=(c,i,v)=>{(MEM[c]=MEM[c]||{})[i]=v;n++;return persist(c,i,v)};
  const gone={...(MEM.gone||{})};for(const [k,v] of Object.entries(R.gone||{})){if(!gone[k]||gone[k].at<v.at){gone[k]=v;await quiet('gone',k,v);n--}}
- for(const [c,docs] of Object.entries(R)){if(c==='gone'||c==='stats'||c==='settings'||c==='history')continue;
+ for(const [c,docs] of Object.entries(R)){if(c==='gone'||c==='stats'||c==='settings'||c==='history'||c==='versions')continue;
   for(const [i,v] of Object.entries(docs||{})){const g=gone[c+'/'+i];if(g&&g.at>=stamp(v))continue;const cur=(MEM[c]||{})[i];if(cur&&stamp(cur)>=stamp(v))continue;await quiet(c,i,v)}}
  for(const [k,g] of Object.entries(gone)){const [c,...r]=k.split('/');const i=r.join('/');const cur=(MEM[c]||{})[i];if(c!=='gone'&&cur&&stamp(cur)<=g.at){delete MEM[c][i];await persist(c,i,undefined);n++}}
  const RS=R.stats&&R.stats.days;if(RS){const cur=((MEM.stats||{}).days||{});const nx={...cur};let ch=false;for(const f of ['d','m']){if(!RS[f])continue;const o={...(cur[f]||{})};for(const [k,v] of Object.entries(RS[f]))if(!(o[k]>=v)){o[k]=v;ch=true}nx[f]=o}if(ch)await quiet('stats','days',nx)}

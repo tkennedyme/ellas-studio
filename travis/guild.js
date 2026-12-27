@@ -82,9 +82,9 @@ G.friendsStats=()=>G.games('stats').map(g=>({name:G.nameOf(g,g.def.host),stats:(
 G.projectFor=gid=>ES.cached('projects').find(p=>p.collab&&p.collab.id===gid)||null;
 const projState=p=>({title:p.title,kind:p.kind,emoji:p.emoji,colour:p.colour,order:(p.chapters||[]).map(c=>({id:c.id,title:c.title||''}))});
 const sameProj=(a,b)=>!!a&&!!b&&JSON.stringify({...a,at:0})===JSON.stringify({...b,at:0});
-function snapshot(p,rows){const L=(((ES.cached('history').find(h=>h.id===p.id))||{}).list||[]).slice();
+function snapshot(p,rows){const L=ES.versions(p.id).slice();
  const ch=(p.chapters||[]).map(c=>({id:c.id,title:c.title||'',html:(rows[c.id]&&rows[c.id].html)||''}));
- L.push({at:now(),words:ch.reduce((a,c)=>a+ES.words(ES.textOf(c.html)),0),ch});while(L.length>40)L.shift();return ES.putLocal('history',p.id,{list:L})}
+ L.push({at:now(),words:ch.reduce((a,c)=>a+ES.words(ES.textOf(c.html)),0),ch});while(L.length>40)L.shift();return ES.putVersions(p.id,L)}
 /* merge one shared project. Returns {incoming, outgoing}. Only touches this device's storage; call G.push after. */
 G.syncCollab=async gid=>{const g=G.games('collab').find(x=>x.id===gid);const res={incoming:false,outgoing:false};if(!g)return res;
  const me=G.mine()[gid];const p0=G.projectFor(gid);if(!me||!p0||me.left)return res;

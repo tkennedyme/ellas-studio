@@ -129,9 +129,9 @@ body.night .chap .num{color:var(--gold)}
 .wc.hide span{display:none}
 .wc.hide::after{content:'·';font-size:20px}
 
-/* page view */
-#pages{display:none;flex-direction:column;align-items:center;gap:28px}
-body.pm #pages{display:flex}body.pm .page{display:none}
+/* page view (#pgm is a hidden stand-in where pages are filled before they are shown) */
+#pages,#pgm{display:none;flex-direction:column;align-items:center;gap:28px}
+body.pm #pages,body.pm #pgm{display:flex}#pgm{height:0;overflow:hidden;visibility:hidden}body.pm .page{display:none}
 .sheet{width:min(760px,100%);aspect-ratio:8.5/11;min-height:0;overflow:hidden;flex:none;background:var(--page);color:var(--ink);border-radius:2px;padding:76px 88px 0;display:flex;flex-direction:column;box-shadow:0 14px 34px rgba(0,0,0,.5),0 0 0 1px rgba(0,0,0,.3);transition:background .3s,color .3s;background-image:radial-gradient(ellipse at 50% 40%,transparent 60%,hsl(calc(var(--hg) + -4.7) calc(41.2% * var(--sg)) 33.3% / .08))}
 body.night .sheet{background-image:none;box-shadow:0 14px 34px rgba(0,0,0,.5),0 0 0 1px hsl(calc(var(--hw) + 4.0) calc(18.4% * var(--sw)) 19.2%)}
 .sb{flex:1;min-height:0;overflow:hidden;outline:none;font:19px/1.875 'Literata',Georgia,serif;caret-color:var(--wine2)}
@@ -217,7 +217,21 @@ body{padding-top:env(safe-area-inset-top)}
 /* the writing buttons sit under the page instead of over her words */
 .newch{position:static;flex:none;padding:9px 18px 11px;background:hsl(calc(var(--hw) + -4.6) calc(24.1% * var(--sw)) 5.7%);border-top:1px solid var(--line)}
 .newch button{min-height:44px;padding:8px 22px;box-shadow:none}.newch button.alt{padding:8px 18px}
-.wc{bottom:16px;font-size:16px}.scroll{padding-bottom:90px}
+.wc{bottom:16px;font-size:16px}.scroll{padding-bottom:90px;position:relative}
+/* a save that failed, or writing that is only on this device, shows in both directions of the iPad */
+.saved.bad,.saved.only{display:flex;cursor:pointer}.saved.bad{color:#f0b9a8;font-size:15px}.saved.bad::before{background:#d9583b}.saved.only::before{background:#c08a26}
+.saved.bad,.saved.only{white-space:nowrap}.pb:not(.mini)>.saved.bad,.pb:not(.mini)>.saved.only{position:absolute;top:14px;right:24px;margin:0}
+/* find and replace */
+.find{display:none;flex-wrap:wrap;align-items:center;gap:8px;padding:9px 18px;background:hsl(calc(var(--hw) + -4.6) calc(24.1% * var(--sw)) 5.7%);border-bottom:1px solid var(--line);z-index:2}
+.find.open{display:flex}
+.find input,.find select{height:40px;background:hsl(calc(var(--hw) + -3.5) calc(25.0% * var(--sw)) 6.3%);border:1px solid hsl(calc(var(--hw) + 4.0) calc(20.4% * var(--sw)) 19.2%);border-radius:8px;padding:0 12px;color:var(--text);font:16px 'EB Garamond',serif}
+.find input{flex:1 1 130px;min-width:0}
+.find button{height:40px;min-width:40px;padding:0 12px;border-radius:8px;color:hsl(calc(var(--hg) + -2.6) calc(30.3% * var(--sg)) 78.6%)}
+.find button:hover{background:hsl(var(--hw) calc(21.7% * var(--sw)) 13.5%)}.find button:disabled{opacity:.35;pointer-events:none}
+.find .n{min-width:62px;text-align:center;color:var(--muted);font-size:15px}
+.hit{position:absolute;pointer-events:none;border-radius:3px;background:hsl(var(--hg) calc(60% * var(--sg)) 55% / .38);z-index:1}
+.toast.upd{bottom:146px}
+@media(max-width:900px){.pb.mini>.saved.only{white-space:normal;width:88px;font-size:13px;line-height:1.15;flex:none}.find{gap:4px;padding:9px 12px}.find input{flex-basis:90px}.find button{padding:0 9px;min-width:36px}}
 </style>
 </head>
 <body>
@@ -259,6 +273,7 @@ body{padding-top:env(safe-area-inset-top)}
    <button id="mCollab">Write together… <small>The Guild</small></button>
    <button id="mChal" style="display:none">Make it a Guild challenge</button>
    <button id="mExport">Export as Word <small>.docx</small></button>
+   <button id="mFind">Find and replace…</button>
    <button id="mVersions">Earlier versions… <small>⟲</small></button>
    <button id="mRestore">Go back to yesterday’s version</button>
    <hr>
@@ -269,13 +284,15 @@ body{padding-top:env(safe-area-inset-top)}
   </div>
 <div class="vers" id="shr"><div class="vbox"><h2 id="shH">Share with family</h2><p class="vsub" id="shT"></p><div id="shA" style="display:flex;gap:10px;flex-wrap:wrap;padding:0 20px 16px"></div><button class="vclose" id="shX">Close</button></div></div>
 <div class="vers" id="vers"><div class="vbox"><h2>Earlier versions</h2><p class="vsub">Saved on this iPad every few minutes, and just before any big piece is removed. Bringing one back can be undone.</p><ul id="vlist"></ul><button class="vclose" id="vclose">Close</button></div></div>
-  <div class="scroll" id="scroll"><div id="pages"></div><div class="page"><div id="doc" contenteditable="true" spellcheck="true"></div></div></div>
+  <div class="find" id="find"><input id="fQ" placeholder="Find" autocapitalize="off" autocorrect="off" spellcheck="false"><button id="fPrev" title="Previous">‹</button><span class="n" id="fN"></span><button id="fNext" title="Next">›</button><input id="fR" placeholder="Replace with" autocapitalize="off" autocorrect="off" spellcheck="false"><select id="fS" aria-label="Where"><option value="">Whole story</option><option value="1">This chapter</option></select><button id="fOne">Replace</button><button id="fAll">Replace all</button><button id="fX" title="Close">✕</button></div>
+  <div class="scroll" id="scroll"><div id="pages"></div><div id="pgm" aria-hidden="true"></div><div class="page"><div id="doc" contenteditable="true" spellcheck="true"></div></div></div>
   <div class="wc" id="wc" title="Tap to hide"><span id="wcn"></span></div>
   <div class="newch"><div class="btns">
    <button class="alt" id="brkBtn" title="Scene break">⁂ Scene break</button>
    <button class="alt" id="splitBtn" title="Start a new chapter where the cursor is (⌘↵)">❦ Chapter break here</button>
    <button id="newBtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>New chapter</button>
   </div></div>
+  <div class="toast upd" id="upd"><span>A new version is ready.</span><button id="updB">Reload</button></div>
   <div class="toast" id="toast"><span id="toastT"></span><button id="undoBtn">Undo</button></div>
 
   <div class="notes" id="notes">
@@ -304,7 +321,7 @@ async function load(){
  const rows=await ES.where('chapters','pid',PID);const byId={};rows.forEach(r=>{byId[r.id.slice(PID.length+1)]=r;savedCh[r.id.slice(PID.length+1)]=r});
  doc.innerHTML=(P.chapters||[{id:ES.id(),title:''}]).map(c=>chapHTML(c.title,c.id)+((byId[c.id]&&byId[c.id].html)||'<p><br></p>')).join('');
  doc.querySelectorAll('p.brk').forEach(b=>b.contentEditable=false);
- P.opened=new Date().toISOString();saveProject();applyView();showMeta();render();loaded=true;lastWords=total();{const cur=strip(chapterData());const old=versions().slice(-15).map(v=>v.ch).filter(st=>JSON.stringify(st)!==JSON.stringify(cur));U=[...old,cur];urBtns();keepVersion(cur,false)}restoreCaret();loadNotes();if(P.collab){document.getElementById('mCollab').firstChild.textContent='Writing with '+P.collab.with+'… ';setTimeout(collabTick,1500)}
+ P.opened=new Date().toISOString();saveProject();if(P.view&&P.view.page)await fontsIn();applyView();showMeta();render();loaded=true;lastWords=total();{const cur=strip(chapterData());const old=versions().slice(-15).map(v=>v.ch).filter(st=>!sameSt(st,cur));U=[...old,cur];urBtns();keepVersion(cur,false)}restoreCaret();ES.showSaved();loadNotes();if(P.collab){document.getElementById('mCollab').firstChild.textContent='Writing with '+P.collab.with+'… ';setTimeout(collabTick,1500)}
  document.title=P.title+' · Travis’s Studio';
 }
 function missing(){doc.innerHTML='<p style="text-indent:0;text-align:center;padding:60px 0">This project couldn’t be found.</p>';doc.contentEditable=false}
@@ -321,9 +338,15 @@ tname.addEventListener('blur',()=>{const t=tname.textContent.trim();if(!P)return
 /* ---------- saving ---------- */
 const total=()=>chaps().reduce((a,c)=>a+c.nodes.reduce((b,n)=>b+ES.words(n.textContent),0),0);
 let lastWords=0,saveT=null,saving=Promise.resolve();
-function saved(){if(!loaded)return;const s=document.getElementById('saved');s.textContent='Saving…';clearTimeout(saveT);saveT=setTimeout(()=>{saving=saving.then(saveNow).catch(()=>{})},1200)}
+function saved(){if(!loaded)return;const s=document.getElementById('saved');if(!ES.unsaved())s.textContent='Saving…';clearTimeout(saveT);saveT=setTimeout(()=>{saving=saving.then(saveNow).catch(notSaved)},1200)}
+/* never silent: anything that goes wrong while saving is said in words and tried again */
+function notSaved(e){console.error(e);const s=document.getElementById('saved');s.textContent='Not saved yet. Trying again…';s.classList.add('bad');clearTimeout(saveT);saveT=setTimeout(()=>{saving=saving.then(saveNow).catch(notSaved)},5000)}
 function joinedHTML(nodes){const d=document.createElement('div');nodes.forEach(n=>d.appendChild(n.cloneNode(true)));joinConts([...d.children]);return d.innerHTML}
-function chapterData(){return chaps().map(c=>({id:c.h.dataset.cid,title:c.h.querySelector('.name').textContent.trim(),html:ES.clean(joinedHTML(c.nodes)),words:c.nodes.reduce((b,n)=>b+ES.words(n.textContent),0)}))}
+/* cleaning a chapter for saving is only done again when that chapter changed */
+const CC=new Map();
+function chapterData(){return chaps().map(c=>{const id=c.h.dataset.cid,raw=c.nodes.map(n=>n.outerHTML).join('');let m=CC.get(id);
+ if(!m||m.raw!==raw){const html=ES.clean(joinedHTML(c.nodes));m={raw,html:m&&m.html===html?m.html:html,words:c.nodes.reduce((b,n)=>b+ES.words(n.textContent),0)};CC.set(id,m)}
+ return {id,title:c.h.querySelector('.name').textContent.trim(),html:m.html,words:m.words}})}
 function lastLine(){const p=curPara()||chaps().at(-1)?.nodes.filter(n=>n.textContent.trim()).at(-1);const t=(p&&p.textContent||'').trim();const m=t.match(/[^.!?]*[.!?][”"’]?\s*$/);return (m&&m[0].trim().length>12?m[0]:t).trim().slice(-220)}
 function caretCh(){const p=curPara();if(!p)return P.lastCh||0;let i=-1;for(const n of allNodes()){if(n.classList.contains('chap'))i++;if(n===p)break}return Math.max(0,i)}
 async function saveNow(){if(!P)return;const now=new Date().toISOString(),day=ES.today();const C=chapterData();const ids=new Set(C.map(c=>c.id));track(C);
@@ -333,7 +356,7 @@ async function saveNow(){if(!P)return;const now=new Date().toISOString(),day=ES.
  for(const id of Object.keys(savedCh)){if(!ids.has(id)){delete savedCh[id];ES.del('chapters',PID+'_'+id)}}
  const w=C.reduce((a,c)=>a+c.words,0);if(w>lastWords)ES.logWords(w-lastWords);lastWords=w;
  Object.assign(P,{chapters:C.map(c=>({id:c.id,title:c.title})),words:w,updated:now,lastLine:lastLine(),lastCh:caretCh()});
- await saveProject();if(Date.now()-(window._bdg||0)>60000){window._bdg=Date.now();setTimeout(()=>ES.badges.checkAndShow(),300)}const s=document.getElementById('saved');s.textContent=ES.online?'Saved':'Saved on this device';rememberCaret()}
+ await saveProject();if(Date.now()-(window._bdg||0)>60000){window._bdg=Date.now();setTimeout(()=>ES.badges.checkAndShow(),300)}ES.showSaved();rememberCaret()}
 function saveProject(){P.updated=P.updated||new Date().toISOString();const body={...P};delete body.id;return ES.put('projects',PID,body)}
 window.addEventListener('pagehide',()=>{if(saveT){clearTimeout(saveT);saveNow()}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&saveT){clearTimeout(saveT);saveT=null;saveNow()}});
@@ -343,7 +366,8 @@ document.addEventListener('selectionchange',()=>{clearTimeout(window._rc);window
 function restoreCaret(){const i=ES.prefs.get('caret:'+PID);const nodes=allNodes();let p=(i!=null&&nodes[i]&&nodes[i].tagName==='P')?nodes[i]:null;
  if(!p){const ps=nodes.filter(n=>n.tagName==='P'&&!n.classList.contains('brk'));p=ps.at(-1)}
  if(!p)return;const go=()=>{scroll.style.scrollBehavior='auto';p.scrollIntoView({block:'center'});placeCaret(p,true);scroll.style.scrollBehavior=''};go();document.fonts&&document.fonts.ready.then(go)}
-const words=n=>['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen','Twenty'][n]||n;
+const ones=['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen'],tens=['','','Twenty','Thirty','Forty','Fifty','Sixty','Seventy','Eighty','Ninety'];
+const words=n=>n<20?ones[n]:n<100?tens[n/10|0]+(n%10?'-'+ones[n%10]:''):n;
 
 /* chapters = runs of nodes between .chap headers */
 const allNodes=()=>pm?[...document.querySelectorAll('#pages .sb > *')]:[...doc.children];
@@ -353,7 +377,7 @@ function render(){
  const cs=chaps();let tot=0;
  const ul=document.getElementById('chapters');ul.innerHTML='';
  cs.forEach((c,i)=>{
-  c.h.querySelector('.num').textContent='Chapter '+words(i+1);
+  label(c.h,i);
   const w=c.nodes.reduce((a,n)=>a+wcount(n.textContent),0);tot+=w;
   const nm=c.h.querySelector('.name').textContent.trim();
   const li=document.createElement('li');li.draggable=true;li.dataset.i=i;
@@ -364,14 +388,20 @@ function render(){
  markActive();
 }
 const esc=ES.esc;
+function label(h,i){const n=h.querySelector('.num'),t='Chapter '+words(i+1);if(n.textContent!==t)n.textContent=t}
 function markActive(){const cs=chaps();const top=scroll.getBoundingClientRect().top+140;let a=0;cs.forEach((c,i)=>{if(c.h.getBoundingClientRect().top<top)a=i});document.querySelectorAll('#chapters li').forEach((li,i)=>li.classList.toggle('on',i===a))}
 scroll.addEventListener('scroll',()=>requestAnimationFrame(markActive));
 
-function moveChap(i,j){if(pm)return flat(()=>moveChap(i,j));const cs=chaps();if(j<0||j>=cs.length)return;const c=cs[i],t=cs[j];const frag=document.createDocumentFragment();[c.h,...c.nodes].forEach(n=>frag.appendChild(n));
- if(j<i)doc.insertBefore(frag,t.h);else{const after=(t.nodes.at(-1)||t.h).nextSibling;doc.insertBefore(frag,after)}render();saved();setTimeout(()=>c.h.scrollIntoView({block:'start'}),30)}
+/* every change to the chapters is its own undo step, apart from any typing just before it. Only chapters that changed are laid out again */
+const mark=()=>track(chapterData());
+function change(fn){mark();const st=strip(chapterData());fn(st);applyState(st);mark();saved()}
+const goChap=(i,then)=>setTimeout(()=>{const c=chaps()[i];if(!c)return;(c.h.closest('.sheet')||c.h).scrollIntoView({block:'start'});then&&then(c)},40);
+function moveChap(i,j){const n=chaps().length;if(j<0||j>=n||i===j)return;change(st=>st.splice(j,0,...st.splice(i,1)));goChap(j)}
 let undo=null;
-function delChap(i){if(pm)return flat(()=>delChap(i));const cs=chaps();if(cs.length<2){toast('A story needs at least one chapter',false);return}const c=cs[i];const prev=c.h.previousSibling;const nodes=[c.h,...c.nodes];nodes.forEach(n=>n.remove());
- undo=()=>{if(pm)unpag();const frag=document.createDocumentFragment();nodes.forEach(n=>frag.appendChild(n));prev?prev.after(frag):doc.prepend(frag);if(pmOn)pag();render()};render();saved();toast('Chapter '+(i+1)+' deleted. Later chapters renumbered.',true)}
+function delChap(i){const cs=chaps();if(cs.length<2){toast('A story needs at least one chapter',false);return}
+ const cid=cs[i].h.dataset.cid,w=cs[i].nodes.reduce((a,n)=>a+wcount(n.textContent),0);
+ const go=()=>{const k=chaps().findIndex(c=>c.h.dataset.cid===cid);if(k<0)return;change(st=>st.splice(k,1));undo=()=>doUndo();toast('Chapter '+(k+1)+' deleted. Later chapters renumbered.',true)};
+ if(!w)return go();undo=go;toast('Delete Chapter '+(i+1)+' and its '+w.toLocaleString()+' words?',true,'Delete')}
 document.getElementById('chapters').addEventListener('click',e=>{const li=e.target.closest('li');if(!li)return;const i=+li.dataset.i;const a=e.target.dataset.a;
  if(a==='ren')rename(li,i);else if(a==='up')moveChap(i,i-1);else if(a==='down')moveChap(i,i+1);else if(a==='del')delChap(i);else{chaps()[i].h.scrollIntoView({block:'start'});document.body.classList.remove('rail-open')}});
 /* rename from the list: double-tap the title or tap the pencil */
@@ -388,23 +418,26 @@ ul.addEventListener('drop',e=>{e.preventDefault();const li=e.target.closest('li'
 ul.addEventListener('dragend',()=>{dragI=null;ul.querySelectorAll('.drag,.over').forEach(x=>x.classList.remove('drag','over'))});
 
 /* new chapter: append at end, scroll down, caret in first paragraph */
-document.getElementById('newBtn').onclick=()=>{if(pm){flat(()=>{const t=document.createElement('div');t.innerHTML=chapHTML()+'<p><br></p>';doc.append(...t.children);saved()});const cs=chaps(),h=cs.at(-1).h;render();setTimeout(()=>{h.closest('.sheet').scrollIntoView({block:'start'});placeCaret(cs.at(-1).nodes[0])},40);return}
- const tmp=document.createElement('div');tmp.innerHTML=chapHTML()+'<p><br></p>';const h=tmp.firstChild,p=tmp.lastChild;doc.append(h,p);render();saved();
- setTimeout(()=>{h.scrollIntoView({block:'start'});placeCaret(p)},40)};
+document.getElementById('newBtn').onclick=()=>{change(st=>st.push({id:ES.id(),title:'',html:'<p><br></p>'}));goChap(chaps().length-1,c=>placeCaret(c.nodes[0]))};
 /* scene break at caret */
 document.getElementById('brkBtn').onmousedown=e=>e.preventDefault();
-document.getElementById('brkBtn').onclick=()=>{const p=curPara()||doc.lastElementChild;const b=document.createElement('p');b.className='brk';b.contentEditable=false;b.textContent='⁂';const n=document.createElement('p');n.innerHTML='<br>';p.after(b,n);placeCaret(n);saved()};
-function curPara(){const s=getSelection();if(!s.rangeCount)return null;let n=s.anchorNode;while(n&&n.parentNode!==doc&&!n.parentNode?.classList?.contains('sb'))n=n.parentNode;return n&&n.tagName==='P'?n:null}
-function placeCaret(el,end=false){el.focus?.();const r=document.createRange();r.selectNodeContents(el);r.collapse(!end);const s=getSelection();s.removeAllRanges();s.addRange(r);doc.focus()}
+document.getElementById('brkBtn').onclick=()=>{const p=curPara()||allNodes().at(-1);if(p)sceneBreak(p)};
+const newBreak=()=>{const b=document.createElement('p');b.className='brk';b.contentEditable=false;b.textContent='⁂';return b};
+function sceneBreak(p,instead){mark();const b=newBreak(),n=document.createElement('p');n.innerHTML='<br>';
+ partsOf(headOf(p)).at(-1).after(b,n);if(instead)p.remove();if(pm)refit(b.closest('.sheet'));placeCaret(n);mark();saved()}
+function curPara(){const s=getSelection();if(!s.rangeCount)return null;return paraAt(s.anchorNode)}
+function placeCaret(el,end=false){const host=el.closest('[contenteditable=true]')||doc;if(document.activeElement!==host)host.focus({preventScroll:true});const r=document.createRange();r.selectNodeContents(el);r.collapse(!end);const s=getSelection();s.removeAllRanges();s.addRange(r)}
 
 /* chapter break at the cursor: splits the paragraph if needed, later chapters renumber */
 function splitHere(){const p=curPara();if(!p||p.classList.contains('chap')){toast('Tap in the story where the new chapter should start',false);return}
+ mark();
  const sel=getSelection();let start=p;
  if(sel.rangeCount){const r=sel.getRangeAt(0);const tail=document.createRange();tail.setStart(r.endContainer,r.endOffset);tail.setEnd(p,p.childNodes.length);
   const atStart=(()=>{const h=document.createRange();h.setStart(p,0);h.setEnd(r.startContainer,r.startOffset);return !h.toString().trim()})();
   if(!atStart){const frag=tail.extractContents();const np=document.createElement('p');np.appendChild(frag);if(!np.textContent.trim())np.innerHTML='<br>';p.textContent.trim()||(p.innerHTML='<br>');p.after(np);start=np}}
- const t=document.createElement('div');t.innerHTML=chapHTML();const h=t.firstChild;start.before(h);
- if(pm){flat(()=>{})}render();saved();setTimeout(()=>{h.scrollIntoView({block:'start'});h.querySelector('.name').focus()},40);toast('New chapter started. The ones after it were renumbered.',false)}
+ const t=document.createElement('div');t.innerHTML=chapHTML();const h=t.firstChild;start.before(h);start.classList.remove('cont');
+ if(h.previousElementSibling?.classList.contains('chap')){const e=document.createElement('p');e.innerHTML='<br>';h.before(e)}
+ if(pm)refit(h.closest('.sheet'));render();mark();saved();setTimeout(()=>{h.scrollIntoView({block:'start'});h.querySelector('.name').focus()},40);toast('New chapter started. The ones after it were renumbered.',false)}
 document.getElementById('splitBtn').onmousedown=e=>e.preventDefault();
 document.getElementById('splitBtn').onclick=splitHere;
 scroll.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();splitHere()}});
@@ -413,14 +446,26 @@ document.querySelectorAll('[data-cmd]').forEach(b=>{b.onmousedown=e=>e.preventDe
 function syncFmt(){document.querySelectorAll('[data-cmd]').forEach(b=>b.classList.toggle('on',document.queryCommandState(b.dataset.cmd)))}
 document.addEventListener('selectionchange',syncFmt);
 
-/* typing: ignore a second Enter on an empty paragraph, keep line mid-screen */
-scroll.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){const p=curPara();if(p&&!p.textContent.trim()){e.preventDefault()}}});
+/* typing: a second Return on an empty line does nothing, a third makes a scene break. In the middle of a
+   paragraph it is the same three taps, with the rest of the paragraph after the break */
+scroll.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.shiftKey||e.metaKey||e.ctrlKey)return;const p=curPara();if(!isText(p))return;const empty=partsOf(headOf(p)).every(x=>!x.textContent.trim()),b=before(headOf(p));
+ if(empty){e.preventDefault();if(e.repeat)return;p._ret=(p._ret||0)+1;if(p._ret>1&&isText(b))sceneBreak(p,true);return}
+ if(!getSelection().isCollapsed||!isText(b)||b.textContent.trim()||caretMark().off)return;
+ e.preventDefault();if(e.repeat||!isText(before(b)))return;mark();const k=newBreak();b.replaceWith(k);if(pm)refit(k.closest('.sheet'));mark();saved()});
+/* Backspace at the very top of a page reaches back to the page before */
+scroll.addEventListener('keydown',e=>{if(e.key!=='Backspace'||!pm)return;const s=getSelection(),p=curPara();if(!p||!s.isCollapsed||p.previousElementSibling||p.classList.contains('brk'))return;
+ const r=document.createRange();r.selectNodeContents(p);r.setEnd(s.anchorNode,s.anchorOffset);if(r.toString())return;const q=before(p);e.preventDefault();if(!q||q.tagName!=='P')return;
+ const sh=q.closest('.sheet');if(q.classList.contains('brk')){q.remove();refit(sh);placeCaret(p);saved();return}
+ const head=headOf(q),cont=p.classList.contains('cont');let off=partsOf(head).reduce((a,x)=>a+(x===p?0:x.textContent.length),0);
+ if(cont){const tw=document.createTreeWalker(q,NodeFilter.SHOW_TEXT);let t,l;while(t=tw.nextNode())if(t.length)l=t;if(!l)return;const n=[...l.data].at(-1).length;l.deleteData(l.length-n,n);off-=n}
+ else{if(!p.textContent)p.remove();else joinTo(q,p)}
+ refit(sh);caretBack({head,off});saved();clearTimeout(rt);rt=setTimeout(render,400)});
 scroll.addEventListener('input',()=>{saved();clearTimeout(rt);rt=setTimeout(render,400);typewriter()});let rt;
 function typewriter(){const s=getSelection();if(!s.rangeCount)return;const r=s.getRangeAt(0).getBoundingClientRect();if(!r.height)return;const box=scroll.getBoundingClientRect();const mid=box.top+box.height*.45;if(r.top>mid+40)scroll.scrollBy({top:r.top-mid,behavior:'smooth'})}
 scroll.addEventListener('paste',e=>{e.preventDefault();const t=(e.clipboardData||window.clipboardData).getData('text/plain');const parts=t.replace(/\r/g,'').split(/\n\s*\n|\n/).filter(x=>x.trim());if(parts.length>1){document.execCommand('insertHTML',false,parts.map(x=>'<p>'+ES.esc(x.trim())+'</p>').join(''))}else document.execCommand('insertText',false,t)});
 
-function toast(t,u){const el=document.getElementById('toast');document.getElementById('toastT').textContent=t;document.getElementById('undoBtn').textContent='Undo';document.getElementById('undoBtn').style.display=u?'':'none';el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),5000)}
-document.getElementById('undoBtn').onclick=()=>{undo&&undo();undo=null;document.getElementById('toast').classList.remove('show')};
+function toast(t,u,b='Undo'){const el=document.getElementById('toast');document.getElementById('toastT').textContent=t;document.getElementById('undoBtn').textContent=b;document.getElementById('undoBtn').style.display=u?'':'none';el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),5000)}
+document.getElementById('undoBtn').onclick=()=>{const f=undo;undo=null;document.getElementById('toast').classList.remove('show');f&&f()};
 
 /* toggles */
 const tog=(c)=>document.body.classList.toggle(c);
@@ -438,36 +483,83 @@ scroll.addEventListener('focusout',e=>{if(e.target.classList?.contains('name'))r
 
 /* page view: deal paragraphs onto letter-size sheets; chapters start a new sheet */
 let pm=false,pmOn=false;const pages=document.getElementById('pages');
-function newSheet(){const sh=document.createElement('div');sh.className='sheet';sh.innerHTML=`<div class="sb" contenteditable="true" spellcheck="true"></div><div class="folio"><span>${pages.children.length+1}</span></div>`;pages.appendChild(sh);return sh.querySelector('.sb')}
+function newSheet(){const sh=document.createElement('div');sh.className='sheet';sh.innerHTML='<div class="sb" contenteditable="true" spellcheck="true"></div><div class="folio"><span></span></div>';return sh}
+function folios(){let i=0;for(const sh of pages.children){const f=sh.lastElementChild.firstElementChild,t=String(++i);if(f.textContent!==t)f.textContent=t}}
+const isChap=n=>!!n&&n.classList.contains('chap'),isCont=n=>!!n&&n.classList.contains('cont'),isText=n=>!!n&&n.tagName==='P'&&!n.classList.contains('brk');
 /* a paragraph that runs past the bottom of a sheet is split at the last word that fits; the rest
    continues at the top of the next sheet (marked .cont, no indent) and is joined back up when leaving page view or saving */
-function over(sb){return sb.scrollHeight>sb.clientHeight+2}
-function splitAt(p,sb){if(p.tagName!=='P'||p.classList.contains('brk'))return null;const lim=sb.getBoundingClientRect().top+sb.clientHeight;
+const bottomOf=sb=>sb.getBoundingClientRect().top+sb.clientHeight+2;
+function over(sb){const l=sb.lastElementChild;return !!l&&l.getBoundingClientRect().bottom>bottomOf(sb)}
+function splitAt(p,sb){if(!isText(p))return null;const lim=bottomOf(sb),lh=parseFloat(getComputedStyle(p).lineHeight)||0;
  const tw=document.createTreeWalker(p,NodeFilter.SHOW_TEXT);const pts=[];let t;while(t=tw.nextNode()){const v=t.nodeValue;for(let i=0;i<v.length;i++)if(/\s/.test(v[i]))pts.push([t,i])}
- if(!pts.length)return null;const fits=([n,i])=>{const r=document.createRange();r.setStart(n,i);r.setEnd(n,Math.min(i+1,n.nodeValue.length));const b=r.getClientRects();const q=b[b.length-1];return q?q.bottom<=lim+1:false};
+ if(!pts.length)return null;const fits=([n,i])=>{const r=document.createRange();r.setStart(n,i);r.setEnd(n,Math.min(i+1,n.nodeValue.length));const b=r.getClientRects();const q=b[b.length-1];return q?q.bottom+Math.max(0,lh-q.height)/2<=lim:false};
  let lo=0,hi=pts.length-1,best=-1;while(lo<=hi){const m=(lo+hi)>>1;if(fits(pts[m])){best=m;lo=m+1}else hi=m-1}
- if(best<0)return null;const [n,i]=pts[best];const r=document.createRange();r.setStart(n,i+1);r.setEndAfter(p.lastChild);const frag=r.extractContents();
- const np=document.createElement('p');np.className='cont';np.appendChild(frag);if(!np.textContent.trim())return null;np._head=p._head||p;return np}
-function pag(){const nodes=[...doc.children];pages.innerHTML='';document.body.classList.add('pm');pm=true;let sb=newSheet();
- for(const n0 of nodes){let n=n0;if(n.classList.contains('chap')&&sb.children.length)sb=newSheet();sb.appendChild(n);
-  let guard=0;while(over(sb)&&guard++<400){const rest=splitAt(n,sb);
-   if(rest&&n.textContent.trim()){sb=newSheet();sb.appendChild(rest);n=rest;continue}
-   if(sb.children.length>1){sb=newSheet();sb.appendChild(n);continue}break}}}
-function joinConts(list){list.forEach(n=>{if(n.classList&&n.classList.contains('cont')){const h=n.previousElementSibling;if(h&&h.tagName==='P'){while(n.firstChild)h.appendChild(n.firstChild)}n.remove()}})}
-function unpag(){const nodes=[...document.querySelectorAll('#pages .sb > *')];nodes.forEach(n=>doc.appendChild(n));joinConts([...doc.children]);pages.innerHTML='';document.body.classList.remove('pm');pm=false}
-/* where the caret is, as (paragraph, character count), so it survives a re-flow */
-function caretMark(){const s=getSelection();if(!s.rangeCount)return null;const p=curPara();if(!p)return null;const head=p._head||p;
- let off=0;const parts=[head,...[...document.querySelectorAll('#pages .sb > p.cont')].filter(c=>c._head===head)];
- for(const part of parts){if(part===p){const r=document.createRange();r.selectNodeContents(part);r.setEnd(s.anchorNode,s.anchorOffset);off+=r.toString().length;return {head,off}}off+=part.textContent.length}
- return {head,off}}
-function caretBack(m){if(!m||!m.head.isConnected)return;const parts=[m.head,...[...document.querySelectorAll('#pages .sb > p.cont')].filter(c=>c._head===m.head)];let left=m.off;
- for(const part of parts){const tw=document.createTreeWalker(part,NodeFilter.SHOW_TEXT);let t;while(t=tw.nextNode()){if(left<=t.nodeValue.length){const r=document.createRange();r.setStart(t,left);r.collapse(true);const s=getSelection();s.removeAllRanges();s.addRange(r);return}left-=t.nodeValue.length}}
- placeCaret(parts.at(-1),true)}
-function flat(fn){unpag();fn();pag();render()}
-function reflow(){if(!pm)return;const m=caretMark();const y=scroll.scrollTop;flat(()=>{});scroll.scrollTop=y;caretBack(m)}
-let reflowT;scroll.addEventListener('input',()=>{if(!pm)return;clearTimeout(reflowT);reflowT=setTimeout(reflow,1200)});
-let rszT;addEventListener('resize',()=>{if(!pm)return;clearTimeout(rszT);rszT=setTimeout(reflow,300)});
-document.fonts&&document.fonts.ready.then(()=>{if(pm)reflow()});
+ if(best<0)return null;const [n,i]=pts[best];const r=document.createRange();r.setStart(n,i+1);r.setEndAfter(p.lastChild);if(!r.toString().trim())return null;
+ const np=document.createElement('p');np.className='cont';np.appendChild(r.extractContents());return np}
+/* lay out one chapter's paragraphs from the start. Sheets are filled in the hidden stand-in, 16 paragraphs measured at a time */
+const pgm=document.getElementById('pgm');
+function deal(nodes){const out=[];const q=nodes.slice();let i=0,sh=null;const next=()=>{if(sh){sh.remove()}sh=newSheet();out.push(sh);pgm.appendChild(sh);return sh.firstElementChild};let sb=next();
+ while(i<q.length){const batch=q.slice(i,i+16);sb.append(...batch);i+=batch.length;const lim=bottomOf(sb);const k=batch.findIndex(n=>n.getBoundingClientRect().bottom>lim);if(k<0)continue;
+  batch.slice(k+1).forEach(n=>n.remove());i-=batch.length-k-1;const n=batch[k];let rest=splitAt(n,sb);if(!rest&&sb.children.length>1){n.remove();rest=n}
+  if(rest)q[--i]=rest;if(i<q.length)sb=next()}
+ sh.remove();return out}
+function pag(){document.body.classList.add('pm');pm=true;pages.textContent='';const groups=[];for(const n of [...doc.children]){if(isChap(n)||!groups.length)groups.push([]);groups.at(-1).push(n)}
+ const fr=document.createDocumentFragment();let c=0;for(const g of groups){if(isChap(g[0]))label(g[0],c++);fr.append(...deal(g))}
+ pages.append(groups.length?fr:newSheet());folios();pgBox=box()}
+/* move everything in p to the end of h, closing the seam so split words and split italics become one again */
+function joinTo(h,p){if(!h.textContent&&p.textContent)h.textContent='';while(p.firstChild){const a=h.lastChild,b=p.firstChild;if(a&&a.nodeType===3&&b.nodeType===3){a.appendData(b.data);b.remove()}else if(a&&a.nodeType===1&&a.tagName===b.tagName&&/^[BIU]$/.test(a.tagName)&&!b.attributes.length){joinTo(a,b)}else h.appendChild(b)}p.remove()}
+function joinConts(list){list.forEach(n=>{if(isCont(n)){const h=n.previousElementSibling;if(isText(h))joinTo(h,n);else n.classList.remove('cont')}})}
+function unpag(){const nodes=[...document.querySelectorAll('#pages .sb > *')];doc.append(...nodes);joinConts([...doc.children]);pages.textContent='';document.body.classList.remove('pm');pm=false}
+/* the pieces of a paragraph that crosses pages, and what comes just before one */
+const before=p=>p.previousElementSibling||(pm?p.closest('.sheet')?.previousElementSibling?.firstElementChild.lastElementChild:null)||null;
+const headOf=p=>{while(isCont(p)){const b=before(p);if(!isText(b))break;p=b}return p};
+function partsOf(h){const out=[h];if(!pm)return out;for(let p=h;!p.nextElementSibling;){const n=p.closest('.sheet')?.nextElementSibling?.firstElementChild.firstElementChild;if(!isCont(n))break;out.push(n);p=n}return out}
+/* browsers can leave loose text or a copied "continued" mark behind; put both right */
+function tidy(sb){[...sb.childNodes].forEach((n,i)=>{if(n.nodeType===3){if(n.data.trim()){const p=document.createElement('p');n.before(p);p.appendChild(n)}else n.remove()}
+  else if(n.nodeType===1&&n.tagName==='DIV'&&!isChap(n)){const p=document.createElement('p');p.append(...n.childNodes);n.replaceWith(p)}
+  else if(isCont(n)&&n.previousElementSibling)n.classList.remove('cont')})}
+/* after a change: from that sheet on, take words back from the next sheet or push them forward, and stop
+   at the first sheet that comes out the same. Never goes past the end of the chapter, and leaves the sheet
+   being typed in alone unless it has to change */
+function refit(sh){if(!pm||!sh||!sh.isConnected)return;const m=caretMark(),y=scroll.scrollTop;
+ const same=x=>{const n=x.nextElementSibling;return n&&!isChap(n.firstElementChild.firstElementChild)?n:null};
+ const sig=x=>x?x.firstElementChild.childElementCount+':'+x.firstElementChild.textContent.length:'';
+ const insert=after=>{const n=newSheet();after.after(n);return n};
+ const todo=[sh];for(let s;todo.length||s;){if(!s){s=todo.pop();if(!s.isConnected){s=null;continue}}const sb=s.firstElementChild;sb.scrollTop=0;tidy(sb);
+  /* a chapter heading always starts its own sheet: what follows it is laid out after this part */
+  const mid=[...sb.children].findIndex((n,i)=>i&&isChap(n));if(mid>0){const tail=insert(s);tail.firstElementChild.append(...[...sb.children].slice(mid));todo.push(tail)}
+  let nx=same(s);const was=sig(nx);let gone=false;
+  while(nx&&!over(sb)){const f=nx.firstElementChild.firstElementChild;if(f){if(isCont(f)&&isText(sb.lastElementChild))joinTo(sb.lastElementChild,f);else{f.classList.remove('cont');sb.appendChild(f)}}
+   if(!nx.firstElementChild.firstElementChild){nx.remove();gone=true;nx=same(s)}}
+  if(!sb.firstElementChild&&pages.children.length>1){s.remove();s=null;continue}
+  let made=false;if(over(sb))refitOne(s,()=>{if(nx)return nx;made=true;return nx=insert(s)});
+  s=!made&&!gone&&sig(nx)===was?null:nx}
+ folios();scroll.scrollTop=y;caretBack(m)}
+/* push what doesn't fit on sheet s to the top of the sheet that get() gives */
+function refitOne(s,get){const sb=s.firstElementChild,lim=bottomOf(sb),K=[...sb.children],k=K.findIndex(n=>n.getBoundingClientRect().bottom>lim);if(k<0)return;
+ const out=K.slice(k+1);const rest=splitAt(K[k],sb);if(rest)out.unshift(rest);else if(k>0)out.unshift(K[k]);if(!out.length)return;
+ const to=get().firstElementChild,f=to.firstElementChild;if(isCont(f)){const l=out.at(-1);if(isText(l)){to.prepend(...out);joinTo(l,f);return}f.classList.remove('cont')}to.prepend(...out)}
+/* where the caret is, as (paragraph, character count), so it survives a new layout */
+const paraAt=n=>{while(n&&n.parentNode!==doc&&!n.parentNode?.classList?.contains('sb'))n=n.parentNode;return n&&n.tagName==='P'?n:null};
+function markPt(n,o){const p=paraAt(n);if(!p)return null;const head=headOf(p);let off=0;for(const part of partsOf(head)){if(part===p)break;off+=part.textContent.length}
+ const r=document.createRange();r.selectNodeContents(p);r.setEnd(n,o);return {head,off:off+r.toString().length}}
+function caretMark(){const s=getSelection();if(!s.rangeCount||!curPara())return null;const a=markPt(s.anchorNode,s.anchorOffset);if(!a)return null;
+ return {...a,n:s.anchorNode,o:s.anchorOffset,fn:s.focusNode,fo:s.focusOffset,end:s.isCollapsed?null:markPt(s.focusNode,s.focusOffset),fmt:s.isCollapsed?FMT.map(c=>document.queryCommandState(c)):null}}
+function ptAt({head,off}){let left=off,last=null;for(const part of partsOf(head)){const tw=document.createTreeWalker(part,NodeFilter.SHOW_TEXT);let t;while(t=tw.nextNode()){if(left<=t.length)return [t,left];left-=t.length;last=t}}return last?[last,last.length]:[head,0]}
+const FMT=['bold','italic','underline'];
+function caretBack(m){if(!m||!m.head.isConnected)return;const s=getSelection();
+ if(!(m.n&&s.anchorNode===m.n&&s.anchorOffset===m.o&&s.focusNode===m.fn&&s.focusOffset===m.fo)){const a=ptAt(m);const host=(a[0].closest?a[0]:a[0].parentElement).closest('[contenteditable=true]');if(host&&document.activeElement!==host)host.focus({preventScroll:true});
+  const z=m.end&&m.end.head.isConnected?ptAt(m.end):a;s.setBaseAndExtent(a[0],a[1],z[0],z[1])}
+ /* bold, italic or underline switched on just before typing stays on */
+ if(m.fmt)FMT.forEach((c,i)=>{if(document.queryCommandState(c)!==m.fmt[i])document.execCommand(c)});syncFmt()}
+/* the whole story again: only when the page itself changes size or a font arrives late */
+let pgBox='';const box=()=>{const b=pages.querySelector('.sb');return b?b.clientWidth+'x'+b.clientHeight:''};
+function reflow(){if(!pm)return;const m=caretMark();const y=scroll.scrollTop;unpag();pag();render();scroll.scrollTop=y;caretBack(m)}
+let reflowT;const touched=new Set();scroll.addEventListener('input',e=>{if(!pm)return;const sh=e.target.closest&&e.target.closest('.sheet');if(!sh)return;tidyConts(sh.firstElementChild);touched.add(sh);clearTimeout(reflowT);reflowT=setTimeout(()=>{const L=[...touched];touched.clear();L.forEach(refit);const n=document.getElementById('wcn');n.textContent=n.textContent.replace(/[\d,]+ pages$/,pages.children.length+' pages')},1200)});
+const tidyConts=sb=>sb.querySelectorAll(':scope > p.cont:not(:first-child)').forEach(p=>p.classList.remove('cont'));
+let rszT;new ResizeObserver(()=>{if(!pm)return;clearTimeout(rszT);rszT=setTimeout(()=>{if(pm&&box()!==pgBox)reflow()},300)}).observe(scroll);
+const fontsIn=()=>document.fonts?Promise.race([Promise.all(["19px Literata","italic 19px Literata","600 19px Literata","15px 'IM Fell English SC'","italic 26px 'IM Fell English'"].map(f=>document.fonts.load(f).catch(()=>{}))),new Promise(r=>setTimeout(r,1200))]):null;
+let fontT;document.fonts&&document.fonts.addEventListener&&document.fonts.addEventListener('loadingdone',()=>{clearTimeout(fontT);fontT=setTimeout(reflow,100)});
 document.getElementById('pageBtn').onclick=e=>{const p=curPara();pmOn=!pmOn;pmOn?pag():unpag();e.currentTarget.classList.toggle('on',pmOn);render();if(p)setTimeout(()=>{p.scrollIntoView({block:'center'});placeCaret(p,true)},30)};
 /* banner: collapses on scroll, emblem picker */
 const pb=document.getElementById('pb');
@@ -485,7 +577,7 @@ render();
 /* ---------- remember her view per project (page view, night page, focus) ---------- */
 function applyView(){const v=P.view||{};if(v.night&&!document.body.classList.contains('night')){document.body.classList.add('night');document.getElementById('nightBtn').classList.add('on')}
  if(v.focus&&!document.body.classList.contains('focus')){document.body.classList.add('focus');document.getElementById('focusBtn').classList.add('on')}
- if(v.page&&!pmOn){pmOn=true;document.getElementById('pageBtn').classList.add('on');setTimeout(()=>{pag();render();restoreCaret()},0)}}
+ if(v.page&&!pmOn){pmOn=true;document.getElementById('pageBtn').classList.add('on');pag()}}
 function keepView(){if(!P)return;P.view={page:pmOn,night:document.body.classList.contains('night'),focus:document.body.classList.contains('focus')};saveProject()}
 ['pageBtn','nightBtn','focusBtn'].forEach(id=>document.getElementById(id).addEventListener('click',()=>setTimeout(keepView,0)));
 /* ---------- notes for this project ---------- */
@@ -503,27 +595,43 @@ document.getElementById('fullNb').onclick=e=>{e.preventDefault();ES.prefs.set('n
 /* ---------- undo / redo, and earlier versions ----------
    Each pause in writing (when it saves) is one undo step. Versions are kept on this device:
    one every 10 minutes, and one just before any big piece of writing disappears. */
-let U=[],Rd=[],undoing=false;const strip=C=>C.map(({id,title,html})=>({id,title,html}));
-const wordsOf=st=>st.reduce((a,c)=>a+ES.words(ES.textOf(c.html||'')),0);
+let U=[],Rd=[],undoing=false;const strip=C=>C.map(({id,title,html,words})=>({id,title,html,words}));
+const wordsOf=st=>st.reduce((a,c)=>a+(c.words!=null?c.words:ES.words(ES.textOf(c.html||''))),0);
+const sameSt=(a,b)=>a.length===b.length&&a.every((c,i)=>c.id===b[i].id&&c.title===b[i].title&&(c.html||'')===(b[i].html||''));
 function urBtns(){document.getElementById('undoTb').disabled=U.length<2;document.getElementById('redoTb').disabled=!Rd.length}
-function track(C){const st=strip(C);const last=U.at(-1);if(last&&JSON.stringify(last)===JSON.stringify(st)){urBtns();return}
+function track(C){const st=strip(C);const last=U.at(-1);if(last&&sameSt(last,st)){urBtns();return}
  if(!last){U=[st];keepVersion(st,false);urBtns();return}
  const drop=wordsOf(last)-wordsOf(st);
  if(drop>=60&&!undoing){keepVersion(last,true);undo=()=>doUndo();toast(drop.toLocaleString()+' words removed.',true)}
  U.push(st);if(U.length>80)U.shift();if(!undoing)Rd=[];urBtns();keepVersion(st,false)}
-function versions(){return ((ES.cached('history').find(h=>h.id===PID))||{}).list||[]}
+const versions=()=>ES.versions(PID);
 function keepVersion(st,force){const L=versions().slice();const last=L.at(-1);const now=Date.now();
- if(!force&&last&&now-new Date(last.at).getTime()<10*60000)return;if(last&&JSON.stringify(last.ch)===JSON.stringify(st))return;
- L.push({at:new Date().toISOString(),words:wordsOf(st),ch:st});while(L.length>40)L.shift();ES.putLocal('history',PID,{list:L})}
-function applyState(st){if(pm)unpag();doc.innerHTML=st.map(c=>chapHTML(c.title,c.id)+(c.html||'<p><br></p>')).join('');doc.querySelectorAll('p.brk').forEach(b=>b.contentEditable=false);if(pmOn)pag();render()}
+ if(!force&&last&&now-new Date(last.at).getTime()<10*60000)return;if(last&&sameSt(last.ch,st))return;
+ L.push({at:new Date().toISOString(),words:wordsOf(st),ch:st});while(L.length>40)L.shift();ES.putVersions(PID,L)}
+/* show a whole state of the story: chapters that are already right stay where they are, only the others are built */
+function applyState(st){const nodes=allNodes(),cs=chaps(),cd=chapterData(),have=new Map();
+ const sound=cs.length&&cs[0].h===nodes[0]&&new Set(cd.map(c=>c.id)).size===cd.length&&(!pm||cs.every(c=>!c.h.previousElementSibling));
+ if(sound)cs.forEach((c,i)=>have.set(cd[i].id,{c,html:cd[i].html}));
+ const blocks=st.map((s,i)=>{const o=have.get(s.id);
+  if(o&&o.html===(s.html||'')){have.delete(s.id);const nm=o.c.h.querySelector('.name');if(nm.textContent.trim()!==s.title)nm.textContent=s.title;if(!pm)return [o.c.h,...o.c.nodes];const L=[o.c.h.closest('.sheet')];for(let x;(x=L.at(-1).nextElementSibling)&&!isChap(x.firstElementChild.firstElementChild);)L.push(x);return L}
+  const t=document.createElement('div');t.innerHTML=chapHTML(s.title,s.id)+(s.html||'<p><br></p>');t.querySelectorAll('p.brk').forEach(b=>b.contentEditable=false);label(t.firstChild,i);return pm?deal([...t.children]):[...t.children]}).flat();
+ const box=pm?pages:doc,keep=new Set(blocks);[...box.childNodes].forEach(n=>{if(!keep.has(n))n.remove()});
+ let at=box.firstChild;for(const n of blocks){if(n===at)at=at.nextSibling;else box.insertBefore(n,at)}
+ if(pm)folios();render()}
+/* after undo or redo: put the caret where the story changed, and bring it into view */
+function showChange(a,b){const i=b.findIndex((c,k)=>!a[k]||a[k].id!==c.id||a[k].html!==c.html);const c=chaps()[i];if(!c)return;
+ const ps=h=>{const d=document.createElement('div');d.innerHTML=h||'';return [...d.children].map(x=>x.outerHTML)};const o=a.find(x=>x.id===b[i].id),A=ps(o&&o.html),B=ps(b[i].html);let k=o?B.findIndex((x,j)=>x!==A[j]):0;if(k<0)k=B.length-1;
+ const L=c.nodes.filter(n=>!isCont(n)||!pm);let p=L[Math.min(k,L.length-1)];while(p&&!isText(p))p=before(p);if(!p||isChap(p))return;p=partsOf(p).at(-1);
+ if(typed)placeCaret(p,!!p.textContent);const r=p.getBoundingClientRect(),q=scroll.getBoundingClientRect();if(r.bottom<q.top||r.top>q.bottom)p.scrollIntoView({block:'center'})}
+let typed=false;
 async function flush(){if(saveT){clearTimeout(saveT);saveT=null}await saveNow()}
-async function doUndo(){await flush();if(U.length<2)return;undoing=true;Rd.push(U.pop());applyState(U.at(-1));await saveNow();undoing=false;urBtns();toast('Undone.')}
-async function doRedo(){await flush();if(!Rd.length)return;undoing=true;const st=Rd.pop();U.push(st);applyState(st);await saveNow();undoing=false;urBtns()}
+async function doUndo(){mark();if(U.length<2)return;undoing=true;typed=!!curPara();const was=U.pop();Rd.push(was);applyState(U.at(-1));showChange(was,U.at(-1));undoing=false;urBtns();toast('Undone.');await flush()}
+async function doRedo(){mark();if(!Rd.length)return;undoing=true;typed=!!curPara();const st=Rd.pop(),was=U.at(-1);U.push(st);applyState(st);showChange(was,st);undoing=false;urBtns();await flush()}
 document.getElementById('undoTb').onclick=doUndo;document.getElementById('redoTb').onclick=doRedo;
 document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'&&!e.target.closest?.('input,textarea')){e.preventDefault();e.shiftKey?doRedo():doUndo()}});
 function drawVersions(){const L=versions().slice().reverse();const ul=document.getElementById('vlist');
  ul.innerHTML=L.length?L.map((v,i)=>`<li><div class="vw"><b>${ES.esc(ES.when(v.at))} at ${new Date(v.at).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}</b><span>${v.words.toLocaleString()} words</span></div><button data-i="${L.length-1-i}">Bring back</button></li>`).join(''):'<li>No earlier versions yet. They start saving as she writes.</li>';
- ul.querySelectorAll('button').forEach(b=>b.onclick=async()=>{const v=versions()[+b.dataset.i];if(!v)return;await flush();keepVersion(U.at(-1),true);applyState(v.ch);await saveNow();document.getElementById('vers').classList.remove('open');toast('Earlier version brought back.',true);undo=()=>doUndo()})}
+ ul.querySelectorAll('button').forEach(b=>b.onclick=async()=>{const v=versions()[+b.dataset.i];if(!v)return;await flush();keepVersion(U.at(-1),true);applyState(v.ch);await saveNow();document.getElementById('vers').classList.remove('open');undo=()=>doUndo();toast('Earlier version brought back.',true)})}
 document.getElementById('vclose').onclick=()=>document.getElementById('vers').classList.remove('open');
 document.getElementById('vers').onclick=e=>{if(e.target.id==='vers')e.currentTarget.classList.remove('open')};
 /* time spent writing: each minute with typing in it counts */
@@ -557,7 +665,7 @@ menuAct('mChal',async()=>{await flush();location.href='wing.html#challenge='+enc
 /* ---------- writing together (The Guild): swap changes with the other writer about every 30 seconds ---------- */
 const GU=ES.guild;let lastIn=0,csync=false;doc.addEventListener('input',()=>{lastIn=Date.now()});
 async function reloadFromStore(){rememberCaret();P=await ES.get('projects',PID);const rows=await ES.where('chapters','pid',PID);const by={};rows.forEach(r=>{const k=r.id.slice(PID.length+1);by[k]=r;savedCh[k]=r});
- const st=(P.chapters||[]).map(c=>({id:c.id,title:c.title||'',html:(by[c.id]&&by[c.id].html)||'<p><br></p>'}));applyState(st);doc.querySelectorAll('p.brk').forEach(b=>b.contentEditable=false);U.push(strip(st));urBtns();lastWords=total();showMeta();restoreCaret()}
+ const st=(P.chapters||[]).map(c=>({id:c.id,title:c.title||'',html:(by[c.id]&&by[c.id].html)||'<p><br></p>'}));applyState(st);U.push(strip(chapterData()));urBtns();lastWords=total();showMeta();restoreCaret()}
 async function collabTick(){if(!P||!P.collab||csync||document.hidden||!GU.ready())return;csync=true;
  try{if(Date.now()-lastIn<4000)return;await GU.refresh();GU.ME=GU.ME||await ES.drive.me();if(Date.now()-lastIn<4000)return;const typed=lastIn;await flush();if(lastIn!==typed)return;
   const r=await GU.syncCollab(P.collab.id);if(r.incoming){await reloadFromStore();toast(P.collab.with+'’s changes came in.',false)}if(r.incoming||r.outgoing)GU.push(P.collab.id)}
@@ -566,11 +674,9 @@ setInterval(collabTick,30000);document.addEventListener('visibilitychange',()=>{
 menuAct('mExport',async()=>{if(saveT){clearTimeout(saveT);await saveNow()}const C=chapterData();const blob=ES.exportDocx(P.title,C,{noNumbers:P.kind==='short'&&C.length===1});
  try{await ES.download(P.title.replace(/[\\/:*?"<>|]+/g,'')+'.docx',blob);toast('Saved a Word copy.',false)}catch(err){toast(err&&err.message?err.message:'The download was cancelled.',false)}});
 menuAct('mVersions',async()=>{await flush();drawVersions();document.getElementById('vers').classList.add('open')});
-menuAct('mRestore',async()=>{const C=chaps();let n=0;const before=C.map(c=>joinedHTML(c.nodes));
- C.forEach(c=>{const r=savedCh[c.h.dataset.cid];if(r&&r.prev!=null&&r.prevDay&&r.prevDay!==ES.today()){c.nodes.forEach(x=>x.remove());const t=document.createElement('div');t.innerHTML=r.prev||'<p><br></p>';c.h.after(...t.children);n++}});
- if(!n){toast('There’s no earlier version yet. One is kept each day you write.',false);return}
- undo=()=>{chaps().forEach((c,i)=>{c.nodes.forEach(x=>x.remove());const t=document.createElement('div');t.innerHTML=before[i]||'<p><br></p>';c.h.after(...t.children)});render();saved()};
- render();saved();toast('Went back to your last day’s version.',true)});
+menuAct('mRestore',()=>{const back=st=>st.filter(c=>{const r=savedCh[c.id];return r&&r.prev!=null&&r.prevDay&&r.prevDay!==ES.today()});
+ if(!back(strip(chapterData())).length){toast('There’s no earlier version yet. One is kept each day you write.',false);return}
+ change(st=>back(st).forEach(c=>{c.html=savedCh[c.id].prev;delete c.words}));undo=()=>doUndo();toast('Went back to your last day’s version.',true)});
 menuAct('mStatus',()=>{P.status=P.status==='writing'?'resting':'writing';P.updated=new Date().toISOString();saveProject();showMeta();toast(P.status==='resting'?'Resting. It’s on the Resting shelf whenever you want it.':'Back on your desk.',false)});
 menuAct('mFinish',()=>{P.status='finished';P.finished=new Date().toISOString();P.finishedAge=ES.ageAt(P.finished);saveProject();showMeta();toast('Finished. It’s on your Finished works shelf now.',false)});
 menuAct('mDelete',()=>{const el=document.getElementById('toast');document.getElementById('toastT').textContent='Delete “'+P.title+'” and all its chapters?';const u=document.getElementById('undoBtn');u.style.display='';u.textContent='Delete';el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>{el.classList.remove('show');u.textContent='Undo'},6000);
@@ -578,7 +684,46 @@ menuAct('mDelete',()=>{const el=document.getElementById('toast');document.getEle
 document.getElementById('homeLink').addEventListener('click',async e=>{const D=ES.drive;e.preventDefault();clearTimeout(saveT);saveT=null;
  /* Google's sign-in window has to open right away from the tap, before anything else waits */
  const pass=(D&&D.connected()&&!D.valid())?D.signIn().catch(()=>{}):null;
- try{await saveNow()}catch(_){}if(pass){await pass;if(D.valid()&&ES.dirty().any)try{await D.backup()}catch(_){}}location.href='index.html'});
+ try{await saveNow()}catch(_){}if(ES.unsaved()&&!window._leave){window._leave=true;toast('This isn’t saved yet. Stay here a moment.',false);return}if(pass){await pass;if(D.valid()&&ES.dirty().any)try{await D.backup()}catch(_){}}location.href='index.html'});
+/* tapping "Saved on this iPad only" signs in to Google Drive again, or opens Settings if backup was never turned on */
+document.getElementById('saved').onclick=async e=>{const D=ES.drive;if(!e.currentTarget.classList.contains('only'))return;if(!D.connected()){await flush();location.href='settings.html';return}await D.tapBackup();ES.showSaved()};
+const _st=ES.drive&&ES.drive.onstatus;if(ES.drive)ES.drive.onstatus=x=>{_st&&_st(x);if(document.getElementById('saved').textContent!=='Saving…')ES.showSaved()};
+
+/* ---------- find and replace ---------- */
+const F=id=>document.getElementById(id),fEl=F('find');let M=[],mi=-1,fCh=null;
+const norm=t=>{const l=t.toLowerCase();return (l.length===t.length?l:t).replace(/[‘’]/g,"'").replace(/[“”]/g,'"')};
+/* whole paragraphs, with the ones that cross pages put back together */
+const parasOf=c=>c.nodes.filter((n,i)=>!(pm&&isCont(n)&&i));
+function findAll(){const q=norm(F('fQ').value);M=[];if(!q)return;chaps().forEach((c,ci)=>{const cid=c.h.dataset.cid;if(F('fS').value&&cid!==fCh)return;
+ parasOf(c).forEach((p,pi)=>{if(!isText(p))return;const t=norm(partsOf(p).map(x=>x.textContent).join(''));for(let i=t.indexOf(q);i>=0;i=t.indexOf(q,i+q.length))M.push({cid,ci,pi,at:i,len:q.length})})})}
+function drawFind(go){document.querySelectorAll('.hit').forEach(x=>x.remove());const n=M.length;F('fN').textContent=F('fQ').value?(n?(mi+1).toLocaleString()+' of '+n.toLocaleString():'None'):'';for(const b of ['fPrev','fNext','fOne','fAll'])F(b).disabled=!n;
+ if(!n||!go)return;const m=M[mi],p=parasOf(chaps()[m.ci])[m.pi];if(!p)return;const a=ptAt({head:p,off:m.at+1}),z=ptAt({head:p,off:m.at+m.len});const r=document.createRange();r.setStart(a[0],a[1]-1);r.setEnd(z[0],z[1]);
+ scroll.style.scrollBehavior='auto';const S=scroll.getBoundingClientRect();let b=r.getBoundingClientRect();if(b.top<S.top+40||b.bottom>S.bottom-60)scroll.scrollTop+=b.top-S.top-S.height*.35;scroll.style.scrollBehavior='';
+ for(const q of r.getClientRects()){const d=document.createElement('div');d.className='hit';d.style.cssText=`left:${q.left-S.left-2}px;top:${q.top-S.top+scroll.scrollTop}px;width:${q.width+4}px;height:${q.height}px`;scroll.appendChild(d)}}
+const onScreen=()=>Math.max(0,[...document.querySelectorAll('#chapters li')].findIndex(l=>l.classList.contains('on')));
+function find(first){findAll();if(first){mi=M.findIndex(m=>m.ci>=onScreen());if(mi<0)mi=0}mi=M.length?Math.min(Math.max(mi,0),M.length-1):-1;drawFind(true)}
+function step(d){findAll();if(M.length)mi=(mi+d+M.length)%M.length;else mi=-1;drawFind(true)}
+/* swap the matches inside one chapter's saved text, last one first so the earlier places don't shift */
+function swapIn(html,ms,to){const d=document.createElement('div');d.innerHTML=html;const q=F('fQ').value;
+ for(const m of ms.slice().sort((a,b)=>b.pi-a.pi||b.at-a.at)){const p=d.children[m.pi];if(!p)continue;const tw=document.createTreeWalker(p,NodeFilter.SHOW_TEXT);let t,pos=0,left=m.len,done=false;
+  while(left&&(t=tw.nextNode())){const s=Math.max(0,m.at-pos),L=t.length;if(s<L){const k=Math.min(left,L-s);const was=t.data.substr(s,k);let put='';if(!done){done=true;put=/^\p{Ll}/u.test(q)&&/^\p{Lu}/u.test(was)?to.charAt(0).toUpperCase()+to.slice(1):to}t.replaceData(s,k,put);left-=k;pos+=L;if(left)m.at=pos;continue}pos+=L}
+  p.querySelectorAll('b,i,u').forEach(x=>{if(!x.textContent)x.remove()});if(!p.textContent)p.innerHTML='<br>'}
+ return ES.clean(d.innerHTML)}
+function swap(ms){const to=F('fR').value,by={};ms.forEach(m=>(by[m.cid]=by[m.cid]||[]).push({...m}));change(st=>st.forEach(c=>{if(by[c.id]){c.html=swapIn(c.html,by[c.id],to);delete c.words}}))}
+F('fOne').onclick=()=>{findAll();const m=M[mi];if(!m)return;swap([m]);const end=m.at+F('fR').value.length;findAll();const k=M.findIndex(x=>x.ci>m.ci||(x.ci===m.ci&&(x.pi>m.pi||(x.pi===m.pi&&x.at>=end))));mi=M.length?Math.max(0,k):-1;drawFind(true)};
+F('fAll').onclick=()=>{findAll();const n=M.length;if(!n)return;keepVersion(strip(chapterData()),true);swap(M);findAll();mi=M.length?0:-1;drawFind(false);undo=()=>doUndo();toast(n.toLocaleString()+' replaced.',true)};
+F('fNext').onclick=()=>step(1);F('fPrev').onclick=()=>step(-1);F('fQ').oninput=()=>find(true);F('fS').onchange=()=>{fCh=chaps()[onScreen()]?.h.dataset.cid;find(true)};
+fEl.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target===F('fQ')){e.preventDefault();step(e.shiftKey?-1:1)}else if(e.key==='Escape')closeFind()});
+function openFind(){fCh=chaps()[onScreen()]?.h.dataset.cid;fEl.classList.add('open');const s=String(getSelection());if(s&&s.length<60&&curPara())F('fQ').value=s;F('fQ').focus();F('fQ').select();find(true)}
+function closeFind(){fEl.classList.remove('open');document.querySelectorAll('.hit').forEach(x=>x.remove())}
+F('fX').onclick=closeFind;menuAct('mFind',openFind);
+document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&!e.shiftKey&&e.key.toLowerCase()==='f'){e.preventDefault();openFind()}});
+scroll.addEventListener('input',()=>document.querySelectorAll('.hit').forEach(x=>x.remove()));
+
+/* ---------- a newer version is out: a small note, and her words are saved before it reloads ---------- */
+async function newer(){if(document.hidden||navigator.onLine===false)return;try{const t=await (await fetch('sw.js',{cache:'no-store'})).text();const n=x=>+(String(x).match(/s-v(\d+)/)||[])[1]||0;if(n(t)>n(ES.V))F('upd').classList.add('show')}catch(e){}}
+document.addEventListener('visibilitychange',()=>setTimeout(newer,1500));setInterval(newer,30*60000);
+F('updB').onclick=async()=>{try{await flush()}catch(e){notSaved(e);return}if(ES.unsaved()){ES.showSaved();return}location.reload()};
 load();
 </script>
 <script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>

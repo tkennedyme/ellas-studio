@@ -485,7 +485,7 @@ hello();
 function bk(){const el=document.getElementById('sync');const D=ES.drive;if(!D||!D.configured()){el.textContent='';return}const st=D.status();el.innerHTML='';
  if(!st.on){el.innerHTML='Your writing is saved on this iPad. <a href="settings.html" style="color:hsl(calc(var(--hg) + 1.0) calc(55.2% * var(--sg)) 65.9%)">Turn on Google Drive backup</a>';return}
  const when=t=>ES.when(t).toLowerCase()+(ES.when(t)==='Today'?' at '+new Date(t).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}):'');
- el.append(st.last?('Synced with Google Drive '+when(st.last)+'. '):'Not synced yet. ');
+ if(st.err)el.append('Google Drive isn’t working right now. ');el.append(st.last?('Synced with Google Drive '+when(st.last)+'. '):'Not synced yet. ');
  if(!st.valid){const b=document.createElement('button');b.textContent='Sync now';b.style.cssText='background:none;border:0;padding:0;color:hsl(calc(var(--hg) + 1.0) calc(55.2% * var(--sg)) 65.9%);font:inherit;cursor:pointer;text-decoration:underline';b.onclick=async()=>{b.textContent='Syncing…';await D.tapSync();bk()};el.append(b)}
  else if(ES.dirty().any)el.append('New writing will be backed up shortly.')}
 if(ES.drive){ES.drive.onstatus=()=>bk();ES.drive.syncOnOpen=true}

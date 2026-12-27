@@ -339,7 +339,7 @@ let lastW={};
 function flush(){clearTimeout(saveT);if(!dirty||!cur)return;dirty=false;const n=notes.find(x=>x.id===cur);if(!n)return;
  n.title=ttl.textContent.trim();n.html=ES.clean(ned.innerHTML).replace(/^(<p><br><\/p>)+|(<p><br><\/p>)+$/g,'');n.updated=new Date().toISOString();
  const w=ES.words(ES.textOf(n.html));const before=lastW[n.id]??w;if(w>before)ES.logWords(w-before);lastW[n.id]=w;
- const body={...n};delete body.id;ES.put('notes',n.id,body).then(()=>{document.getElementById('saved').textContent=ES.online?'Saved':'Saved on this device'});list()}
+ const body={...n};delete body.id;ES.put('notes',n.id,body).then(()=>{ES.showSaved()});list()}
 window.addEventListener('pagehide',flush);document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
 ned.addEventListener('input',()=>{if(!ned.firstElementChild||ned.firstChild.nodeType===3){document.execCommand('formatBlock',false,'p')}count();changed()});
 ttl.addEventListener('input',changed);
