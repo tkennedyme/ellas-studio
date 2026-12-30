@@ -683,10 +683,9 @@ menuAct('mStatus',()=>{P.status=P.status==='writing'?'resting':'writing';P.updat
 menuAct('mFinish',()=>{P.status='finished';P.finished=new Date().toISOString();P.finishedAge=ES.ageAt(P.finished);saveProject();showMeta();toast('Finished. It’s on your Finished works shelf now.',false)});
 menuAct('mDelete',()=>{const el=document.getElementById('toast');document.getElementById('toastT').textContent='Delete “'+P.title+'” and all its chapters?';const u=document.getElementById('undoBtn');u.style.display='';u.textContent='Delete';el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>{el.classList.remove('show');u.textContent='Undo'},6000);
  undo=async()=>{loaded=false;clearTimeout(saveT);for(const id of Object.keys(savedCh))await ES.del('chapters',PID+'_'+id);await ES.del('projects',PID);location.href='index.html'}});
-document.getElementById('homeLink').addEventListener('click',async e=>{const D=ES.drive;e.preventDefault();clearTimeout(saveT);saveT=null;
- /* Google's sign-in window has to open right away from the tap, before anything else waits */
- const pass=(D&&D.connected()&&!D.valid())?D.signIn().catch(()=>{}):null;
- try{await saveNow()}catch(_){}if(ES.unsaved()&&!window._leave){window._leave=true;toast('This isn’t saved yet. Stay here a moment.',false);return}if(pass){await pass;if(D.valid()&&ES.dirty().any)try{await D.backup()}catch(_){}}location.href='index.html'});
+/* leaving never asks for a Google sign-in and never waits on one */
+document.getElementById('homeLink').addEventListener('click',async e=>{e.preventDefault();clearTimeout(saveT);saveT=null;
+ try{await saveNow()}catch(_){}if(ES.unsaved()&&!window._leave){window._leave=true;toast('This isn’t saved yet. Stay here a moment.',false);return}location.href='index.html'});
 /* tapping "Saved on this iPad only" signs in to Google Drive again, or opens Settings if backup was never turned on */
 document.getElementById('saved').onclick=async e=>{const D=ES.drive;if(!e.currentTarget.classList.contains('only'))return;if(!D.connected()){await flush();location.href='settings.html';return}await D.tapBackup();ES.showSaved()};
 const _st=ES.drive&&ES.drive.onstatus;if(ES.drive)ES.drive.onstatus=x=>{_st&&_st(x);if(document.getElementById('saved').textContent!=='Saving…')ES.showSaved()};

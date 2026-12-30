@@ -13,9 +13,16 @@ D.configured=()=>!!CLIENT_ID;
 D.connected=()=>!!P.get('drive:on');
 D.status=()=>({on:D.connected(),last:P.get('drive:last'),err:P.get('drive:err'),valid:token&&Date.now()<exp-60000});
 function loadGIS(){return new Promise((res,rej)=>{if(window.google&&google.accounts&&google.accounts.oauth2)return res();const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=()=>res();s.onerror=()=>rej(new Error('Couldn’t reach Google. Are you online?'));document.head.appendChild(s)})}
-function ask(prompt,wing){return new Promise(async(res,rej)=>{try{await loadGIS()}catch(e){return rej(e)}
+/* In a Home Screen app the iPad can lose the sign-in window's answer, so never wait on it forever: give up 20 seconds
+   after coming back to the app, or after 3 minutes. If Google answers later anyway, the sign-in still counts. */
+function ask(prompt,wing){return new Promise(async(ok,no)=>{let done=false,late=false,t1=null,t2=null;const back=()=>{if(!document.hidden){clearTimeout(t2);t2=setTimeout(stop,20000)}};
+ const end=()=>{done=true;clearTimeout(t1);clearTimeout(t2);document.removeEventListener('visibilitychange',back)};
+ const stop=()=>{if(done)return;end();late=true;no(new Error('Google didn’t answer. Your writing is safe on this iPad.'))};
+ const res=()=>{if(late){late=false;D.sync();return}if(!done){end();ok()}},rej=e=>{if(!done){end();no(e)}};
+ t1=setTimeout(stop,180000);document.addEventListener('visibilitychange',back);
+ try{await loadGIS()}catch(e){return rej(e)}
  const want=wing||P.get('drive:wing');
- tc=google.accounts.oauth2.initTokenClient({client_id:CLIENT_ID,scope:want?SCOPE+' '+READ:SCOPE,include_granted_scopes:true,callback:r=>{if(r.error)return rej(new Error(r.error_description||r.error));if(want&&r.scope&&!r.scope.includes('drive.readonly'))return rej(new Error('The Guild needs permission to see files your friends share with you. Please tap again and tick that box.'));if(want)P.set('drive:wing',true);token=r.access_token;exp=Date.now()+(r.expires_in||3600)*1000;keepTok();P.set('drive:on',true);P.set('drive:err',null);res()},error_callback:e=>rej(new Error(e&&e.type==='popup_closed'?'Sign-in was closed before it finished.':(e&&e.type==='popup_failed_to_open'?'The Google sign-in window was blocked. Tap the button again.':'Google sign-in didn’t finish.')))});
+ tc=google.accounts.oauth2.initTokenClient({client_id:CLIENT_ID,scope:want?SCOPE+' '+READ:SCOPE,include_granted_scopes:true,...((P.get('drive:me')||{}).email?{login_hint:P.get('drive:me').email}:{}),callback:r=>{if(r.error)return rej(new Error(r.error_description||r.error));if(want&&r.scope&&!r.scope.includes('drive.readonly'))return rej(new Error('The Guild needs permission to see files your friends share with you. Please tap again and tick that box.'));if(want)P.set('drive:wing',true);token=r.access_token;exp=Date.now()+(r.expires_in||3600)*1000;keepTok();P.set('drive:on',true);P.set('drive:err',null);res()},error_callback:e=>rej(new Error(e&&e.type==='popup_closed'?'Sign-in was closed before it finished.':(e&&e.type==='popup_failed_to_open'?'The Google sign-in window was blocked. Tap the button again.':'Google sign-in didn’t finish.')))});
  tc.requestAccessToken({prompt})})}
 /* must be called from a tap */
 D.connect=async()=>{if(!CLIENT_ID)throw new Error('Google Drive isn’t set up yet.');await ask('consent');await D.backup(true)};
