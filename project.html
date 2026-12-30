@@ -204,6 +204,8 @@ body.short .chap .num{display:none}
 }
 @media(max-width:600px){.pb{min-height:120px;flex-wrap:wrap}.tname{font-size:24px}.page{padding:36px 22px 50px}.scroll{padding:16px 8px 140px}#doc{font-size:18px}.fmt{margin:0 2px;padding:0 4px}.bar{padding:8px 8px}}
 body{padding-top:env(safe-area-inset-top)}
+/* the app fills what is left under the status bar, so nothing hangs off the bottom */
+.app{height:calc(100vh - env(safe-area-inset-top));height:calc(100dvh - env(safe-area-inset-top))}
 /* full-size touch targets without making the bar taller */
 .tb{position:relative}.tb::after{content:"";position:absolute;inset:-4px -1px}
 /* chapter tools: finger-size, on their own line under the open chapter */
@@ -217,7 +219,7 @@ body{padding-top:env(safe-area-inset-top)}
 /* the writing buttons sit under the page instead of over her words */
 .newch{position:static;flex:none;padding:9px 18px 11px;background:hsl(calc(var(--hw) + -4.6) calc(24.1% * var(--sw)) 5.7%);border-top:1px solid var(--line)}
 .newch button{min-height:44px;padding:8px 22px;box-shadow:none}.newch button.alt{padding:8px 18px}
-.wc{bottom:16px;font-size:16px}.scroll{padding-bottom:90px;position:relative}
+.newch{padding-bottom:max(11px,env(safe-area-inset-bottom))}.wc{bottom:max(16px,env(safe-area-inset-bottom));font-size:16px}.scroll{padding-bottom:90px;position:relative}
 /* a save that failed, or writing that is only on this device, shows in both directions of the iPad */
 .saved.bad,.saved.only{display:flex;cursor:pointer}.saved.bad{color:#f0b9a8;font-size:15px}.saved.bad::before{background:#d9583b}.saved.only::before{background:#c08a26}
 .saved.bad,.saved.only{white-space:nowrap}.pb:not(.mini)>.saved.bad,.pb:not(.mini)>.saved.only{position:absolute;top:14px;right:24px;margin:0}

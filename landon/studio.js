@@ -89,7 +89,7 @@ ES.HOUSES=[['Burgundy',356,1],['Crimson',2,1.25],['Rust',16,1.1],['Amber',30,1.1
 ES.METALS=[['Gold',39,1],['Bronze',26,.85],['Copper',16,1.05],['Rose gold',8,.55],['Silver',210,.12],['Pewter',200,.05]];
 ES.themeOf=()=>({hw:220,sw:1.1,hg:26,sg:0.85,...(ES.settings.theme||{})});
 ES.applyTheme=t=>{const r=document.documentElement.style;for(const k of ['hw','sw','hg','sg'])if(t&&t[k]!=null)r.setProperty('--'+k,+t[k]);ES.prefs.set('theme',t)};
-ES.V='ls-v44'; /* same number as sw.js: how an open page knows a newer version is out */
+ES.V='ls-v45'; /* same number as sw.js: how an open page knows a newer version is out */
 ES.prefs={get:k=>lget('pref:'+k),set:(k,v)=>lset('pref:'+k,v)};
 /* what changed since the last backup */
 ES.markDirty=(c,i,body)=>{if(c==='settings'&&i==='main'&&body&&body._driveOnly)return;const d=lget('dirty')||{};if(c==='projects')d['p:'+i]=1;else if(c==='chapters'){const pid=(body&&body.pid)||i.split('_')[0];d['p:'+pid]=1}else if(c==='notes'){d[(body&&body.kind)==='journal'?'journal':'notebook']=1;if(!body){d.journal=1;d.notebook=1}}d.any=1;lset('dirty',d);ES.onchange&&ES.onchange()};
